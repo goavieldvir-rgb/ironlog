@@ -3,62 +3,99 @@ import { supabase } from '../supabase.js'
 import { workingSets } from './warmup.js'
 
 // The last rows loaded per query, so a screen opened again (switching tabs,
-// back from a workout's page) shows its list at once while it re-checks.
-// Only for callers that ask for it, since `loading` still means "not
-// re-checked yet". Writes to a table drop its entries (forgetCollection).
-const collectionCache = new Map()
+// back from a workout's page) shows its list at once and re-checks quietly
+// in the background. Keyed by account, so a coach looking at a trainee, or a
+// different login, never sees another account's rows. Every write to a table
+// drops its entries (forgetCollection), and signing out drops them all.
+const collectionCache = new Map() // key -> { rows, at }
+const inFlight = new Map() // key -> promise, so two screens ask the server once
+const CACHE_MAX_ENTRIES = 80
+// A screen opened again this soon after a load reuses it without asking again.
+const REUSE_MS = 5000
 export function forgetCollection(table) {
   for (const key of collectionCache.keys()) if (key.split('|')[1] === table) collectionCache.delete(key)
+  for (const key of inFlight.keys()) if (key.split('|')[1] === table) inFlight.delete(key)
+}
+export function clearCollectionCache() {
+  collectionCache.clear()
+  inFlight.clear()
+}
+function storeRows(key, rows) {
+  collectionCache.delete(key)
+  collectionCache.set(key, { rows, at: Date.now() })
+  while (collectionCache.size > CACHE_MAX_ENTRIES) collectionCache.delete(collectionCache.keys().next().value)
+}
+function fetchRows(key, uid, table, orderField, direction) {
+  let pending = inFlight.get(key)
+  if (!pending) {
+    pending = Promise.resolve(
+      supabase.from(table).select('*').eq('user_id', uid).order(orderField, { ascending: direction === 'asc' }),
+    ).then((res) => {
+      // Only a request that was not dropped by a write meanwhile may be kept.
+      if (inFlight.get(key) === pending) {
+        inFlight.delete(key)
+        if (!res.error) storeRows(key, res.data || [])
+      }
+      return res
+    })
+    inFlight.set(key, pending)
+  }
+  return pending
 }
 
 // Generic live-ish collection hook: fetches rows owned by `uid` from `table`,
 // ordered by `orderField`. Call the returned refresh() after any mutation
-// made from the same screen so the list updates immediately. With
-// { cached: true } the rows from the last visit show while it reloads.
-export function useCollection(uid, table, orderField = 'created_at', direction = 'desc', { cached = false } = {}) {
+// made from the same screen so the list updates immediately. When the same
+// query was loaded earlier, those rows show at once (loading stays false)
+// while it re-checks. A screen that builds its own state once from the rows,
+// and so must never start from older ones, passes { fresh: true }.
+export function useCollection(uid, table, orderField = 'created_at', direction = 'desc', { fresh = false } = {}) {
   const cacheKey = `${uid}|${table}|${orderField}|${direction}`
-  const [data, setData] = useState(() => (cached && collectionCache.get(cacheKey)) || [])
-  const [loading, setLoading] = useState(true)
+  const hit = () => (fresh ? null : collectionCache.get(cacheKey))
+  const [data, setData] = useState(() => hit()?.rows || [])
+  const [loading, setLoading] = useState(() => !hit())
   const [error, setError] = useState(null)
   const [reload, setReload] = useState(0)
   // Which query `data` belongs to, so a failed refresh keeps the rows already
   // loaded for it but never shows another account's rows after a switch.
   const loadedKey = useRef('')
-  // Which query the rows on screen belong to (cached callers only).
+  // Which query the rows on screen belong to.
   const shownKey = useRef(cacheKey)
 
   useEffect(() => {
     if (!uid) return
     let cancelled = false
     const key = `${uid}|${table}|${orderField}|${direction}`
-    setLoading(true)
-    // A cached caller shows its rows while it re-checks, so on a switch to
-    // another account the old account's rows must go at once: the new
-    // account's cached rows take their place, or nothing.
-    if (cached && shownKey.current !== key) {
+    const cached = fresh ? null : collectionCache.get(key)
+    // A switch to another account (or query): the old rows go at once; the
+    // new one's remembered rows take their place, or nothing.
+    if (shownKey.current !== key) {
       shownKey.current = key
-      setData(collectionCache.get(key) || [])
+      setData(cached?.rows || [])
+    } else if (cached && reload === 0) {
+      setData(cached.rows)
+    }
+    if (cached) {
+      setLoading(false)
+      // Just loaded: nothing to re-check yet. An explicit refresh() always asks.
+      if (reload === 0 && Date.now() - cached.at < REUSE_MS) return
+    } else {
+      setLoading(true)
     }
 
-    supabase
-      .from(table)
-      .select('*')
-      .eq('user_id', uid)
-      .order(orderField, { ascending: direction === 'asc' })
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) {
-          console.error(error)
-          setError(error)
-          if (loadedKey.current !== key) setData([])
-        } else {
-          setError(null)
-          loadedKey.current = key
-          setData(data || [])
-          if (cached) collectionCache.set(key, data || [])
-        }
-        setLoading(false)
-      })
+    fetchRows(key, uid, table, orderField, direction).then(({ data, error }) => {
+      if (cancelled) return
+      if (error) {
+        console.error(error)
+        setError(error)
+        if (loadedKey.current !== key) setData([])
+      } else {
+        setError(null)
+        loadedKey.current = key
+        setData(data || [])
+      }
+      setLoading(false)
+    })
 
     return () => {
       cancelled = true

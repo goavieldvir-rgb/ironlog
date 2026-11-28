@@ -50,7 +50,7 @@ function last12WeekStarts() {
 export default function Stats() {
   const { effectiveUid } = useAdmin()
   const { t, lang } = useLanguage()
-  const [rawSessions, loading, refreshSessions, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { cached: true })
+  const [rawSessions, loading, refreshSessions, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
   const [exercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const sessions = useMemo(() => applyCurrentTimed(rawSessions, exercises), [rawSessions, exercises])
   // null = nothing picked yet (the deep link or the most recent exercise

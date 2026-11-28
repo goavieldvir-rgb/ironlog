@@ -207,12 +207,12 @@ export default function WorkoutSession() {
   const navigate = useNavigate()
   const isFreestyle = routineId === 'freestyle'
 
-  const [routines, routinesLoading, refreshRoutines, routinesError] = useCollection(effectiveUid, 'routines', 'created_at', 'desc')
-  const [exercises, exercisesLoading, refreshExercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
-  const [pastSessions, pastLoading] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  const [routines, routinesLoading, refreshRoutines, routinesError] = useCollection(effectiveUid, 'routines', 'created_at', 'desc', { fresh: true })
+  const [exercises, exercisesLoading, refreshExercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc', { fresh: true })
+  const [pastSessions, pastLoading] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { fresh: true })
   // The weight log, so bodyweight exercises count the trainee's body weight
   // and only extra load (belt, vest) has to be typed.
-  const [bodyWeightLogs, bodyWeightLoading, refreshBodyWeight] = useCollection(effectiveUid, 'body_weight_logs', 'date', 'desc')
+  const [bodyWeightLogs, bodyWeightLoading, refreshBodyWeight] = useCollection(effectiveUid, 'body_weight_logs', 'date', 'desc', { fresh: true })
   const liveName = (entry) => entryName(entry, exerciseMap(exercises), lang)
 
   // Which gym this workout is at. Only someone who has added a gym gets a
