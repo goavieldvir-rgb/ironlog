@@ -21,7 +21,7 @@ export default function EditSession() {
   const { toast } = useFeedback()
   const { id } = useParams()
   const navigate = useNavigate()
-  const [sessions, loading, refresh, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  const [sessions, loading, refresh, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { fresh: true })
   const session = sessions.find((s) => s.id === id)
   const [exercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const exById = exerciseMap(exercises)

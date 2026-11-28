@@ -26,7 +26,7 @@ export default function RoutineBuilder() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [exercises, , refreshExercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
-  const [routines, loading] = useCollection(effectiveUid, 'routines', 'created_at', 'desc')
+  const [routines, loading] = useCollection(effectiveUid, 'routines', 'created_at', 'desc', { fresh: true })
   const [picking, setPicking] = useState(false)
   const [creatingCustom, setCreatingCustom] = useState(false)
 

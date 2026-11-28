@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { invalidatingFetch } from './lib/collectionCache.js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -24,6 +25,7 @@ export const resetRedirect = () => `${appAddress()}?auth=reset`
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: { flowType: 'pkce' },
+  global: { fetch: invalidatingFetch },
 })
 
 // A reset-password email link opens the app with a one-time code. Supabase

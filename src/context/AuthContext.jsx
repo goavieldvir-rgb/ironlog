@@ -3,7 +3,7 @@ import { supabase, isPasswordRecovery, clearPasswordRecovery, signupRedirect } f
 import { removeDeviceReminder } from '../lib/push.js'
 import { clearAllDrafts } from '../lib/draft.js'
 import { flushOutbox } from '../lib/outbox.js'
-import { logSession } from '../lib/db.js'
+import { logSession, clearCollectionCache } from '../lib/db.js'
 import { assurance } from '../lib/mfa.js'
 
 const AuthContext = createContext(null)
@@ -103,6 +103,7 @@ export function AuthProvider({ children }) {
         ])
       }
       clearAllDrafts()
+      clearCollectionCache()
       return supabase.auth.signOut()
     },
   }
