@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react'
+import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { PageLoader } from './Loading.jsx'
@@ -79,6 +79,39 @@ export default function Layout() {
   // Desktop only: phones reach Messages from More.
   const desktopLinks = messagesOn ? [...navLinks, { to: '/messages', labelKey: 'messages.nav', icon: MessageSquare }] : navLinks
 
+  // Computer header: when the links don't fit with their words (a coach has
+  // ten or more, and Hebrew words are longer), they drop to icons with the
+  // word as a tooltip, instead of running under the logo.
+  const navRef = useRef(null)
+  const navRowRef = useRef(null)
+  const fullNavWidth = useRef(0)
+  const [compactNav, setCompactNav] = useState(false)
+  const navKey = `${lang}:${unreadMessages > 0}:${desktopLinks.map((l) => l.to).join(',')}`
+  useLayoutEffect(() => setCompactNav(false), [navKey])
+  useLayoutEffect(() => {
+    const el = navRef.current
+    const row = navRowRef.current
+    if (!el || !row) return
+    const check = () => {
+      if (!el.clientWidth) return // hidden (phone width)
+      // The row is as wide as its links (w-max), so this is what they need.
+      const need = Math.ceil(row.getBoundingClientRect().width)
+      if (!compactNav) {
+        fullNavWidth.current = need
+        if (need > el.clientWidth) setCompactNav(true)
+      } else if (el.clientWidth >= fullNavWidth.current) {
+        setCompactNav(false)
+      }
+    }
+    check()
+    document.fonts?.ready.then(check).catch(() => {})
+    if (!('ResizeObserver' in window)) return
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    ro.observe(row)
+    return () => ro.disconnect()
+  }, [compactNav, navKey])
+
   // The four destinations used every day, plus More for everything else.
   // Nutrition takes the second slot only for people whose coach turned it on.
   const tabs = [
@@ -129,42 +162,49 @@ export default function Layout() {
         className="hidden md:block border-b border-line sticky top-0 z-20 bg-ink/95 backdrop-blur"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        <div className={`${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 h-16 flex items-center justify-between`}>
+        {/* Wider than the page itself, so the links keep their words on a
+            normal computer screen. */}
+        <div className="max-w-[1600px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between">
           {/* The logo goes home, except mid-workout, where a stray tap
               shouldn't pull you out of the session. */}
           {inWorkout ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {logoMark}
               <span className="font-display text-2xl tracking-wide">Omes</span>
             </div>
           ) : (
-            <NavLink to="/" className="flex items-center gap-2" aria-label={t('nav.dashboard')}>
+            <NavLink to="/" className="flex items-center gap-2 shrink-0" aria-label={t('nav.dashboard')}>
               {logoMark}
               <span className="font-display text-2xl tracking-wide">Omes</span>
             </NavLink>
           )}
 
-          <nav data-tour="tabs" className="hidden md:flex items-center gap-1">
+          {/* If even the icons don't fit, the row scrolls sideways rather
+              than cutting links off. mx-auto centres it only while it fits. */}
+          <nav ref={navRef} data-tour="tabs" className="hidden md:flex flex-1 min-w-0 items-center mx-3 py-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={navRowRef} className="flex items-center gap-1 w-max mx-auto">
             {desktopLinks.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 end={l.end}
                 data-tour={TOUR_KEYS[l.to]}
+                title={compactNav ? t(l.labelKey) : undefined}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
+                  `flex items-center gap-1.5 ${compactNav ? 'px-2' : 'px-2.5'} py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim hover:text-chalk'
                   }`
                 }
               >
-                <l.icon size={16} />
-                {t(l.labelKey)}
+                <l.icon size={16} className="shrink-0" />
+                <span className={compactNav ? 'sr-only' : undefined}>{t(l.labelKey)}</span>
                 {l.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} />}
               </NavLink>
             ))}
+            </div>
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               onClick={toggleLang}
               aria-pressed={lang === 'he'}
@@ -188,8 +228,14 @@ export default function Layout() {
             >
               <HelpCircle size={18} />
             </NavLink>
-            <NavLink to="/account" className="text-chalkdim text-sm hover:text-brass transition-colors" title={t('nav.account')}>
-              {user?.displayName || user?.email}
+            <NavLink
+              to="/account"
+              className="flex items-center text-chalkdim text-sm hover:text-brass transition-colors p-2 2xl:p-0 rounded-md hover:bg-surface2 2xl:hover:bg-transparent"
+              title={t('nav.account')}
+            >
+              <CircleUser size={18} className="2xl:hidden" aria-hidden="true" />
+              <span className="sr-only 2xl:hidden">{t('nav.account')}</span>
+              <span className="hidden 2xl:block max-w-[10rem] truncate">{user?.displayName || user?.email}</span>
             </NavLink>
             <button
               onClick={logout}
