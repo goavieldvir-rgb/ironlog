@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Nightly, so a coach's new link name, name or colour reaches their banner
+  # by the next morning (see scripts/build-coach-banners.mjs).
+  schedule:
+    - cron: '40 2 * * *'
 
 permissions:
   contents: read
@@ -34,6 +38,20 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           # Cloudflare Turnstile site key (public by design), a repository variable.
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+
+      # One link-preview page and banner per coach who chose a link name. If this
+      # step cannot reach the database or the browser, the deploy still goes out
+      # without the coach pages (the script only warns).
+      - name: Coach link banners
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/build-coach-banners.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

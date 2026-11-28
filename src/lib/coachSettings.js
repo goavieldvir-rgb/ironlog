@@ -18,11 +18,17 @@ export const COACH_DEFAULTS = {
   brand_name: null,
   brand_color: null,
   brand_logo: null,
+  // The coach's link name: omes.app/c/<name> (supabase/migrations 20261128230000).
+  link_name: null,
   // Trainees this coach turned off in Needs attention (supabase-attention-off.sql).
   attention_off: [],
   // Trainees this coach marked as priority (same script): shown first, with a star.
   priority: [],
 }
+
+// A link name: 3 to 30 lowercase letters, digits or hyphens, no hyphen at either end.
+export const LINK_NAME_RE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/
+export const cleanLinkName = (v) => (v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30)
 
 export const TASK_KINDS = ['quiet', 'checkin', 'weigh', 'food', 'birthday', 'welcome']
 
@@ -32,12 +38,12 @@ export async function fetchCoachSettings(coachId) {
   const { data, error } = await supabase.from('coach_settings').select('*').eq('coach_id', coachId).maybeSingle()
   if (error) {
     if (!['42P01', 'PGRST205'].includes(error.code)) console.error(error)
-    return { settings: COACH_DEFAULTS, available: false, prefsAvailable: false, extrasAvailable: false, checkinAvailable: false, brandAvailable: false, attentionAvailable: false }
+    return { settings: COACH_DEFAULTS, available: false, prefsAvailable: false, extrasAvailable: false, checkinAvailable: false, brandAvailable: false, attentionAvailable: false, linkAvailable: false }
   }
   // Before any row exists, ask whether the newer columns are there.
   const has = async (col) => (data ? col in data : !(await supabase.from('coach_settings').select(col).limit(0)).error)
-  const [prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable] = await Promise.all([has('pr_alerts'), has('snippets'), has('checkin_questions'), has('brand_color'), has('priority')])
-  return { settings: { ...COACH_DEFAULTS, ...(data || {}) }, available: true, prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable }
+  const [prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable] = await Promise.all([has('pr_alerts'), has('snippets'), has('checkin_questions'), has('brand_color'), has('priority'), has('link_name')])
+  return { settings: { ...COACH_DEFAULTS, ...(data || {}) }, available: true, prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable }
 }
 
 export function useCoachSettings(coachId) {

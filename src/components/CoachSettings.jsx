@@ -5,7 +5,7 @@ import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCoachSettings, saveCoachSettings, TASK_KINDS } from '../lib/coachSettings.js'
+import { useCoachSettings, saveCoachSettings, TASK_KINDS, LINK_NAME_RE, cleanLinkName } from '../lib/coachSettings.js'
 import { BUILT_IN, customKey, measurementLabel, fetchMeasurementSetup } from '../lib/measurements.js'
 import { PALETTE, rgbOf, fgOf, isCustomColor, resizeLogo } from '../lib/brand.js'
 import { SUGGESTED_QUESTIONS, QUESTION_TYPES, MAX_QUESTIONS, newQuestionId } from '../lib/checkins.js'
@@ -70,6 +70,15 @@ export default function CoachSettings() {
         patch.brand_color = form.brand_color || null
         patch.brand_logo = form.brand_logo || null
       }
+      if (state.linkAvailable) {
+        const link = cleanLinkName(form.link_name)
+        if (link && !LINK_NAME_RE.test(link)) {
+          toast(t('brand.linkInvalid'), 'error')
+          setSaving(false)
+          return
+        }
+        patch.link_name = link || null
+      }
       if (state.extrasAvailable) {
         patch.snippets = form.snippets
         patch.invite_text = form.invite_text?.trim() || null
@@ -83,6 +92,7 @@ export default function CoachSettings() {
       console.error(e)
       // A color the database doesn't know yet: supabase-brand-colors.sql hasn't run.
       if (e?.code === '23514' && /brand/.test(e?.message || '')) toast(t('brand.colorsNotReady'), 'error')
+      else if (e?.code === '23505' && /link_name/.test(e?.message || '')) toast(t('brand.linkTaken'), 'error')
       else toast(t('feedback.saveFailed'), 'error')
     } finally {
       setSaving(false)
@@ -345,6 +355,24 @@ export default function CoachSettings() {
                 )}
               </div>
               <p className="text-xs text-chalkdim">{t('brand.preview', { name: form.brand_name?.trim() || profile?.full_name || '' })}</p>
+              {state.linkAvailable && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="eyebrow">{t('brand.linkName')}</span>
+                  <input
+                    value={form.link_name || ''}
+                    onChange={(e) => set({ link_name: cleanLinkName(e.target.value) })}
+                    maxLength={30}
+                    dir="ltr"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder="dana"
+                  />
+                  <span className="text-xs text-chalkdim">
+                    {form.link_name ? <bdi>{`omes.app/c/${form.link_name}`}</bdi> : t('brand.linkHint')}
+                  </span>
+                </label>
+              )}
             </>
           )}
         </Card>
