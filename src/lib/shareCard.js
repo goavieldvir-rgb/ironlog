@@ -562,7 +562,7 @@ function drawMealPanel(ctx, summary, { rtl, labels, left, top, fill }) {
   ctx.stroke()
 
   // the meal's name, one line (a long one steps down, then is cut)
-  const name = summary.routineName.trim()
+  const name = String(summary.routineName ?? '').trim()
   let size = 58
   setFont(ctx, 600, size, -0.02)
   while (size > 44 && ctx.measureText(name).width > inner) {
