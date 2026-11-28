@@ -292,3 +292,9 @@
     border-radius: 4px;
   }
 }
+
+/* Landing page: the hero phones run off the bottom of their box. */
+.lp-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
