@@ -1,9 +1,8 @@
 import ExerciseVideo from './ExerciseVideo.jsx'
 import ExerciseThumb from './ExerciseThumb.jsx'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { Pencil, Share, MessageSquareText, Check, Trash2, TrendingUp, TrendingDown, Minus, Target, LineChart as ChartIcon, Repeat } from 'lucide-react'
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts'
 import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -23,7 +22,8 @@ import { formatSeconds, applyCurrentTimed } from '../lib/timed.js'
 import { formatPace } from '../lib/cardio.js'
 import CardioTotals from './CardioTotals.jsx'
 import { sameKindSessions, matchingEntry, targetFor, entryStats, trend, sessionVolume } from '../lib/sessionCompare.js'
-import { accentNow, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
+// The chart library is large, so it loads only when a comparison is opened.
+const CompareChart = lazy(() => import('./CompareChart.jsx'))
 
 function formatDate(lang, iso) {
   if (!iso) return ''
@@ -570,30 +570,9 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
             )}
           </p>
           <div className="h-40 -mx-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={points} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
-                <XAxis dataKey="label" stroke={CHALKDIM} fontSize={10} tickLine={false} axisLine={false} minTickGap={16} reversed={lang === 'he'} />
-                <YAxis hide domain={['dataMin', 'dataMax']} />
-                <Tooltip
-                  contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
-                  labelStyle={{ color: CHALK }}
-                  formatter={(v) => [`${fmtNum(v)} ${unitOf(metric)}`, metric.label]}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="value"
-                  stroke={MUTED}
-                  strokeWidth={2}
-                  connectNulls
-                  isAnimationActive={false}
-                  dot={(props) => {
-                    const { cx, cy, payload } = props
-                    if (cx == null || cy == null || payload.value == null) return <g key={payload.id} />
-                    return <circle key={payload.id} cx={cx} cy={cy} r={payload.current ? 5 : 3.5} fill={payload.current ? accentNow() : CHALKDIM} />
-                  }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}>
+              <CompareChart points={points} lang={lang} unit={unitOf(metric)} label={metric.label} fmtNum={fmtNum} />
+            </Suspense>
           </div>
         </>
       )}
