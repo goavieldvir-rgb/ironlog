@@ -16,7 +16,7 @@ import GymSettings from './GymSettings.jsx'
 import { Button, Card, Field } from './ui.jsx'
 import { friendlyAuthError } from '../lib/authErrors.js'
 
-// Everything a person has in Ironlog, read fresh from the database (not
+// Everything a person has in Omes, read fresh from the database (not
 // from whatever a page happened to have loaded).
 async function fetchAllData(uid) {
   const tables = [
@@ -212,7 +212,7 @@ export default function Account({ removed = false }) {
     setBusy('json')
     try {
       const { data, failed } = await fetchAllData(effectiveUid)
-      download(`ironlog-${stamp}.json`, JSON.stringify(data, null, 2), 'application/json')
+      download(`omes-${stamp}.json`, JSON.stringify(data, null, 2), 'application/json')
       if (failed.length) toast(t('account.exportPartial', { list: failed.join(', ') }), 'error')
     } catch (err) {
       console.error(err)
@@ -228,7 +228,7 @@ export default function Account({ removed = false }) {
       const { data, error } = await supabase.from('sessions').select('*').eq('user_id', effectiveUid)
       if (error) throw error
       const { data: exs } = await supabase.from('exercises').select('id, name, name_he, timed').eq('user_id', effectiveUid)
-      download(`ironlog-workouts-${stamp}.csv`, toCsv(applyCurrentTimed(data || [], exs || []), t, lang, exerciseMap(exs)), 'text/csv;charset=utf-8')
+      download(`omes-workouts-${stamp}.csv`, toCsv(applyCurrentTimed(data || [], exs || []), t, lang, exerciseMap(exs)), 'text/csv;charset=utf-8')
     } catch (err) {
       console.error(err)
       toast(t('account.exportFailed'), 'error')

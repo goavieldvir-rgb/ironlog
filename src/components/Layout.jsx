@@ -135,12 +135,12 @@ export default function Layout() {
           {inWorkout ? (
             <div className="flex items-center gap-2">
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Ironlog</span>
+              <span className="font-display text-2xl tracking-wide">Omes</span>
             </div>
           ) : (
             <NavLink to="/" className="flex items-center gap-2" aria-label={t('nav.dashboard')}>
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Ironlog</span>
+              <span className="font-display text-2xl tracking-wide">Omes</span>
             </NavLink>
           )}
 

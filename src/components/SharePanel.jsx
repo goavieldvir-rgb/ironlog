@@ -15,7 +15,7 @@ import { prepareCard, shareFile, loadPhoto, downloadFile, copyImage, canCopyImag
 // can't be drawn. `trailing` is put at the end of the button row (Done, Back).
 export default function SharePanel({ summary, labels, fileName, caption, title, failedText, trailing = null }) {
   const { t, lang, dir } = useLanguage()
-  // The coach's name in place of "Ironlog" on the card, when they set one.
+  // The coach's name in place of "Omes" on the card, when they set one.
   const brandName = useAdmin().brand?.name || null
   const { toast } = useFeedback()
   const [variant, setVariant] = useState('plain')

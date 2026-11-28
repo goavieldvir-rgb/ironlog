@@ -36,7 +36,7 @@ export default function WorkoutDone({ summary, onDone, fromHistory = false, pend
     poweredBy: t('share.poweredBy'),
   }
   // the photo version is a JPEG, the others PNG (the sticker needs see-through)
-  const fileName = (v) => `ironlog-${summary.date || 'workout'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
+  const fileName = (v) => `omes-${summary.date || 'workout'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
 
   const stats = [
     summary.durationMinutes && [t('share.duration'), `${summary.durationMinutes} ${t('share.min')}`],

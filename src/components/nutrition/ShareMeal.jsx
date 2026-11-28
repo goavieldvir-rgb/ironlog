@@ -30,7 +30,7 @@ export function ShareMealView({ meal, onBack, onClose }) {
     ? new Date(`${meal.date}T00:00:00`).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' })
     : ''
   // the photo version is a JPEG, the others PNG (the sticker needs see-through)
-  const fileName = (v) => `ironlog-meal-${meal.date || 'plan'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
+  const fileName = (v) => `omes-meal-${meal.date || 'plan'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
   return (
     <>
       <SheetHeader title={t('nutrition.shareMeal')} onBack={onBack} onClose={onClose} />

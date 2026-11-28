@@ -175,7 +175,7 @@ export default function ConsentGate({ uid, children }) {
         <div>
           {/* A way out of this screen: the wrong account, or the wrong language. */}
           <div className="flex items-center justify-between gap-3 mb-1">
-            <div className="eyebrow">Ironlog</div>
+            <div className="eyebrow">Omes</div>
             <div className="flex items-center gap-1">
               <button
                 type="button"

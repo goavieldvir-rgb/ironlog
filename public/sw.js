@@ -167,7 +167,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch { /* ignore bad payload */ }
-  const title = data.title || 'Ironlog'
+  const title = data.title || 'Omes'
   const isMessage = typeof data.tag === 'string' && data.tag.startsWith('ironlog-msg-')
   const jobs = []
   // The unread count on the app icon, where the phone supports it (iPhone

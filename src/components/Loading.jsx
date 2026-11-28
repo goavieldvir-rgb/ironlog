@@ -34,7 +34,7 @@ function Mark() {
           <rect className="il-sheen" x="0" y="0" width="28" height="48" fill="url(#il-light-app)" />
         </g>
       </svg>
-      <div className="il-word">Ironlog</div>
+      <div className="il-word">Omes</div>
     </div>
   )
 }
@@ -49,7 +49,7 @@ export function BrandMark() {
           <rect key={i} x={x} y={y} width={width} height={height} rx={rx} />
         ))}
       </svg>
-      <span className="text-[17px] font-semibold tracking-[-0.01em] text-chalk">Ironlog</span>
+      <span className="text-[17px] font-semibold tracking-[-0.01em] text-chalk">Omes</span>
     </div>
   )
 }

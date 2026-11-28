@@ -55,7 +55,7 @@ function RecoveryCodesSheet({ codes, onDone }) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'ironlog-recovery-codes.txt'
+    a.download = 'omes-recovery-codes.txt'
     document.body.appendChild(a)
     a.click()
     a.remove()
