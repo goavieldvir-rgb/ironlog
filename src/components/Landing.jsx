@@ -36,7 +36,7 @@ export default function Landing() {
       >
         <BrandMark />
         <div className="flex items-center gap-2">
-          <LangSwitch lang={lang} setLang={setLang} />
+          <LangSwitch lang={lang} setLang={setLang} label={c.language} />
           <Link
             to="/login"
             className="min-h-[36px] px-3.5 inline-flex items-center rounded-[10px] text-sm font-medium text-chalk bg-surface2 hover:bg-[#2A2A2E] transition-colors"
@@ -67,7 +67,7 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="relative h-[560px] sm:h-[640px] lg:h-[700px] overflow-hidden lp-fade-bottom" aria-hidden={false}>
+          <div className="relative h-[560px] sm:h-[640px] lg:h-[700px] overflow-hidden lp-fade-bottom">
             <div className="absolute inset-x-0 top-0 flex justify-center">
               <Phone
                 src={shot(`people-${lang}-phone`)}
@@ -130,8 +130,8 @@ export default function Landing() {
               <p className="text-chalkdim text-[17px] leading-[1.6] max-w-[32rem]">{c.bilingualBody}</p>
             </div>
             <div className="h-[340px] sm:h-[460px] overflow-hidden flex justify-center gap-3 sm:gap-5" dir="ltr">
-              <Phone src={shot('workout-en-phone')} alt={landing.en.shotAlt.workout} className="w-[46%] max-w-[250px]" />
-              <Phone src={shot('workout-he-phone')} alt={landing.he.shotAlt.workout} className="w-[46%] max-w-[250px] mt-10" />
+              <Phone src={shot('workout-en-phone')} alt={landing.en.shotAlt.workout} lang="en" className="w-[46%] max-w-[250px]" />
+              <Phone src={shot('workout-he-phone')} alt={landing.he.shotAlt.workout} lang="he" className="w-[46%] max-w-[250px] mt-10" />
             </div>
           </div>
         </section>
@@ -258,12 +258,13 @@ function Pair({ a, b }) {
   )
 }
 
-function Phone({ src, alt, className = '', eager = false }) {
+function Phone({ src, alt, className = '', eager = false, lang }) {
   return (
     <figure className={`rounded-[34px] sm:rounded-[40px] bg-[#1C1C1F] p-[6px] sm:p-[7px] ring-1 ring-white/[0.07] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] ${className}`}>
       <img
         src={src}
         alt={alt}
+        lang={lang}
         width="390"
         height="844"
         loading={eager ? 'eager' : 'lazy'}
@@ -341,18 +342,20 @@ function EmailLine({ copyLabel, copiedLabel }) {
   )
 }
 
-function LangSwitch({ lang, setLang }) {
+function LangSwitch({ lang, setLang, label }) {
   return (
-    <div role="group" aria-label="Language" className="flex p-[3px] rounded-[12px] bg-surface text-xs num">
-      {[['en', 'EN'], ['he', 'עב']].map(([code, label]) => (
+    <div role="group" aria-label={label} className="flex p-[3px] rounded-[12px] bg-surface text-xs num">
+      {[['en', 'EN', 'English'], ['he', 'עב', 'עברית']].map(([code, short, name]) => (
         <button
           key={code}
           type="button"
           onClick={() => setLang(code)}
           aria-pressed={lang === code}
+          aria-label={name}
+          lang={code}
           className={`min-w-[40px] min-h-[30px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-[#2A2A2E] text-chalk' : 'text-chalkdim'}`}
         >
-          {label}
+          {short}
         </button>
       ))}
     </div>

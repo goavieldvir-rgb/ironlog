@@ -7,6 +7,7 @@ export const landing = {
   en: {
     metaTitle: 'Omes · The coaching app for personal trainers',
     signIn: 'Sign in',
+    language: 'Language',
     eyebrow: 'For personal trainers and online coaches',
     title: 'Know who needs you before they go quiet.',
     lede:
@@ -17,7 +18,7 @@ export const landing = {
     proof: [
       ['78', 'exercise clips, filmed for correct form'],
       ['2', 'languages, Hebrew and English, right to left done properly'],
-      ['0', 'signal needed in the gym. Workouts save on the phone'],
+      ['0', 'bars of signal needed to save a workout. It syncs when they are back online'],
     ],
     replaceTitle: 'What it replaces',
     replace: [
@@ -35,7 +36,7 @@ export const landing = {
         points: [
           'Flags for quiet days, falling behind plan, a late check-in and food not logged',
           'A to do list each morning, birthdays and first weeks included',
-          'A push or email when someone sets a personal record',
+          'A push notification when someone sets a personal record',
         ],
       },
       {
@@ -88,7 +89,7 @@ export const landing = {
         title: 'Your name on it. Your colour through it.',
         body: 'Trainees see “Coached by” and your name on Home, your logo in the header and your colour on every button.',
         points: [
-          '13 colours, or any colour code you already use',
+          '15 colours, or any colour code you already use',
           'Your own link, omes.app/c/your-name, with a banner when shared in WhatsApp',
           'Share cards for workouts and meals that carry your look',
         ],
@@ -128,6 +129,7 @@ export const landing = {
   he: {
     metaTitle: 'Omes · אפליקציית האימון למאמנים אישיים',
     signIn: 'כניסה',
+    language: 'שפה',
     eyebrow: 'למאמנים אישיים ולמאמני אונליין',
     title: 'תדעו מי צריך אתכם, לפני שהוא נעלם.',
     lede:
@@ -138,7 +140,7 @@ export const landing = {
     proof: [
       ['78', 'סרטוני תרגילים שמראים ביצוע נכון'],
       ['2', 'שפות, עברית ואנגלית, מימין לשמאל כמו שצריך'],
-      ['0', 'קליטה נדרשת בחדר הכושר. האימון נשמר בטלפון'],
+      ['0', 'פסי קליטה נדרשים כדי לשמור אימון. הוא מסתנכרן כשחוזרים לרשת'],
     ],
     replaceTitle: 'מה זה מחליף',
     replace: [
@@ -156,7 +158,7 @@ export const landing = {
         points: [
           'סימון למי ששקט כמה ימים, מפגר בתוכנית, איחר בצ׳ק-אין או לא מתעד אוכל',
           'רשימת משימות כל בוקר, כולל ימי הולדת ושבוע ראשון',
-          'התראה או מייל כשמישהו שובר שיא אישי',
+          'התראה לטלפון כשמישהו שובר שיא אישי',
         ],
       },
       {
@@ -209,7 +211,7 @@ export const landing = {
         title: 'השם שלכם עליה. הצבע שלכם בכל מקום.',
         body: 'המתאמנים רואים ״מאומן על ידי״ ואת השם שלכם במסך הבית, את הלוגו שלכם בראש המסך ואת הצבע שלכם על כל כפתור.',
         points: [
-          '13 צבעים, או כל קוד צבע שכבר יש לכם',
+          '15 צבעים, או כל קוד צבע שכבר יש לכם',
           'קישור משלכם, \u2066omes.app/c/your-name\u2069, עם באנר כשמשתפים בוואטסאפ',
           'כרטיסי שיתוף לאימונים ולארוחות, בעיצוב שלכם',
         ],
