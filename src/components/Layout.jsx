@@ -83,29 +83,32 @@ export default function Layout() {
   // ten or more, and Hebrew words are longer), they drop to icons with the
   // word as a tooltip, instead of running under the logo.
   const navRef = useRef(null)
+  const navRowRef = useRef(null)
   const fullNavWidth = useRef(0)
   const [compactNav, setCompactNav] = useState(false)
-  const navKey = `${lang}:${desktopLinks.map((l) => l.to).join(',')}`
+  const navKey = `${lang}:${unreadMessages > 0}:${desktopLinks.map((l) => l.to).join(',')}`
   useLayoutEffect(() => setCompactNav(false), [navKey])
   useLayoutEffect(() => {
     const el = navRef.current
-    if (!el) return
+    const row = navRowRef.current
+    if (!el || !row) return
     const check = () => {
       if (!el.clientWidth) return // hidden (phone width)
+      // The row is as wide as its links (w-max), so this is what they need.
+      const need = Math.ceil(row.getBoundingClientRect().width)
       if (!compactNav) {
-        // The links' own widths (scrollWidth misses what spills off the
-        // start side of a centred row).
-        const kids = [...el.children]
-        fullNavWidth.current = kids.reduce((w, k) => w + k.offsetWidth, 0) + 4 * Math.max(0, kids.length - 1)
-        if (fullNavWidth.current > el.clientWidth + 1) setCompactNav(true)
+        fullNavWidth.current = need
+        if (need > el.clientWidth) setCompactNav(true)
       } else if (el.clientWidth >= fullNavWidth.current) {
         setCompactNav(false)
       }
     }
     check()
+    document.fonts?.ready.then(check).catch(() => {})
     if (!('ResizeObserver' in window)) return
     const ro = new ResizeObserver(check)
     ro.observe(el)
+    ro.observe(row)
     return () => ro.disconnect()
   }, [compactNav, navKey])
 
@@ -176,7 +179,10 @@ export default function Layout() {
             </NavLink>
           )}
 
-          <nav ref={navRef} data-tour="tabs" className="hidden md:flex flex-1 min-w-0 justify-center items-center gap-1 mx-3 overflow-hidden">
+          {/* If even the icons don't fit, the row scrolls sideways rather
+              than cutting links off. mx-auto centres it only while it fits. */}
+          <nav ref={navRef} data-tour="tabs" className="hidden md:flex flex-1 min-w-0 items-center mx-3 py-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={navRowRef} className="flex items-center gap-1 w-max mx-auto">
             {desktopLinks.map((l) => (
               <NavLink
                 key={l.to}
@@ -185,7 +191,7 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[l.to]}
                 title={compactNav ? t(l.labelKey) : undefined}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 ${compactNav ? 'px-2' : 'px-3'} py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
+                  `flex items-center gap-1.5 ${compactNav ? 'px-2' : 'px-2.5'} py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim hover:text-chalk'
                   }`
                 }
@@ -195,6 +201,7 @@ export default function Layout() {
                 {l.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} />}
               </NavLink>
             ))}
+            </div>
           </nav>
 
           <div className="hidden md:flex items-center gap-3 shrink-0">
@@ -225,9 +232,9 @@ export default function Layout() {
               to="/account"
               className="flex items-center text-chalkdim text-sm hover:text-brass transition-colors p-2 2xl:p-0 rounded-md hover:bg-surface2 2xl:hover:bg-transparent"
               title={t('nav.account')}
-              aria-label={t('nav.account')}
             >
-              <CircleUser size={18} className="2xl:hidden" />
+              <CircleUser size={18} className="2xl:hidden" aria-hidden="true" />
+              <span className="sr-only 2xl:hidden">{t('nav.account')}</span>
               <span className="hidden 2xl:block max-w-[10rem] truncate">{user?.displayName || user?.email}</span>
             </NavLink>
             <button
