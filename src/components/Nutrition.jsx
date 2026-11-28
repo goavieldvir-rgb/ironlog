@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { BarChart3, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, CopyPlus, Pencil, Plus, Repeat, ScanBarcode } from 'lucide-react'
+import { BarChart3, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, CopyPlus, Pencil, Plus, Repeat, ScanBarcode, Share } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -35,6 +35,7 @@ import {
   MEALS_EVENT,
 } from '../lib/nutrition.js'
 import { Button, Card, LoadError } from './ui.jsx'
+import OverflowMenu from './OverflowMenu.jsx'
 import { AmountText, DirtyScope, Forward, N, Name, Sheet, Track, UndoToast, mealLabel, useDiscardGuard } from './nutrition/parts.jsx'
 import { loadCatalog } from '../lib/foodCatalog.js'
 import AddFood from './nutrition/AddFood.jsx'
@@ -46,6 +47,7 @@ import Water from './nutrition/Water.jsx'
 import { EditLog, MyMealsView, SaveMealView, TargetsView } from './nutrition/Views.jsx'
 import { CoachLibraryView, CoachMealCard, CoachMealDone } from './nutrition/CoachMeals.jsx'
 import { ImportPlanView, MealPlanView } from './nutrition/MealPlan.jsx'
+import { ShareMealView } from './nutrition/ShareMeal.jsx'
 
 // Nutrition diary (beta). Scanner and sheets are overlays inside this page on
 // purpose: changing the URL hash while the camera is open makes iOS WebKit ask
@@ -635,15 +637,22 @@ function Diary() {
                     )}
                   </h2>
                   <div className="flex items-center gap-1 shrink-0">
-                    {isPast && rows.length > 0 && (
-                      <button type="button" onClick={() => copyMealToToday(m)} aria-label={t('nutrition.copyMealToToday', { meal: mealLabel(t, m) })} title={t('nutrition.copyToTodayShort')} className="w-11 h-11 -my-1 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-                        <CopyPlus size={18} />
-                      </button>
-                    )}
+                    {/* One menu instead of three small icons, so the meal's totals keep their room. */}
                     {rows.length > 0 && (
-                      <button type="button" onClick={() => push({ type: 'saveMeal', meal: m })} aria-label={`${t('nutrition.saveAsMeal')}: ${mealLabel(t, m)}`} title={t('nutrition.saveAsMeal')} className="w-11 h-11 -my-1 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-                        <Bookmark size={18} />
-                      </button>
+                      <OverflowMenu
+                        label={t('nutrition.mealActions', { meal: mealLabel(t, m) })}
+                        triggerClassName="w-11 h-11 -my-1 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press"
+                        items={[
+                          {
+                            key: 'share',
+                            label: t('nutrition.shareMeal'),
+                            icon: <Share size={16} />,
+                            onClick: () => push({ type: 'share', meal: { name: mealLabel(t, m), date, kcal: mt.kcal, protein: mt.protein, carbs: mt.carbs, fat: mt.fat } }),
+                          },
+                          { key: 'save', label: t('nutrition.saveAsMeal'), icon: <Bookmark size={16} />, onClick: () => push({ type: 'saveMeal', meal: m }) },
+                          { key: 'copy', label: t('nutrition.copyToTodayShort'), icon: <CopyPlus size={16} />, onClick: () => copyMealToToday(m), hidden: !isPast },
+                        ]}
+                      />
                     )}
                     <button type="button" onClick={() => openAdd(m)} aria-label={t('nutrition.addToMealLabel', { meal: mealLabel(t, m) })} className="hit w-9 h-9 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-white/10 press">
                       <Plus size={16} strokeWidth={2} />
@@ -794,8 +803,12 @@ function Diary() {
                     coach={coachMode}
                     onImport={() => push({ type: 'importPlan' })}
                     onManage={() => push({ type: 'meals' })}
+                    onShare={(shared) => push({ type: 'share', meal: shared })}
                   />
                 )
+                break
+              case 'share':
+                body = <ShareMealView {...common} meal={v.meal} />
                 break
               case 'importPlan':
                 body = <ImportPlanView {...common} uid={uid} authUid={user.uid} existing={coachMeals.length} onSaved={() => setStack((s) => s.slice(0, -1))} />
