@@ -2,6 +2,10 @@
 // libraries) and hands it to the phone's share menu, falling back to a
 // download where files can't be shared.
 //
+// A meal uses the same three looks: pass `summary.meal` ({ kcal, protein,
+// carbs, fat }) with the meal's name in `routineName`, and the numbers
+// become calories (big) with protein, carbs and fat under it.
+//
 // The picture shows only four things on purpose: the workout's name, the
 // big total (volume lifted, or distance for cardio, else time), the
 // duration and the week streak. No exercises or sets, so it's easy to post
@@ -166,6 +170,20 @@ function tint(hex, a) {
 // distance, else duration, else set count. Small: duration, streak and, when
 // the workout broke any, the number of records (drawn in the accent).
 function pickStats(summary, labels) {
+  // A meal: calories as the big number, then protein, carbs and fat.
+  if (summary.meal) {
+    const n = (v) => Math.round(Number(v) || 0).toLocaleString('en-US')
+    const m = summary.meal
+    return {
+      heroKey: 'kcal',
+      hero: { label: labels.calories, value: n(m.kcal), unit: labels.kcal },
+      small: [
+        { label: labels.protein, value: n(m.protein), unit: labels.g },
+        { label: labels.carbs, value: n(m.carbs), unit: labels.g },
+        { label: labels.fat, value: n(m.fat), unit: labels.g },
+      ],
+    }
+  }
   const duration = summary.durationMinutes || (summary.cardioMinutes > 0 ? summary.cardioMinutes : null)
   const dist = summary.cardioDistance != null ? Math.round(summary.cardioDistance * 100) / 100 : null
   const stats = {
@@ -535,6 +553,7 @@ function drawPlain(ctx, summary, { rtl, labels }) {
 
 // variant: 'plain' (default), 'photo' (needs `photo`) or 'sticker'.
 // labels: { eyebrow, totalVolume, duration, volume, distance, sets, streak, weekUnit, min, records, poweredBy }
+// (a meal: { eyebrow, calories, kcal, protein, carbs, fat, g, poweredBy })
 // accent: a #RRGGBB color, else the app's accent right now (the coach's).
 // brandName: shown in place of "Ironlog" when given.
 export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo = null, accent = null, brandName = null }) {

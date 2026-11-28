@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Plus, Search, Trash2, X } from 'lucide-react'
+import { Check, Plus, Search, Share, Trash2, X } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
 import { Button } from '../ui.jsx'
@@ -33,7 +33,7 @@ const Macros = ({ tot, g, k, t }) => (
   </span>
 )
 
-export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, onBack, onClose }) {
+export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, onShare, onBack, onClose }) {
   const { t, lang } = useLanguage()
   const g = t('nutrition.g')
   const k = t('nutrition.kcalUnit')
@@ -69,6 +69,8 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
               <h3 className="text-[15px] font-semibold">{mealLabel(t, m)}</h3>
               {opts.map((o, n) => {
                 const items = (Array.isArray(o.items) ? o.items : []).filter(Boolean)
+                const tot = sumLogs(items)
+                const shareName = o.name || mealLabel(t, m)
                 return (
                   <div key={o.id} className="bg-surface rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-white/[0.06]">
                     <div className="flex items-baseline justify-between gap-3">
@@ -77,8 +79,19 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                         {opts.length > 1 && o.name ? ' · ' : ''}
                         {o.name && (opts.length > 1 || o.name !== mealLabel(t, m)) ? o.name : ''}
                       </span>
+                      {onShare && items.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onShare({ name: shareName, date: null, kcal: tot.kcal, protein: tot.protein, carbs: tot.carbs, fat: tot.fat })}
+                          aria-label={t('nutrition.shareMealLabel', { meal: shareName })}
+                          title={t('nutrition.shareMeal')}
+                          className="w-11 h-11 -my-2.5 -me-2.5 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press shrink-0 self-center"
+                        >
+                          <Share size={18} />
+                        </button>
+                      )}
                     </div>
-                    <Macros tot={sumLogs(items)} g={g} k={k} t={t} />
+                    <Macros tot={tot} g={g} k={k} t={t} />
                     <ul className="flex flex-col divide-y divide-white/[0.06]">
                       {items.map((it, i) => (
                         <li key={i} className="py-1.5 text-[13px] leading-[18px]">
