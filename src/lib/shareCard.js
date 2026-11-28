@@ -3,8 +3,8 @@
 // download where files can't be shared.
 //
 // A meal (`summary.meal`: { kcal, protein, carbs, fat }, its name in
-// `routineName`) is drawn differently on purpose: one small summary panel
-// with the meal's name, calories and the three macros, see drawMealPanel.
+// `routineName`) is drawn differently on purpose: one small summary with
+// the meal's name, calories and the three macros, see drawMealBlock.
 //
 // The picture shows only four things on purpose: the workout's name, the
 // big total (volume lifted, or distance for cardio, else time), the
@@ -538,102 +538,109 @@ function drawPlain(ctx, summary, { rtl, labels }) {
 }
 
 // ---- meals ---------------------------------------------------------------
-// A meal is one small panel: the meal's name, its calories, then protein,
-// carbs and fat side by side, and the wordmark. The card is that panel on
-// the app's dark background, the sticker is the panel alone (see-through
-// around it), and the photo version sets it at the bottom of the photo.
-const MP_W = 920 // panel width
-const MP_PAD = 56
-const mealPanelHeight = (labels) => (WORDMARK !== 'Ironlog' && labels?.poweredBy ? 590 : 548)
+// A meal is one small, full-width summary: the meal's name (and date) on
+// top, the calories big on the reading-start side with the wordmark under
+// them, and protein, carbs and fat listed on the end side. The card is that
+// on the app's dark background, edge to edge. The sticker is the same
+// words with nothing behind them (see-through, soft shadow like the workout
+// sticker), and the photo version sets those words low on the photo.
+const MEAL_PAD = 64
+const MEAL_COL = 392 // width of the protein / carbs / fat list
+const mealBlockHeight = (labels) => (WORDMARK !== 'Ironlog' && labels?.poweredBy ? 480 : 444)
 
-function drawMealPanel(ctx, summary, { rtl, labels, left, top, fill }) {
-  const h = mealPanelHeight(labels)
-  const inner = MP_W - MP_PAD * 2
-  const x0 = rtl ? left + MP_W - MP_PAD : left + MP_PAD
-  const xEnd = rtl ? left + MP_PAD : left + MP_W - MP_PAD
+// tone: { main, dim, unit, rule } colors. `top` is the block's top edge.
+function drawMealBlock(ctx, summary, { rtl, labels, top, tone }) {
+  const inner = W - MEAL_PAD * 2
+  const x0 = rtl ? W - MEAL_PAD : MEAL_PAD // reading-start edge
+  const xEnd = rtl ? MEAL_PAD : W - MEAL_PAD
   const n = (v) => Math.round(Number(v) || 0).toLocaleString('en-US')
   const m = summary.meal
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = fill
-  roundRect(ctx, left, top, MP_W, h, 44)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)'
-  ctx.lineWidth = 2
-  ctx.stroke()
 
-  // the meal's name, one line (a long one steps down, then is cut)
+  // top row: the date at the end, the name takes the rest
+  let dateW = 0
+  let dateText = ''
+  if (summary.date) {
+    const d = new Date(`${summary.date}T00:00:00`)
+    dateText = d.toLocaleDateString(rtl ? 'he-IL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    setFont(ctx, 500, 28)
+    dateW = ctx.measureText(dateText).width + 40
+  }
   const name = String(summary.routineName ?? '').trim()
-  let size = 58
+  const nameW = inner - dateW
+  let size = 60
   setFont(ctx, 600, size, -0.02)
-  while (size > 44 && ctx.measureText(name).width > inner) {
+  while (size > 44 && ctx.measureText(name).width > nameW) {
     size -= 2
     setFont(ctx, 600, size, -0.02)
   }
-  ctx.fillStyle = C.chalk
-  ctx.direction = isHeb(name) ? 'rtl' : 'ltr'
-  ctx.textAlign = rtl ? 'right' : 'left'
-  ctx.fillText(fitWords(ctx, name, inner), x0, top + 112)
+  const nameText = fitWords(ctx, name, nameW)
 
-  // calories
-  const kcal = fitStat(ctx, { value: n(m.kcal), unit: labels.kcal }, { max: 148, min: 96, unit: 46, gap: 14, maxW: inner })
-  drawValue(ctx, kcal, x0, top + 262, { rtl, gap: 14, color: C.chalk, unitColor: C.accentText })
-
-  ctx.fillStyle = 'rgba(255,255,255,0.10)'
-  ctx.fillRect(left + MP_PAD, top + 306, inner, 2)
-
-  // protein, carbs, fat: three even columns from the reading-start side
-  const colW = inner / 3
-  ;[
+  const kcal = fitStat(ctx, { value: n(m.kcal), unit: labels.kcal }, { max: 184, min: 112, unit: 54, gap: 16, maxW: inner - MEAL_COL - 56 })
+  const rows = [
     [labels.protein, m.protein],
     [labels.carbs, m.carbs],
     [labels.fat, m.fat],
-  ].forEach(([label, v], i) => {
-    const x = rtl ? x0 - i * colW : x0 + i * colW
-    const f = fitStat(ctx, { value: n(v), unit: labels.g }, { max: 62, min: 42, unit: 30, gap: 8, maxW: colW - 28 })
-    drawValue(ctx, f, x, top + 392, { rtl, gap: 8, color: C.chalk, unitColor: C.dim })
-    drawLabel(ctx, label, x, top + 436, { rtl, size: 28, color: C.dim, maxW: colW - 28 })
-  })
+  ].map(([label, v]) => ({ label, f: fitStat(ctx, { value: n(v), unit: labels.g }, { max: 50, min: 36, unit: 28, gap: 8, maxW: MEAL_COL * 0.5 }) }))
+  // the list's own start and end edges (it sits on the end side)
+  const colStart = rtl ? MEAL_PAD + MEAL_COL : W - MEAL_PAD - MEAL_COL
+  const rowY = (i) => top + 212 + i * 72
 
-  // wordmark at the start, the date (a logged meal has one) at the end
-  drawBrand(ctx, x0, top + 506, { rtl, color: C.chalk, size: 30, maxW: Math.round(inner * 0.58) })
-  drawCredit(ctx, x0, top + 546, { rtl, labels, color: C.dim, size: 24 })
-  if (summary.date) {
-    const d = new Date(`${summary.date}T00:00:00`)
-    const text = d.toLocaleDateString(rtl ? 'he-IL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
-    drawLabel(ctx, text, xEnd, top + 504, { rtl, size: 26, color: C.dim, end: true, maxW: inner * 0.38 })
-  }
-  return h
+  passes(() => {
+    setFont(ctx, 600, size, -0.02)
+    ctx.fillStyle = tone.main
+    ctx.direction = isHeb(nameText) ? 'rtl' : 'ltr'
+    ctx.textAlign = rtl ? 'right' : 'left'
+    put(ctx, nameText, x0, top + 112)
+    if (dateText) drawLabel(ctx, dateText, xEnd, top + 108, { rtl, size: 28, color: tone.dim, end: true })
+
+    drawValue(ctx, kcal, x0, top + 316, { rtl, gap: 16, color: tone.main, unitColor: tone.unit })
+
+    rows.forEach(({ label, f }, i) => {
+      drawLabel(ctx, label, colStart, rowY(i), { rtl, size: 32, color: tone.dim, maxW: MEAL_COL * 0.5 - 16 })
+      // the number ends at the list's end edge
+      drawValue(ctx, f, rtl ? xEnd + f.width : xEnd - f.width, rowY(i), { rtl, gap: 8, color: tone.main, unitColor: tone.dim })
+      if (i < 2 && PASS === 'fill') {
+        ctx.fillStyle = tone.rule
+        ctx.fillRect(Math.min(colStart, xEnd), rowY(i) + 24, MEAL_COL, 2)
+      }
+    })
+  })
+  drawBrand(ctx, x0, top + 388, { rtl, color: tone.main, size: 32, maxW: inner - MEAL_COL - 56 })
+  drawCredit(ctx, x0, top + 428, { rtl, labels, color: tone.dim, size: 24 })
 }
 
 function renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo }) {
-  FX = null
-  const h = mealPanelHeight(labels)
-  const side = (W - MP_W) / 2
+  const h = mealBlockHeight(labels)
+  const clear = { main: '#FFFFFF', dim: 'rgba(255,255,255,0.92)', unit: 'rgba(255,255,255,0.92)', rule: 'rgba(255,255,255,0.45)' }
   if (variant === 'sticker') {
-    // the panel alone; its dark glass reads on any photo or video
-    canvas.width = MP_W
+    // only the words: whatever it is pasted on shows through
     canvas.height = h
-    drawMealPanel(ctx, summary, { rtl, labels, left: 0, top: 0, fill: tint(C.ink, 0.86) })
+    FX = { sticker: true, shadow: { color: 'rgba(0,0,0,0.22)', blur: 6, y: 1 } }
+    drawMealBlock(ctx, summary, { rtl, labels, top: 0, tone: clear })
     return canvas
   }
   if (variant === 'photo' && photo) {
+    // like the workout photo: the photo is never darkened
     canvas.height = H
     drawPhoto(ctx, photo)
-    drawMealPanel(ctx, summary, { rtl, labels, left: side, top: 1640 - h, fill: tint(C.ink, 0.82) })
+    FX = { sticker: true, shadow: { color: 'rgba(0,0,0,0.22)', blur: 6, y: 1 } }
+    drawMealBlock(ctx, summary, { rtl, labels, top: 1640 - h, tone: clear })
     return canvas
   }
-  // the card: a small picture, the panel with a little of the accent's light
-  canvas.height = h + side * 2
+  // the card: the summary edge to edge, lit by the accent from the end corner
+  FX = null
+  canvas.height = h
   ctx.fillStyle = C.ink
-  ctx.fillRect(0, 0, W, canvas.height)
+  ctx.fillRect(0, 0, W, h)
   const ex = rtl ? 0 : W
-  const g = ctx.createRadialGradient(ex, canvas.height + 80, 0, ex, canvas.height + 80, 900)
-  g.addColorStop(0, tint(C.accent, 0.6))
-  g.addColorStop(0.4, tint(C.accent, 0.2))
+  const g = ctx.createRadialGradient(ex, h + 60, 0, ex, h + 60, 820)
+  g.addColorStop(0, tint(C.accent, 0.55))
+  g.addColorStop(0.4, tint(C.accent, 0.18))
   g.addColorStop(1, tint(C.accent, 0))
   ctx.fillStyle = g
-  ctx.fillRect(0, 0, W, canvas.height)
-  drawMealPanel(ctx, summary, { rtl, labels, left: side, top: side, fill: tint(T.surface, 0.92) })
+  ctx.fillRect(0, 0, W, h)
+  drawMealBlock(ctx, summary, { rtl, labels, top: 0, tone: { main: C.chalk, dim: C.dim, unit: C.accentText, rule: 'rgba(255,255,255,0.10)' } })
   return canvas
 }
 
