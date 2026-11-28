@@ -152,6 +152,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
   if (request.mode === 'navigate') {
     if (!url.pathname.startsWith(SCOPE_PATH)) return
+    // /aviel/ is a separate static page (link-preview tags plus a redirect into
+    // the app), not the app shell: leave it to the browser so it is never
+    // cached as the shell.
+    if (url.pathname.startsWith(SCOPE_PATH + 'aviel/')) return
     event.respondWith(pageResponse(request, event))
     return
   }
