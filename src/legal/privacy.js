@@ -25,7 +25,7 @@ export const privacy = {
     sections: [
       {
         heading: 'Who is responsible',
-        body: `${COACH_NAME}, your coach, is responsible for the information in Ironlog. For any question about your data, write to ${COACH_CONTACT}.`,
+        body: `${COACH_NAME}, your coach, is responsible for the information in Omes. For any question about your data, write to ${COACH_CONTACT}.`,
       },
       {
         heading: 'What is collected',
@@ -84,7 +84,7 @@ export const privacy = {
     sections: [
       {
         heading: 'מי אחראי',
-        body: `${COACH_NAME}, המאמן שלכם, אחראי למידע ב-Ironlog. לכל שאלה על המידע שלכם אפשר לכתוב אל ${COACH_CONTACT}.`,
+        body: `${COACH_NAME}, המאמן שלכם, אחראי למידע ב-Omes. לכל שאלה על המידע שלכם אפשר לכתוב אל ${COACH_CONTACT}.`,
       },
       {
         heading: 'מה נאסף',
@@ -147,8 +147,8 @@ export function privacyFor(lang, coach) {
   const contact = coach.contact || COACH_CONTACT
   const he = doc === privacy.he
   const who = he
-    ? `${coach.name}, המאמן שלכם, אחראי למידע ב-Ironlog. לכל שאלה על המידע שלכם אפשר לכתוב אל ${contact}. האפליקציה מופעלת על ידי ${COACH_NAME}, שאחראי על המערכת. ${COACH_NAME} אינו המאמן שלכם ואינו רואה באפליקציה את הפרופיל, האימונים, המדידות, יומן האוכל, התמונות או ההודעות שלכם. כדי לתחזק את המערכת, ${COACH_NAME} רואה רק דיווחי תקלות מהאפליקציה ומאכלים שאתם מוסיפים לרשימת המאכלים המשותפת.`
-    : `${coach.name}, your coach, is responsible for the information in Ironlog. For any question about your data, write to ${contact}. The app is run by ${COACH_NAME}, who looks after the system. ${COACH_NAME} is not your coach and does not see your profile, workouts, measurements, food diary, photos or messages in the app. To look after the system, ${COACH_NAME} sees only error reports from the app and foods you add to the shared food list.`
+    ? `${coach.name}, המאמן שלכם, אחראי למידע ב-Omes. לכל שאלה על המידע שלכם אפשר לכתוב אל ${contact}. האפליקציה מופעלת על ידי ${COACH_NAME}, שאחראי על המערכת. ${COACH_NAME} אינו המאמן שלכם ואינו רואה באפליקציה את הפרופיל, האימונים, המדידות, יומן האוכל, התמונות או ההודעות שלכם. כדי לתחזק את המערכת, ${COACH_NAME} רואה רק דיווחי תקלות מהאפליקציה ומאכלים שאתם מוסיפים לרשימת המאכלים המשותפת.`
+    : `${coach.name}, your coach, is responsible for the information in Omes. For any question about your data, write to ${contact}. The app is run by ${COACH_NAME}, who looks after the system. ${COACH_NAME} is not your coach and does not see your profile, workouts, measurements, food diary, photos or messages in the app. To look after the system, ${COACH_NAME} sees only error reports from the app and foods you add to the shared food list.`
   return {
     ...doc,
     sections: doc.sections.map((s, i) => {

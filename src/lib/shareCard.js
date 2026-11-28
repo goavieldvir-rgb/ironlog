@@ -11,7 +11,7 @@
 // duration and the week streak. No exercises or sets, so it's easy to post
 // and doesn't give the training plan away.
 //
-// Three looks: a plain Ironlog card, the stats designed into the trainee's
+// Three looks: a plain Omes card, the stats designed into the trainee's
 // own photo, and a see-through sticker (the photo look without the photo).
 // They follow the app's own look: one typeface, sentence-case labels, the
 // neutral ladder from the Tailwind theme, and the accent used once. The
@@ -31,8 +31,8 @@ const T = tailwind.theme.extend.colors
 const C = { ink: T.ink, chalk: T.chalk, dim: T.chalkdim, line: T.line, accent: ACCENT, accentFg: T.ink, accentText: ACCENT }
 // The wordmark on the card. renderShareCard sets both for one drawing: the
 // accent follows the coach's color, and `brandName` (when given) replaces
-// "Ironlog" with the coach's own name.
-let WORDMARK = 'Ironlog'
+// "Omes" with the coach's own name.
+let WORDMARK = 'Omes'
 
 // The app's own pair: Geist for Latin and numbers, IBM Plex Sans Hebrew for
 // Hebrew letters (the browser picks per letter, so mixed names just work).
@@ -329,10 +329,10 @@ function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
   })
 }
 
-// Under a coach's name, a small "Powered by Ironlog" so the app is always
-// credited. Nothing when the card already says Ironlog.
+// Under a coach's name, a small "Powered by Omes" so the app is always
+// credited. Nothing when the card already says Omes.
 function drawCredit(ctx, x, y, { rtl, labels, color, size = 30 }) {
-  if (WORDMARK === 'Ironlog' || !labels?.poweredBy) return
+  if (WORDMARK === 'Omes' || !labels?.poweredBy) return
   drawLabel(ctx, labels.poweredBy, x, y, { rtl, size, weight: 500, color, maxW: W - M * 2 })
 }
 
@@ -546,7 +546,7 @@ function drawPlain(ctx, summary, { rtl, labels }) {
 // sticker), and the photo version sets those words low on the photo.
 const MEAL_PAD = 64
 const MEAL_COL = 392 // width of the protein / carbs / fat list
-const mealBlockHeight = (labels) => (WORDMARK !== 'Ironlog' && labels?.poweredBy ? 480 : 444)
+const mealBlockHeight = (labels) => (WORDMARK !== 'Omes' && labels?.poweredBy ? 480 : 444)
 
 // tone: { main, dim, unit, rule } colors. `top` is the block's top edge.
 function drawMealBlock(ctx, summary, { rtl, labels, top, tone }) {
@@ -648,7 +648,7 @@ function renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo }) {
 // labels: { eyebrow, totalVolume, duration, volume, distance, sets, streak, weekUnit, min, records, poweredBy }
 // (a meal: { kcal, protein, carbs, fat, g, poweredBy })
 // accent: a #RRGGBB color, else the app's accent right now (the coach's).
-// brandName: shown in place of "Ironlog" when given.
+// brandName: shown in place of "Omes" when given.
 export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo = null, accent = null, brandName = null }) {
   if (/^#[0-9A-Fa-f]{6}$/.test(accent || '')) {
     const tk = accentTokens(accent)
@@ -660,7 +660,7 @@ export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo
     C.accentFg = accentNow('--accent-fg', C.ink)
     C.accentText = accentNow('--accent-text', C.accent)
   }
-  WORDMARK = (brandName || '').trim().slice(0, 40) || 'Ironlog'
+  WORDMARK = (brandName || '').trim().slice(0, 40) || 'Omes'
   // On a photo or a see-through sticker the card can land on anything, light
   // or dark. Any coach color but the usual one could fade there, so the
   // records number goes white like the units.
@@ -694,7 +694,7 @@ export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo
     C.accentFg = C.ink
     C.accentText = ACCENT
     C.accentNum = null
-    WORDMARK = 'Ironlog'
+    WORDMARK = 'Omes'
   }
 }
 

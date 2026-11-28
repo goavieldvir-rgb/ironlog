@@ -19,7 +19,7 @@ export const terms = {
     adult: {
       title: 'Before you start',
       intro:
-        'Ironlog is a training log shared between you and your coach. Please read this once and accept it to continue.',
+        'Omes is a training log shared between you and your coach. Please read this once and accept it to continue.',
       sections: [
         {
           heading: 'Training involves risk',
@@ -76,7 +76,7 @@ export const terms = {
     minor: {
       title: 'Before you start',
       intro:
-        'You have said you are under 18. You can still use Ironlog, with a parent or guardian involved. Please read this with them.',
+        'You have said you are under 18. You can still use Omes, with a parent or guardian involved. Please read this with them.',
       sections: [
         {
           heading: 'A parent or guardian needs to agree',
@@ -127,7 +127,7 @@ export const terms = {
   he: {
     adult: {
       title: 'לפני שמתחילים',
-      intro: 'Ironlog הוא יומן אימונים משותף לכם ולמאמן. קראו את זה פעם אחת ואשרו כדי להמשיך.',
+      intro: 'Omes הוא יומן אימונים משותף לכם ולמאמן. קראו את זה פעם אחת ואשרו כדי להמשיך.',
       sections: [
         {
           heading: 'באימון יש סיכון',
@@ -182,7 +182,7 @@ export const terms = {
     },
     minor: {
       title: 'לפני שמתחילים',
-      intro: 'ציינתם שאתם מתחת לגיל 18. אפשר בהחלט להשתמש ב-Ironlog, בשיתוף הורה או אפוטרופוס. קראו את זה יחד איתם.',
+      intro: 'ציינתם שאתם מתחת לגיל 18. אפשר בהחלט להשתמש ב-Omes, בשיתוף הורה או אפוטרופוס. קראו את זה יחד איתם.',
       sections: [
         {
           heading: 'צריך אישור של הורה או אפוטרופוס',
@@ -232,15 +232,15 @@ export const terms = {
 }
 
 // The terms for someone whose coach is not the owner: the "who can see it"
-// section also says what the owner, who runs Ironlog, can and cannot see. Owner or
+// section also says what the owner, who runs Omes, can and cannot see. Owner or
 // unknown coach gives the original text untouched (it is hashed into the
 // consent record, so it must not change by a character).
 export function termsFor(lang, coach) {
   const docs = terms[lang] || terms.en
   if (!coach || coach.isOwner) return docs
   const extra = docs === terms.he
-    ? ` ${COACH_NAME} מפעיל את Ironlog אך אינו רואה באפליקציה את הפרופיל, האימונים, המדידות, יומן האוכל, התמונות או ההודעות שלכם, אלא רק דיווחי תקלות ומאכלים שאתם מוסיפים לרשימת המאכלים המשותפת.`
-    : ` ${COACH_NAME} runs Ironlog but does not see your profile, workouts, measurements, food diary, photos or messages in the app, only error reports and foods you add to the shared food list.`
+    ? ` ${COACH_NAME} מפעיל את Omes אך אינו רואה באפליקציה את הפרופיל, האימונים, המדידות, יומן האוכל, התמונות או ההודעות שלכם, אלא רק דיווחי תקלות ומאכלים שאתם מוסיפים לרשימת המאכלים המשותפת.`
+    : ` ${COACH_NAME} runs Omes but does not see your profile, workouts, measurements, food diary, photos or messages in the app, only error reports and foods you add to the shared food list.`
   // Adult "Who can see it" is section 3; the under-18 text merges it into
   // "What the app stores and who sees it", section 3 as well.
   const addTo = (doc) => ({

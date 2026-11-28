@@ -29,8 +29,8 @@ export async function startSetup() {
   }
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: 'totp',
-    friendlyName: `Ironlog ${new Date().toISOString().slice(0, 16)}`,
-    issuer: 'Ironlog',
+    friendlyName: `Omes ${new Date().toISOString().slice(0, 16)}`,
+    issuer: 'Omes',
   })
   if (error) throw error
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret }

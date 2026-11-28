@@ -151,7 +151,7 @@ export default function People() {
   const navigate = useNavigate()
   const isOtherCoach = isCoach && !isOwner
   // The owner's name goes into the cards; if it can't be read, they say
-  // "Ironlog's owner" instead of waiting forever.
+  // "Omes's owner" instead of waiting forever.
   const [ownerName, setOwnerName] = useState(null)
   useEffect(() => {
     if (!isOtherCoach) return

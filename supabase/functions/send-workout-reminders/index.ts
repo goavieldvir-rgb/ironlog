@@ -38,8 +38,8 @@ const REST_COPY = {
   he: { title: 'יום מנוחה', body: 'התאוששות היא המפתח. נוחו היטב היום.' },
 }
 const TEST_COPY = {
-  en: { title: 'Ironlog', body: 'Test notification. Reminders are working.' },
-  he: { title: 'Ironlog', body: 'התראת בדיקה. התזכורות עובדות.' },
+  en: { title: 'Omes', body: 'Test notification. Reminders are working.' },
+  he: { title: 'Omes', body: 'התראת בדיקה. התזכורות עובדות.' },
 }
 
 const REST_DONE_COPY = {
@@ -329,7 +329,7 @@ async function runMessage(messageId: string) {
   let ntfy = false
   if (toCoach && !sent && ownerIsCoach) {
     const msg = messageCopy('he', { toCoach, name, text: '', unread: inThread || 1 })
-    ntfy = !(await db.rpc('send_admin_push', { p_title: 'Ironlog: ' + msg.title, p_message: 'פתחו את Ironlog כדי לקרוא ולענות.' })).error
+    ntfy = !(await db.rpc('send_admin_push', { p_title: 'Omes: ' + msg.title, p_message: 'פתחו את Omes כדי לקרוא ולענות.' })).error
   }
   return json({ sent, removed, failed, ntfy })
 }

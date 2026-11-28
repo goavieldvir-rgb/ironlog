@@ -1,7 +1,7 @@
 import { CLIPS } from './clipManifest.js'
 import { exerciseKeyFor, normalizeExerciseName } from './demoVideos.js'
 
-// Ironlog's own rendered exercise clips (public/clips, synced from the render
+// Omes's own rendered exercise clips (public/clips, synced from the render
 // pipeline by scripts/sync-clips.sh). Each clip has a still for the icon,
 // and some have a technique-tips clip too.
 
