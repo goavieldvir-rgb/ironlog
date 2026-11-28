@@ -44,6 +44,7 @@ jobs:
       # without the coach pages (the script only warns).
       - name: Coach link banners
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium

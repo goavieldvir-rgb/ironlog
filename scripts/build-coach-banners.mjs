@@ -135,20 +135,29 @@ async function main() {
 @font-face{font-family:Plex;src:url(${F('plex-hebrew-600.woff2')});font-weight:600 900}`
   const { chromium } = createRequire(import.meta.url)('playwright')
   const browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-  for (const c of coaches) {
-    const dir = path.join(OUT, c.link)
-    fs.mkdirSync(dir, { recursive: true })
-    await page.setContent(bannerHtml({ name: c.name, rgb: c.rgb, font }))
-    await page.evaluate(() => document.fonts.ready)
-    await page.waitForTimeout(150)
-    const img = await page.screenshot({ type: 'jpeg', quality: 88 })
-    fs.writeFileSync(path.join(dir, 'og-banner.jpg'), img)
-    const hash = crypto.createHash('sha1').update(img).digest('hex').slice(0, 8)
-    fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({ link: c.link, name: c.name, hash }))
-    console.log(`Built /c/${c.link}/`)
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+    for (const c of coaches) {
+      // One bad render must not drop every other coach's page.
+      try {
+        const dir = path.join(OUT, c.link)
+        fs.mkdirSync(dir, { recursive: true })
+        await page.setContent(bannerHtml({ name: c.name, rgb: c.rgb, font }))
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(150)
+        const img = await page.screenshot({ type: 'jpeg', quality: 88 })
+        fs.writeFileSync(path.join(dir, 'og-banner.jpg'), img)
+        const hash = crypto.createHash('sha1').update(img).digest('hex').slice(0, 8)
+        fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({ link: c.link, name: c.name, hash }))
+        console.log(`Built /c/${c.link}/`)
+      } catch (e) {
+        console.warn(`Skipped /c/${c.link}/:`, e.message)
+        fs.rmSync(path.join(OUT, c.link), { recursive: true, force: true })
+      }
+    }
+  } finally {
+    await browser.close()
   }
-  await browser.close()
 }
 
 main().catch((e) => {
