@@ -101,9 +101,9 @@ function pageHtml({ link, name, hash }) {
     <style>body{margin:0;background:#0B0B0C;color:#F2F2EF;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#FF5B3A}</style>
     <!-- Link previews (WhatsApp) read the tags above and do not run scripts;
          people's browsers run this and go straight into the app. -->
-    <script>location.replace('../../' + location.search + location.hash)</script>
+    <script>location.replace('../../' + location.search + (location.hash || '#/login'))</script>
   </head>
-  <body><p><a href="../../">Open Omes</a></p></body>
+  <body><p><a href="../../#/login">Open Omes</a></p></body>
 </html>
 `
 }

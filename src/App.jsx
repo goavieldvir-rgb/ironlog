@@ -42,6 +42,44 @@ const Help = lazyRetry(() => import('./components/Help.jsx'))
 const Notifications = lazyRetry(() => import('./components/Notifications.jsx'))
 const Account = lazyRetry(() => import('./components/Account.jsx'))
 const Messages = lazyRetry(() => import('./components/Messages.jsx'))
+const Landing = lazyRetry(() => import('./components/Landing.jsx'))
+
+// Someone who has signed in on this browser before goes straight to the
+// sign-in form; the page for coaches is for first-time visitors.
+const RETURNING_KEY = 'ironlog:returning'
+// Older builds didn't write that flag, so traces of an earlier sign-in count
+// too: a saved session, accepted terms, workouts waiting to sync, a draft or
+// rest timer settings.
+const EARLIER_SIGN_IN = /^(sb-.*-auth-token$|ironlog:(consent|outbox|draft|rest|favorites|food-logs|saved-meals))/
+const isReturning = () => {
+  try {
+    if (localStorage.getItem(RETURNING_KEY) === '1') return true
+    for (let i = 0; i < localStorage.length; i++) if (EARLIER_SIGN_IN.test(localStorage.key(i) || '')) return true
+    return false
+  } catch {
+    return false
+  }
+}
+// Query parameters that mean "here to sign in" (invite and email links).
+// Others, such as ?utm_source or ?fbclid on a shared link, still get the page.
+const SIGN_IN_PARAMS = ['invite_email', 'invite_name', 'auth', 'code', 'error', 'error_code', 'error_description']
+const installedApp = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true)
+
+// The landing page shows only at the bare address (or at #/welcome, always).
+// Anything that means "this person is here to sign in" skips it: an invite
+// or email link (they carry ?invite_email, ?auth or a code), a link problem
+// to explain, an installed Home Screen app, or a returning visitor. Other
+// signed-out paths keep going to the sign-in form as before.
+function showLanding(pathname, linkProblem) {
+  if (pathname === '/welcome') return true
+  if (pathname !== '/') return false
+  if (linkProblem || openedFromAuthLink || authLinkKind) return false
+  const params = new URLSearchParams(window.location.search)
+  if (SIGN_IN_PARAMS.some((k) => params.has(k))) return false
+  return !installedApp() && !isReturning()
+}
 
 export default function App() {
   const { user, loading, recovery, needsCode, hasTwoStep } = useAuth()
@@ -69,10 +107,26 @@ export default function App() {
     })
   }, [])
 
+  useEffect(() => {
+    if (!user) return
+    try {
+      localStorage.setItem(RETURNING_KEY, '1')
+    } catch {
+      // storage unavailable: they'd just see the landing page again next time
+    }
+  }, [user])
+
   if (loading) return <ScreenLoader />
 
   // The privacy notice has to be readable before anyone signs in.
   if (!user && location.pathname === '/privacy') return <Privacy standalone />
+
+  if (!user && showLanding(location.pathname, linkProblem))
+    return (
+      <Suspense fallback={<ScreenLoader />}>
+        <Landing />
+      </Suspense>
+    )
 
   if (!user) return <Login linkProblem={linkProblem} />
 
