@@ -2,9 +2,9 @@
 // libraries) and hands it to the phone's share menu, falling back to a
 // download where files can't be shared.
 //
-// A meal uses the same three looks: pass `summary.meal` ({ kcal, protein,
-// carbs, fat }) with the meal's name in `routineName`, and the numbers
-// become calories (big) with protein, carbs and fat under it.
+// A meal (`summary.meal`: { kcal, protein, carbs, fat }, its name in
+// `routineName`) is drawn differently on purpose: one small summary panel
+// with the meal's name, calories and the three macros, see drawMealPanel.
 //
 // The picture shows only four things on purpose: the workout's name, the
 // big total (volume lifted, or distance for cardio, else time), the
@@ -170,20 +170,6 @@ function tint(hex, a) {
 // distance, else duration, else set count. Small: duration, streak and, when
 // the workout broke any, the number of records (drawn in the accent).
 function pickStats(summary, labels) {
-  // A meal: calories as the big number, then protein, carbs and fat.
-  if (summary.meal) {
-    const n = (v) => Math.round(Number(v) || 0).toLocaleString('en-US')
-    const m = summary.meal
-    return {
-      heroKey: 'kcal',
-      hero: { label: labels.calories, value: n(m.kcal), unit: labels.kcal },
-      small: [
-        { label: labels.protein, value: n(m.protein), unit: labels.g },
-        { label: labels.carbs, value: n(m.carbs), unit: labels.g },
-        { label: labels.fat, value: n(m.fat), unit: labels.g },
-      ],
-    }
-  }
   const duration = summary.durationMinutes || (summary.cardioMinutes > 0 ? summary.cardioMinutes : null)
   const dist = summary.cardioDistance != null ? Math.round(summary.cardioDistance * 100) / 100 : null
   const stats = {
@@ -551,9 +537,109 @@ function drawPlain(ctx, summary, { rtl, labels }) {
   })
 }
 
+// ---- meals ---------------------------------------------------------------
+// A meal is one small panel: the meal's name, its calories, then protein,
+// carbs and fat side by side, and the wordmark. The card is that panel on
+// the app's dark background, the sticker is the panel alone (see-through
+// around it), and the photo version sets it at the bottom of the photo.
+const MP_W = 920 // panel width
+const MP_PAD = 56
+const mealPanelHeight = (labels) => (WORDMARK !== 'Ironlog' && labels?.poweredBy ? 590 : 548)
+
+function drawMealPanel(ctx, summary, { rtl, labels, left, top, fill }) {
+  const h = mealPanelHeight(labels)
+  const inner = MP_W - MP_PAD * 2
+  const x0 = rtl ? left + MP_W - MP_PAD : left + MP_PAD
+  const xEnd = rtl ? left + MP_PAD : left + MP_W - MP_PAD
+  const n = (v) => Math.round(Number(v) || 0).toLocaleString('en-US')
+  const m = summary.meal
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = fill
+  roundRect(ctx, left, top, MP_W, h, 44)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
+  // the meal's name, one line (a long one steps down, then is cut)
+  const name = summary.routineName.trim()
+  let size = 58
+  setFont(ctx, 600, size, -0.02)
+  while (size > 44 && ctx.measureText(name).width > inner) {
+    size -= 2
+    setFont(ctx, 600, size, -0.02)
+  }
+  ctx.fillStyle = C.chalk
+  ctx.direction = isHeb(name) ? 'rtl' : 'ltr'
+  ctx.textAlign = rtl ? 'right' : 'left'
+  ctx.fillText(fitWords(ctx, name, inner), x0, top + 112)
+
+  // calories
+  const kcal = fitStat(ctx, { value: n(m.kcal), unit: labels.kcal }, { max: 148, min: 96, unit: 46, gap: 14, maxW: inner })
+  drawValue(ctx, kcal, x0, top + 262, { rtl, gap: 14, color: C.chalk, unitColor: C.accentText })
+
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'
+  ctx.fillRect(left + MP_PAD, top + 306, inner, 2)
+
+  // protein, carbs, fat: three even columns from the reading-start side
+  const colW = inner / 3
+  ;[
+    [labels.protein, m.protein],
+    [labels.carbs, m.carbs],
+    [labels.fat, m.fat],
+  ].forEach(([label, v], i) => {
+    const x = rtl ? x0 - i * colW : x0 + i * colW
+    const f = fitStat(ctx, { value: n(v), unit: labels.g }, { max: 62, min: 42, unit: 30, gap: 8, maxW: colW - 28 })
+    drawValue(ctx, f, x, top + 392, { rtl, gap: 8, color: C.chalk, unitColor: C.dim })
+    drawLabel(ctx, label, x, top + 436, { rtl, size: 28, color: C.dim, maxW: colW - 28 })
+  })
+
+  // wordmark at the start, the date (a logged meal has one) at the end
+  drawBrand(ctx, x0, top + 506, { rtl, color: C.chalk, size: 30, maxW: Math.round(inner * 0.58) })
+  drawCredit(ctx, x0, top + 546, { rtl, labels, color: C.dim, size: 24 })
+  if (summary.date) {
+    const d = new Date(`${summary.date}T00:00:00`)
+    const text = d.toLocaleDateString(rtl ? 'he-IL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    drawLabel(ctx, text, xEnd, top + 504, { rtl, size: 26, color: C.dim, end: true, maxW: inner * 0.38 })
+  }
+  return h
+}
+
+function renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo }) {
+  FX = null
+  const h = mealPanelHeight(labels)
+  const side = (W - MP_W) / 2
+  if (variant === 'sticker') {
+    // the panel alone; its dark glass reads on any photo or video
+    canvas.width = MP_W
+    canvas.height = h
+    drawMealPanel(ctx, summary, { rtl, labels, left: 0, top: 0, fill: tint(C.ink, 0.86) })
+    return canvas
+  }
+  if (variant === 'photo' && photo) {
+    canvas.height = H
+    drawPhoto(ctx, photo)
+    drawMealPanel(ctx, summary, { rtl, labels, left: side, top: 1640 - h, fill: tint(C.ink, 0.82) })
+    return canvas
+  }
+  // the card: a small picture, the panel with a little of the accent's light
+  canvas.height = h + side * 2
+  ctx.fillStyle = C.ink
+  ctx.fillRect(0, 0, W, canvas.height)
+  const ex = rtl ? 0 : W
+  const g = ctx.createRadialGradient(ex, canvas.height + 80, 0, ex, canvas.height + 80, 900)
+  g.addColorStop(0, tint(C.accent, 0.6))
+  g.addColorStop(0.4, tint(C.accent, 0.2))
+  g.addColorStop(1, tint(C.accent, 0))
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, canvas.height)
+  drawMealPanel(ctx, summary, { rtl, labels, left: side, top: side, fill: tint(T.surface, 0.92) })
+  return canvas
+}
+
 // variant: 'plain' (default), 'photo' (needs `photo`) or 'sticker'.
 // labels: { eyebrow, totalVolume, duration, volume, distance, sets, streak, weekUnit, min, records, poweredBy }
-// (a meal: { eyebrow, calories, kcal, protein, carbs, fat, g, poweredBy })
+// (a meal: { kcal, protein, carbs, fat, g, poweredBy })
 // accent: a #RRGGBB color, else the app's accent right now (the coach's).
 // brandName: shown in place of "Ironlog" when given.
 export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo = null, accent = null, brandName = null }) {
@@ -577,6 +663,7 @@ export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo
   const ctx = canvas.getContext('2d')
   ctx.textBaseline = 'alphabetic'
   try {
+    if (summary.meal) return renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo })
     if (variant === 'sticker') return renderSticker(summary, { rtl, labels })
     canvas.height = H
     if (variant === 'photo' && photo) {

@@ -4,9 +4,9 @@ import { dateLocale } from '../../lib/dates.js'
 import SharePanel from '../SharePanel.jsx'
 import { SheetHeader } from './parts.jsx'
 
-// Share one meal as a picture: the same three looks as a finished workout
-// (card, over your own photo, see-through sticker), showing only the meal's
-// name, calories, protein, carbs and fat.
+// Share one meal as a picture: a small summary with the meal's name,
+// calories, protein, carbs and fat, as a card, over your own photo, or as a
+// see-through sticker.
 // meal: { name, date (YYYY-MM-DD, or null for a planned meal), kcal, protein, carbs, fat }
 export function ShareMealView({ meal, onBack, onClose }) {
   const { t, lang } = useLanguage()
@@ -19,8 +19,6 @@ export function ShareMealView({ meal, onBack, onClose }) {
     [meal],
   )
   const labels = {
-    eyebrow: t('nutrition.shareEyebrow'),
-    calories: t('nutrition.calories'),
     kcal: t('nutrition.kcalUnit'),
     protein: t('nutrition.protein'),
     carbs: t('nutrition.carbs'),

@@ -193,7 +193,7 @@ export default function SharePanel({ summary, labels, fileName, caption, title, 
                 src={current.url}
                 alt=""
                 data-testid={`preview-${variant}`}
-                className={`rounded-xl shadow-lg shadow-black/40 border border-line max-h-[420px] w-auto ${variant === 'sticker' ? 'bg-[#6b7280]' : ''}`}
+                className={`rounded-xl shadow-lg shadow-black/40 border border-line max-h-[420px] max-w-full w-auto h-auto ${variant === 'sticker' ? 'bg-[#6b7280]' : ''}`}
               />
             ) : failed[variant] && (variant !== 'photo' || photoRef.current) ? (
               <div className="flex flex-col items-center gap-3 py-6 text-center" role="alert" data-testid="card-failed">
