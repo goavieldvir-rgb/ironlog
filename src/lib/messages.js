@@ -273,8 +273,8 @@ export function clearUnread(traineeId) {
   notify()
 }
 
-// Report a message from the other side. Goes to the owner of Omes, who reads
-// reports in the database. The reporter never sees anyone else's reports.
+// Report a message from the other side. Goes to the owner of Omes, who gets an
+// alert and reviews it on the Reported messages screen. The reporter never sees anyone else's reports.
 export async function reportMessage(messageId) {
   const { error } = await supabase.from('message_reports').insert({ message_id: messageId })
   if (error) throw error

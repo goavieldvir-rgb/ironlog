@@ -139,6 +139,8 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
       await reportMessage(m.id)
       toast(t('messages.reportDone'))
     } catch (e) {
+      // Already reported by this person: say the same thing, not an error.
+      if (e?.code === '23505') return toast(t('messages.reportDone'))
       console.error(e)
       toast(t('messages.reportFailed'), 'error')
     }

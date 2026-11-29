@@ -10,11 +10,15 @@
 
 create table if not exists public.message_reports (
   id uuid primary key default gen_random_uuid(),
-  reporter_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  -- Set to null (not deleted) if the reporter later deletes their account,
+  -- so the report stays as evidence.
+  reporter_id uuid default auth.uid() references auth.users(id) on delete set null,
   message_id uuid references public.coach_messages(id) on delete set null,
   trainee_id uuid,
   sender_id uuid,
   message_body text,
+  reporter_name text,
+  sender_name text,
   reason text check (reason is null or length(reason) <= 500),
   created_at timestamptz not null default now(),
   reviewed_at timestamptz
@@ -27,6 +31,7 @@ alter table public.message_reports enable row level security;
 create or replace function public.fill_message_report()
 returns trigger
 language plpgsql
+security definer
 set search_path to ''
 as $$
 declare
@@ -39,11 +44,19 @@ begin
   new.trainee_id := m.trainee_id;
   new.sender_id := m.sender_id;
   new.message_body := m.body;
+  -- Names are copied here because the owner cannot read a coach's profile
+  -- row through the normal rules.
+  select coalesce(nullif(full_name, ''), email) into new.reporter_name from public.profiles where id = new.reporter_id;
+  select coalesce(nullif(full_name, ''), email) into new.sender_name from public.profiles where id = m.sender_id;
   return new;
 end;
 $$;
 
 revoke all on function public.fill_message_report() from public, anon, authenticated;
+
+-- One report per person per message, so nobody can flood the owner's alerts.
+create unique index if not exists message_reports_one_per_reporter
+  on public.message_reports (reporter_id, message_id);
 
 drop trigger if exists trg_fill_message_report on public.message_reports;
 create trigger trg_fill_message_report before insert on public.message_reports
@@ -170,7 +183,8 @@ create trigger trg_notify_message_report after insert on public.message_reports
 
 -- Evidence stays as reported: the owner can change only reviewed_at, and
 -- nobody can edit or delete a report from the app.
-revoke update, delete, truncate on public.message_reports from anon, authenticated;
-revoke all on public.message_reports from anon;
+revoke all on public.message_reports from anon, authenticated;
+grant select, insert on public.message_reports to authenticated;
 grant update (reviewed_at) on public.message_reports to authenticated;
-revoke all on public.message_blocks from anon;
+revoke all on public.message_blocks from anon, authenticated;
+grant select, insert, delete on public.message_blocks to authenticated;

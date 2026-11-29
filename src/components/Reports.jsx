@@ -16,25 +16,19 @@ export default function Reports() {
   const { t, lang } = useLanguage()
   const { toast } = useFeedback()
   const [rows, setRows] = useState(null)
-  const [names, setNames] = useState({})
   const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
     setError(null)
     const { data, error: err } = await supabase
       .from('message_reports')
-      .select('id, reporter_id, sender_id, trainee_id, message_body, created_at, reviewed_at')
+      .select('id, reporter_name, sender_name, message_body, created_at, reviewed_at')
       .order('created_at', { ascending: false })
       .limit(100)
     if (err) {
       console.error(err)
       setError(err)
       return
-    }
-    const ids = [...new Set((data || []).flatMap((r) => [r.reporter_id, r.sender_id]).filter(Boolean))]
-    if (ids.length) {
-      const { data: people } = await supabase.from('profiles').select('id, full_name, email').in('id', ids)
-      setNames(Object.fromEntries((people || []).map((p) => [p.id, p.full_name || p.email || ''])))
     }
     setRows(data || [])
   }, [])
@@ -57,7 +51,7 @@ export default function Reports() {
   if (error) return <LoadError onRetry={load} />
   if (!rows) return <PageLoader />
 
-  const who = (id) => names[id] || t('reports.unknown')
+  const who = (name) => name || t('reports.unknown')
   return (
     <div className="flex flex-col gap-4 max-w-2xl">
       <Link to="/people" className="text-chalkdim text-xs hover:text-chalk w-fit inline-flex items-center min-h-[44px]">
@@ -76,9 +70,9 @@ export default function Reports() {
             <div className="text-xs text-chalkdim">
               <bdi>{fmtDate(lang, new Date(r.created_at), { day: 'numeric', month: 'short', year: 'numeric' })}</bdi>
               {' · '}
-              {t('reports.by', { name: who(r.reporter_id) })}
+              {t('reports.by', { name: who(r.reporter_name) })}
             </div>
-            <p className="text-sm">{t('reports.sentBy', { name: who(r.sender_id) })}</p>
+            <p className="text-sm">{t('reports.sentBy', { name: who(r.sender_name) })}</p>
             <blockquote className="rounded-[14px] bg-surface2 px-3.5 py-2 text-[15px] leading-5 whitespace-pre-wrap break-words">
               <bdi dir="auto">{r.message_body}</bdi>
             </blockquote>
