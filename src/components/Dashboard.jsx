@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Play, Plus, Check, Circle, MessageSquareText } from 'lucide-react'
+import { Play, Plus, Check, Circle, MessageSquareText, Flame } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -20,6 +20,8 @@ import { useOwnerName } from '../lib/coach.js'
 import { itemTarget } from './RoutineView.jsx'
 import { useMessagesState } from '../lib/messages.js'
 import { setVolume } from '../lib/bodyweight.js'
+import { currentStreak, trainedThisWeek } from '../lib/streak.js'
+import { getFoodStreak } from '../lib/nutritionStats.js'
 
 // Was hard-coded English ("5m ago") even with the app in Hebrew.
 function timeAgo(ts, t) {
@@ -81,6 +83,10 @@ function sessionLoad(s, lang, t) {
   return null
 }
 
+// The last food streak read per account, so Home shows it at once when
+// opened again and re-checks quietly.
+const foodStreakCache = new Map() // uid -> { count, start, loggedToday, recent }
+
 function shortDate(lang, iso) {
   return fmtDate(lang, new Date(iso + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' })
 }
@@ -113,6 +119,23 @@ export default function Dashboard() {
     }
   }
   const exById = useMemo(() => exerciseMap(exercises), [exercises])
+  // Days in a row with food logged. Left out quietly if it can't be read
+  // (offline, or nutrition not set up).
+  const [foodStreak, setFoodStreak] = useState(() => foodStreakCache.get(effectiveUid) || null)
+  useEffect(() => {
+    setFoodStreak(foodStreakCache.get(effectiveUid) || null)
+    if (!effectiveUid || !nutritionAllowed) return
+    let off = false
+    getFoodStreak(effectiveUid)
+      .then((res) => {
+        foodStreakCache.set(effectiveUid, res)
+        if (!off) setFoodStreak(res)
+      })
+      .catch((err) => console.error(err))
+    return () => {
+      off = true
+    }
+  }, [effectiveUid, nutritionAllowed])
   // Lets the rest-day card open today's panel inside WeeklySchedule.
   const [panelReq, setPanelReq] = useState(null)
   // A failed load (patchy connection) must not read as "nothing here yet":
@@ -187,6 +210,15 @@ export default function Dashboard() {
   const now = new Date()
   const todayDow = now.getDay()
   const todayIso = toLocalISODate(now)
+
+  // Streak counters under the greeting. Workouts: weeks in a row (Sunday to
+  // Saturday) with at least one workout, the same count as the Stats page.
+  // Food: days in a row with something logged. Neither is shown to someone
+  // who hasn't started (no workouts yet / no food in the last three weeks).
+  const weekStreak = useMemo(() => currentStreak(sessions, todayIso), [sessions, todayIso])
+  const weekKept = useMemo(() => trainedThisWeek(sessions, todayIso), [sessions, todayIso])
+  const showWeekStreak = !sessionsError && sessions.length > 0
+  const showFoodStreak = nutritionAllowed && !!foodStreak && (foodStreak.count > 0 || foodStreak.recent)
 
   // Today's planned routines (slot order) that aren't logged yet and have no
   // workout in progress — a draft already shows up in the card above.
@@ -286,6 +318,31 @@ export default function Dashboard() {
           </p>
         )}
       </div>
+
+      {(showWeekStreak || showFoodStreak) && (
+        <div className={`grid gap-3 ${showWeekStreak && showFoodStreak ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          {showWeekStreak && (
+            <StreakTile
+              to="/stats"
+              title={t('dashboard.streakWorkouts')}
+              count={weekStreak}
+              unit={t('dashboard.streakWeeksUnit')(weekStreak)}
+              kept={weekKept}
+              hint={t(weekKept ? 'dashboard.streakWeekKept' : weekStreak > 0 ? 'dashboard.streakWeekKeep' : 'dashboard.streakWeekStart')}
+            />
+          )}
+          {showFoodStreak && (
+            <StreakTile
+              to="/nutrition"
+              title={t('dashboard.streakFood')}
+              count={foodStreak.count}
+              unit={t('dashboard.streakDaysUnit')(foodStreak.count)}
+              kept={foodStreak.loggedToday}
+              hint={t(foodStreak.loggedToday ? 'dashboard.streakDayKept' : foodStreak.count > 0 ? 'dashboard.streakDayKeep' : 'dashboard.streakDayStart')}
+            />
+          )}
+        </div>
+      )}
 
       {!actingAs && <CoachWelcome />}
 
@@ -488,6 +545,22 @@ export default function Dashboard() {
         <ForwardChevron size={16} className="text-chalkdim/70 shrink-0" />
       </Link>
     </div>
+  )
+}
+
+// One streak counter: what it counts, the number, and what keeps it going.
+// The flame is lit once this week (or today) already counts.
+function StreakTile({ to, title, count, unit, kept, hint }) {
+  return (
+    <Link to={to} className="press-row min-w-0 bg-surface rounded-[18px] px-4 py-3.5 flex flex-col gap-1 hover:bg-surface2 transition-colors">
+      <span className="eyebrow truncate">{title}</span>
+      <span className="flex items-baseline gap-1.5 min-w-0">
+        <Flame size={18} aria-hidden="true" className={`shrink-0 self-center ${kept ? 'text-accent' : 'text-chalkdim/60'}`} />
+        <span className="num text-[28px] leading-8 font-semibold">{count}</span>
+        <span className="text-[14px] text-chalkdim truncate">{unit}</span>
+      </span>
+      <span className="text-[13px] leading-[18px] text-chalkdim">{hint}</span>
+    </Link>
   )
 }
 
