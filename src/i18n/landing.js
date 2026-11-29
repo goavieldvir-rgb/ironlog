@@ -32,7 +32,7 @@ export const landing = {
         key: 'people',
         label: 'People',
         title: 'Your morning list, already sorted.',
-        body: 'Every trainee on one screen, ordered by who needs you first. A dot tells you at a glance: orange needs you, green trained this week.',
+        body: 'Every trainee on one screen, ordered by who needs you first. A dot tells you at a glance: orange needs you, green is on track.',
         points: [
           'Flags for quiet days, falling behind plan, a late check-in and food not logged',
           'A to do list each morning, birthdays and first weeks included',
@@ -154,7 +154,7 @@ export const landing = {
         key: 'people',
         label: 'מתאמנים',
         title: 'רשימת הבוקר שלכם, כבר מסודרת.',
-        body: 'כל המתאמנים במסך אחד, לפי מי שצריך אתכם קודם. נקודה צבעונית אומרת הכול: כתום צריך אתכם, ירוק התאמן השבוע.',
+        body: 'כל המתאמנים במסך אחד, לפי מי שצריך אתכם קודם. נקודה צבעונית אומרת הכול: כתום צריך אתכם, ירוק במסלול.',
         points: [
           'סימון למי ששקט כמה ימים, נשאר מאחורי התוכנית, איחר בצ׳ק-אין או לא מתעד אוכל',
           'רשימת משימות כל בוקר, כולל ימי הולדת ושבוע ראשון',
