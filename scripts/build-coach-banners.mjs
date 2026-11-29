@@ -21,6 +21,7 @@ import { accentTokens } from '../src/lib/accent.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..')
 const SAMPLE = process.argv.includes('--sample')
+const STATIC = process.argv.includes('--static')
 const OUT = SAMPLE ? '/tmp/coach-banner-sample' : path.join(root, 'dist', 'c')
 const SITE = 'https://omes.app'
 const LINK_RE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/
@@ -51,28 +52,28 @@ const hueOf = ([r, g, b]) => {
 }
 const EMBER_HUE = hueOf([255, 91, 58])[0]
 
-function bannerHtml({ name, rgb, font }) {
+function bannerHtml({ name, rgb, font, neutral = false }) {
   const [h, sat] = hueOf(rgb)
   // The phone screenshot is the usual orange; shift it to the coach's colour.
   const tint = sat < 0.25 ? 'grayscale(1) brightness(1.1)' : `hue-rotate(${Math.round(h - EMBER_HUE)}deg)`
   const acc = rgb.join(',')
-  const size = name.length <= 14 ? 132 : name.length <= 24 ? 104 : 80
+  const size = neutral ? 190 : name.length <= 14 ? 132 : name.length <= 24 ? 104 : 80
   return `<!doctype html><meta charset=utf-8><style>
 ${font}
 *{margin:0;box-sizing:border-box}
 html{background:#0B0B0C}
 body{width:1200px;height:630px;overflow:hidden;position:relative;background:radial-gradient(900px 600px at 20% 40%,rgba(${acc},.14),#0B0B0C);color:#F2F2EF;font-family:Geist,Plex,sans-serif}
 .he{font-family:Plex,Geist,sans-serif}
-.t{position:absolute;left:80px;top:70px;width:620px}
+.t{position:absolute;left:72px;top:${neutral ? 96 : 64}px;width:640px}
 .n{text-align:left;font-size:${size}px;font-weight:800;letter-spacing:-4px;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere}
 .n i{color:rgb(${acc});font-style:normal}
 .p{margin-top:30px;font-size:28px;font-weight:500;color:#A3A3A8}.p b{color:#F2F2EF;font-weight:800}.p span{color:rgb(${acc});font-weight:700;font-family:Plex}
 .tag{font-size:32px;margin-top:30px;line-height:1.35}.tag.he{color:#A3A3A8;margin-top:12px;direction:rtl;text-align:left}
-.phone{position:absolute;right:90px;top:70px;width:300px;height:620px;border-radius:44px;background:#000;border:3px solid #34343a;padding:14px;overflow:hidden;transform:rotate(6deg)}
+.phone{position:absolute;right:104px;top:52px;width:282px;height:526px;border-radius:44px;background:#000;border:3px solid #34343a;padding:13px;overflow:hidden;transform:rotate(5deg);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:32px;display:block;filter:${tint}}
 </style><div class=t><div class=n dir=auto>${esc(name)}<i>.</i></div>
-<div class=p>powered by <b>Omes</b> <span>עומס</span></div>
-<div class=tag>Log every set. See your progress.</div><div class="tag he">רושמים כל סט. רואים התקדמות.</div></div>
+${neutral ? '<div class="p he" style="font-size:84px;color:#A3A3A8;margin-top:0;direction:ltr;font-weight:600">עומס</div>' : '<div class=p>powered by <b>Omes</b> <span>עומס</span></div>'}
+<div class=tag style="margin-top:${neutral ? 40 : 30}px">Log every set. See your progress.</div><div class="tag he">רושמים כל סט. רואים התקדמות.</div></div>
 <div class=phone><img src="data:image/jpeg;base64,${fs.readFileSync(path.join(here, 'banner', 'app-screen.jpg')).toString('base64')}"></div>`
 }
 
@@ -94,6 +95,8 @@ function pageHtml({ link, name, hash }) {
     <meta property="og:image" content="${img}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:site_name" content="Omes" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="Log every set. See your progress." />
@@ -108,7 +111,36 @@ function pageHtml({ link, name, hash }) {
 `
 }
 
+// The two fixed banners kept in public/: the neutral one for omes.app and the
+// hand-made one for omes.app/aviel/. Run by hand when the look changes:
+//   node scripts/build-coach-banners.mjs --static
+async function buildStatic() {
+  const F = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(root, 'public', 'fonts', 'share', f)).toString('base64')}`
+  const font = `@font-face{font-family:Geist;src:url(${F('geist-latin.woff2')});font-weight:100 900}
+@font-face{font-family:Plex;src:url(${F('plex-hebrew-500.woff2')});font-weight:500}
+@font-face{font-family:Plex;src:url(${F('plex-hebrew-600.woff2')});font-weight:600 900}`
+  const { chromium } = createRequire(import.meta.url)('playwright')
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+    const jobs = [
+      { file: path.join(root, 'public', 'og-banner.jpg'), name: 'Omes', neutral: true },
+      { file: path.join(root, 'public', 'aviel', 'og-banner.jpg'), name: 'Aviel Dvir Coaching' },
+    ]
+    for (const j of jobs) {
+      await page.setContent(bannerHtml({ name: j.name, rgb: accentTokens(null).accent, font, neutral: j.neutral }))
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForTimeout(150)
+      fs.writeFileSync(j.file, await page.screenshot({ type: 'jpeg', quality: 92 }))
+      console.log('Wrote', path.relative(root, j.file))
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
 async function main() {
+  if (STATIC) return buildStatic()
   let rows
   try {
     rows = await fetchCoaches()
@@ -145,7 +177,7 @@ async function main() {
         await page.setContent(bannerHtml({ name: c.name, rgb: c.rgb, font }))
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(150)
-        const img = await page.screenshot({ type: 'jpeg', quality: 88 })
+        const img = await page.screenshot({ type: 'jpeg', quality: 92 })
         fs.writeFileSync(path.join(dir, 'og-banner.jpg'), img)
         const hash = crypto.createHash('sha1').update(img).digest('hex').slice(0, 8)
         fs.writeFileSync(path.join(dir, 'index.html'), pageHtml({ link: c.link, name: c.name, hash }))
