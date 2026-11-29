@@ -446,7 +446,7 @@ export default function CoachSettings() {
 
       {section === 'coaches' && isOwner && <CoachesCard onChanged={() => {}} />}
 
-      {section && section !== 'coaches' && (
+      {(section ? section !== 'coaches' : dirty) && (
         <div className="sticky bottom-24 lg:bottom-4 flex gap-2">
           <Button variant="brass" onClick={save} disabled={!dirty || saving || !state.available}>
             {t('common.save')}
