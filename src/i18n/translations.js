@@ -1455,6 +1455,7 @@ Rest timer alerts are separate and only work while Omes is open.`,
       namePlaceholder: 'Ido',
       emailPlaceholder: 'ido@example.com',
       inviteMessage: (name, link) => `Hey${name ? ` ${name}` : ''}! I set you up on Omes, the training log I use — tap this link and just pick a password to get going: ${link}`,
+      inviteHomeScreen: 'Tip: save Omes to your home screen so it opens like an app.\niPhone: open the link in Safari, tap Share, then "Add to Home Screen".\nAndroid: open the link in Chrome, tap the three dots, then "Add to Home screen".',
     },
     photos: {
       title: 'Progress photos',
@@ -3529,6 +3530,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       namePlaceholder: 'עידו',
       emailPlaceholder: 'ido@example.com',
       inviteMessage: (name, link) => `היי${name ? ` ${name}` : ''}! חיברתי אותך ל-Omes, יומן האימונים שאני משתמש בו — לחצו על הקישור ופשוט בחרו סיסמה כדי להתחיל: ${link}`,
+      inviteHomeScreen: 'טיפ: שמרו את Omes במסך הבית כדי שייפתח כמו אפליקציה.\nאייפון: פתחו את הקישור ב-Safari, לחצו על שיתוף (Share) ואז על "הוסף למסך הבית" (Add to Home Screen).\nאנדרואיד: פתחו את הקישור ב-Chrome, לחצו על שלוש הנקודות ואז על "הוספה למסך הבית" (Add to Home screen).',
     },
     photos: {
       title: 'תמונות התקדמות',
