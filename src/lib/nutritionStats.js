@@ -1,5 +1,6 @@
 import { supabase } from '../supabase.js'
 import { toLocalISODate, weekStartOf } from './dates.js'
+import { dayStreak } from './streak.js'
 
 // Week and month averages for the nutrition diary. Only finished days count:
 // today is still being eaten and later days are planned, so both stay out of
@@ -102,4 +103,44 @@ export function periodStats({ from, to, today, foodRows, waterRows, targets, wat
     waterAvg: avg(watered, 'ml'),
     waterHits: waterGoal > 0 ? watered.filter((d) => d.ml >= waterGoal).length : null,
   }
+}
+
+// ---------------------------------------------------------------- streak
+
+// The server answers with at most this many rows per request.
+const PAGE = 1000
+
+// The food streak for the home screen: { count, start, loggedToday, recent }.
+// Reads only the dates, a few weeks at a time, and keeps going back only
+// while the run of days reaches the edge of what was read, so a short streak
+// is one small request. `recent` is whether anything was logged in the first
+// window (three weeks), for hiding the counter from people who don't log.
+export async function getFoodStreak(uid, today = toLocalISODate()) {
+  const days = new Set()
+  let to = today
+  let span = 21
+  let recent = false
+  for (let i = 0; i < 40; i++) {
+    const from = shiftDay(to, -(span - 1))
+    const rows = check(
+      await supabase
+        .from('food_logs')
+        .select('date')
+        .eq('user_id', uid)
+        .gte('date', from)
+        .lte('date', to)
+        .order('date', { ascending: false })
+        .limit(PAGE),
+    )
+    for (const r of rows) days.add(r.date)
+    if (i === 0) recent = rows.length > 0
+    // A full page may have been cut short: only the days down to its oldest
+    // row are known for sure.
+    const covered = rows.length >= PAGE ? rows[rows.length - 1].date : from
+    const streak = dayStreak(days, today)
+    if (!streak.count || streak.start > covered) return { ...streak, recent }
+    to = shiftDay(covered, -1)
+    span = 60
+  }
+  return { ...dayStreak(days, today), recent }
 }
