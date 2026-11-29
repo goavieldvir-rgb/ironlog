@@ -1050,16 +1050,17 @@ function SidePanel({ trainees, prs, today, t }) {
   const nameOf = Object.fromEntries(trainees.map((p) => [p.id, p.full_name || p.email]))
   const day = (iso) => fmtDate(lang, new Date(iso), { month: 'short', day: 'numeric' })
 
+  if (checkins.length === 0 && prs.length === 0) return null
   return (
-    <aside className="grid lg:grid-cols-2 gap-3 items-start">
+    <Card className="grid lg:grid-cols-2 gap-5 lg:gap-8">
       {checkins.length > 0 && (
-        <Card className="flex flex-col gap-3">
+        <section className="flex flex-col gap-2">
           <h2 className="text-base text-chalk inline-flex items-center gap-2">
-            <CalendarCheck size={15} className="text-chalkdim" /> {t('people.panelCheckins')}
+            <CalendarCheck size={16} className="text-chalkdim" /> {t('people.panelCheckins')}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-surface2">
             {checkins.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-2 text-sm py-2">
                 <Link to={`/people/${p.id}`} className="truncate hover:opacity-80">{p.full_name || p.email}</Link>
                 <span className={`num text-xs shrink-0 ${p.next_checkin <= today ? 'text-accent' : 'text-chalkdim'}`}>
                   {day(p.next_checkin + 'T00:00:00')}
@@ -1067,30 +1068,27 @@ function SidePanel({ trainees, prs, today, t }) {
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
-
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-base text-chalk inline-flex items-center gap-2">
-          <Trophy size={15} className="text-accent" /> {t('people.panelPrs')}
-        </h2>
-        {prs.length === 0 ? (
-          <p className="text-sm text-chalkdim">{t('people.panelNoPrs')}</p>
-        ) : (
-          <ul className="flex flex-col gap-2.5">
-            {prs.slice(0, 8).map((r, i) => (
-              <li key={i} className="text-sm min-w-0">
-                <div className="flex items-baseline justify-between gap-2">
-                  <Link to={`/people/${r.trainee_id}`} className="truncate text-chalk hover:opacity-80">{nameOf[r.trainee_id] || '—'}</Link>
+      {prs.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-base text-chalk inline-flex items-center gap-2">
+            <Trophy size={16} className="text-chalkdim" /> {t('people.panelPrs')}
+          </h2>
+          <ul className="divide-y divide-surface2">
+            {prs.slice(0, 6).map((r, i) => (
+              <li key={i} className="py-2 min-w-0">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <Link to={`/people/${r.trainee_id}`} className="truncate hover:opacity-80">{nameOf[r.trainee_id] || '—'}</Link>
                   <span className="num text-xs text-chalkdim shrink-0">{day(r.sent_at)}</span>
                 </div>
                 <p className="text-xs text-chalkdim truncate">{r.detail}</p>
               </li>
             ))}
           </ul>
-        )}
-      </Card>
-    </aside>
+        </section>
+      )}
+    </Card>
   )
 }
 
