@@ -79,9 +79,9 @@ export function AdminProvider({ children }) {
   const removed = !isOwner && !!profile?.removed_at
   const isCoach = isOwner || (!!profile?.is_coach && !coachFrozen && !removed)
   const isAdmin = isCoach
-  // Nutrition is a beta: coaches, plus trainees a coach switched on. The
-  // column may not exist before the migration, which reads as off.
-  const nutritionAllowed = isCoach || profile?.nutrition_enabled === true
+  // Nutrition is on for everyone by default; a coach can switch it off for
+  // one trainee. Coaches always have it.
+  const nutritionAllowed = isCoach || profile?.nutrition_enabled !== false
 
   function setActingAs(uid, name, email) {
     setActingAsState(uid ? { uid, name, email } : null)

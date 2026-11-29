@@ -49,7 +49,7 @@ import { CoachLibraryView, CoachMealCard, CoachMealDone } from './nutrition/Coac
 import { ImportPlanView, MealPlanView } from './nutrition/MealPlan.jsx'
 import { ShareMealView } from './nutrition/ShareMeal.jsx'
 
-// Nutrition diary (beta). Scanner and sheets are overlays inside this page on
+// Nutrition diary. Scanner and sheets are overlays inside this page on
 // purpose: changing the URL hash while the camera is open makes iOS WebKit ask
 // for camera permission again (WebKit bug 215884).
 
