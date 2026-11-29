@@ -76,10 +76,12 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
   }, [hint])
 
   function onPointerDown(e) {
+    // A second finger never takes over a swipe that is under way.
+    if (!e.isPrimary) return
+    moved.current = false
     if (e.pointerType === 'mouse') return
     if (e.clientX < EDGE || e.clientX > window.innerWidth - EDGE) return
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: offset, active: false }
-    moved.current = false
   }
   function onPointerMove(e) {
     const d = drag.current
@@ -124,6 +126,7 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
   }
 
   const shift = offset || (peek ? 28 : 0)
+  const shut = shift === 0 && !dragging
   return (
     <li ref={rowRef} className="relative overflow-hidden">
       <button
@@ -135,9 +138,10 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
           close()
           onDelete()
         }}
-        style={{ width: REVEAL }}
-        // Hidden while the row is shut, so no red shows through the list's rounded corners.
-        className={`absolute inset-y-0 end-0 flex flex-col items-center justify-center gap-0.5 bg-red-600 text-white text-[12px] font-semibold ${shift === 0 && !dragging ? 'invisible' : ''}`}
+        // Hidden while the row is shut (after it has slid back), so no red
+        // shows through the list's rounded corners.
+        style={{ width: REVEAL, opacity: shut ? 0 : 1, transition: shut ? 'opacity 0s linear 180ms' : 'none' }}
+        className="absolute inset-y-0 end-0 flex flex-col items-center justify-center gap-0.5 bg-red-600 text-white text-[12px] font-semibold"
       >
         <Trash2 size={18} aria-hidden="true" />
         {t('nutrition.swipeDelete')}

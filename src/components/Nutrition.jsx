@@ -674,7 +674,7 @@ function Diary() {
                 ) : (
                   <ul className="bg-surface rounded-[18px] overflow-hidden divide-y divide-white/[0.06]">
                     {rows.map((r) => (
-                      <SwipeRow key={r.id} hint={r === logs[0]} deleteLabel={t('nutrition.removeItem', { name: logName(r, lang) })} onDelete={() => onDeleteLog(r)}>
+                      <SwipeRow key={r.id} hint={r === rows[0] && m === mealsFor(logs).find((x) => logs.some((l) => l.meal === x))} deleteLabel={t('nutrition.removeItem', { name: logName(r, lang) })} onDelete={() => onDeleteLog(r)}>
                         <button type="button" onClick={() => push({ type: 'edit', row: r })} className="w-full flex items-center justify-between gap-3 px-4 min-h-[60px] py-2 text-start hover:bg-surface2 press-row">
                           <div className="min-w-0 flex-1">
                             <span dir="auto" className="block truncate text-[15px] leading-5 font-medium text-start">{logName(r, lang)}</span>
