@@ -115,6 +115,7 @@ export default function CoachSettings() {
         <p className="text-chalkdim text-sm mt-1">{t('coachSettings.subtitle')}</p>
       </div>
 
+      <h2 className="text-base text-chalk -mb-3">{t('coachTabs.toolsTitle')}</h2>
       <div className="card overflow-hidden divide-y divide-line">
         <ToolRow to="/people/programs" icon={Layers} title={t('coachTabs.toolsPrograms')} hint={t('coachTabs.toolsProgramsHint')} />
         {isOwner && <ToolRow to="/errors" icon={AlertTriangle} title={t('coachTabs.toolsErrors')} hint={t('coachTabs.toolsErrorsHint')} />}
@@ -416,8 +417,6 @@ export default function CoachSettings() {
   )
 }
 
-// A #RRGGBB box: takes the coach's code as they type and applies it once it
-// is a full, valid color.
 function ToolRow({ to, icon: Icon, title, hint }) {
   return (
     <Link to={to} className="press-row flex items-center gap-3 p-4">
@@ -431,6 +430,8 @@ function ToolRow({ to, icon: Icon, title, hint }) {
   )
 }
 
+// A #RRGGBB box: takes the coach's code as they type and applies it once it
+// is a full, valid color.
 function HexField({ value, onValid, label }) {
   const [text, setText] = useState(value)
   useEffect(() => setText(value), [value])

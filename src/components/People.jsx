@@ -16,7 +16,7 @@ import CoachTasks from './CoachTasks.jsx'
 import { useCoachSettings, saveCoachSettings } from '../lib/coachSettings.js'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
-import { useMessagesState } from '../lib/messages.js'
+import { useMessagesState, useMessagesAvailable } from '../lib/messages.js'
 import { translations } from '../i18n/translations.js'
 import { fetchRoster, fetchRecentPrs, rosterFlags, attentionScore, adherence, daysSince, recordInvite, fetchMyCoachLimit, fetchOwnerName } from '../lib/coach.js'
 
@@ -77,6 +77,7 @@ export default function People() {
   // Unread messages per trainee, kept fresh app-wide (a push or a minute on
   // screen refreshes it); stays empty before the SQL is run.
   const { byTrainee: unreadMsgs } = useMessagesState()
+  const messagesOn = useMessagesAvailable()
   const today = toLocalISODate()
 
   // Only the desktop side panel shows this, so it never blocks the list.
@@ -136,7 +137,8 @@ export default function People() {
     const q = query.trim().toLowerCase()
     let list = trainees.filter((p) => !q || `${p.full_name || ''} ${p.email || ''}`.toLowerCase().includes(q))
     if (view === 'review') list = list.filter((p) => p.to_review > 0)
-    if (view === 'attention') list = list.filter((p) => p.score > 0)
+    // While editing, a trainee you just switched off must stay in the list so the switch can be undone.
+    if (view === 'attention' && !editing) list = list.filter((p) => p.score > 0)
     const name = (p) => (p.full_name || p.email || '').toLowerCase()
     return [...list].sort((a, b) => {
       // Priority trainees come first in every view.
@@ -145,7 +147,7 @@ export default function People() {
       if (view === 'all' || view === 'attention' || view === 'review') return b.score - a.score || (b.to_review || 0) - (a.to_review || 0) || name(a).localeCompare(name(b))
       return name(a).localeCompare(name(b))
     })
-  }, [trainees, query, view])
+  }, [trainees, query, view, editing])
 
   // Today: everyone who needs a word, the most urgent first.
   const queue = useMemo(
@@ -200,6 +202,7 @@ export default function People() {
     ['attention', t('people.viewAttention')],
     ['review', t('people.viewReview')],
     ['recent', t('people.viewRecent')],
+    ['name', t('people.viewName')],
   ]
 
   return (
@@ -246,11 +249,11 @@ export default function People() {
               {queue.length > 0 && <span className="text-xs text-chalkdim">{t('coachTabs.queueCount')(queue.length)}</span>}
             </div>
             {queue.length === 0 ? (
-              <p className="card p-4 text-sm text-chalkdim">{t('coachTabs.allClear')}</p>
+              <p data-tour="coach-trainee" className="card p-4 text-sm text-chalkdim">{t('coachTabs.allClear')}</p>
             ) : (
               <div className="grid lg:grid-cols-2 gap-3">
                 {queue.map((p, i) => (
-                  <QueueCard key={p.id} p={p} t={t} first={i === 0} />
+                  <QueueCard key={p.id} p={p} t={t} first={i === 0} messagesOn={messagesOn} />
                 ))}
               </div>
             )}
@@ -290,7 +293,7 @@ export default function People() {
                     }`}
                   >
                     {label}
-                    {key !== 'recent' && <span className="num ms-1.5 opacity-70">{viewCounts[key]}</span>}
+                    {(key === 'all' || key === 'attention' || key === 'review') && <span className="num ms-1.5 opacity-70">{viewCounts[key]}</span>}
                   </button>
                 ))}
               </div>
@@ -315,12 +318,16 @@ export default function People() {
           </div>
 
           <div className="flex flex-col gap-2 lg:hidden">
-            {shown.map((p) => (
-              <TraineeRow key={p.id} p={p} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
+            {shown.map((p, i) => (
+              <span key={p.id} data-tour={i === 0 ? 'coach-trainee' : undefined} className="contents">
+                <TraineeRow p={p} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
+              </span>
             ))}
           </div>
           {shown.length > 0 && (
-            <RosterTable rows={shown} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
+            <span data-tour="coach-trainee" className="contents">
+              <RosterTable rows={shown} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
+            </span>
           )}
           {shown.length === 0 && (
             <p className="text-chalkdim text-sm text-center py-6">{view === 'review' && !query ? t('people.nothingToReview') : t('people.noMatches')}</p>
@@ -547,7 +554,7 @@ function Avatar({ name, size = 'w-10 h-10' }) {
 }
 
 // One person who needs a word: why, and the next step one tap away.
-function QueueCard({ p, t, first }) {
+function QueueCard({ p, t, first, messagesOn }) {
   const name = p.full_name || p.email
   const reasons = p.flags.filter((f) => f.tone === 'warn' || f.key === 'review')
   const hasWarn = reasons.some((f) => f.tone === 'warn')
@@ -573,7 +580,7 @@ function QueueCard({ p, t, first }) {
       </Link>
       <div className="flex gap-2">
         {hasWarn ? (
-          <Button variant="brass" to={`/people/${p.id}?tab=messages`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.message')}</Button>
+          <Button variant="brass" to={messagesOn ? `/people/${p.id}?tab=messages` : `/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.message')}</Button>
         ) : (
           <Button variant="brass" to={`/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.review')}</Button>
         )}

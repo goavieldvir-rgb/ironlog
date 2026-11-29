@@ -70,8 +70,9 @@ export default function PersonDetail() {
   const { user: me } = useAuth()
   const messagesOn = useMessagesAvailable()
   const [data, setData] = useState(null)
-  const [search] = useSearchParams()
-  const [tab, setTab] = useState(search.get('tab') || 'overview')
+  const [search, setSearch] = useSearchParams()
+  const tab = search.get('tab') || 'overview'
+  const setTab = (k) => setSearch({ tab: k }, { replace: true })
   const [loadError, setLoadError] = useState(null)
   const [reload, setReload] = useState(0)
   const [coaches, setCoaches] = useState([])
@@ -278,7 +279,7 @@ export default function PersonDetail() {
     ['training', t('coachTabs.tabTraining')],
     ['body', t('coachTabs.tabBody')],
     ...(p.nutrition_enabled ? [['nutrition', t('coachTabs.tabNutrition')]] : []),
-    ['messages', t('coachTabs.tabMessages')],
+    ...(messagesOn && !data.traineeSettings?.messages_off ? [['messages', t('coachTabs.tabMessages')]] : []),
     ['plan', t('coachTabs.tabPlan')],
   ]
   const cur = tabs.some(([k]) => k === tab) ? tab : 'overview'
@@ -290,7 +291,7 @@ export default function PersonDetail() {
     <div className="flex flex-col gap-5">
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-6">
         <div className="min-w-0">
-          <Link to="/people" className="eyebrow inline-flex items-center gap-1 mb-2">
+          <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 mb-2">
             <BackChevron size={14} /> {t('people.title')}
           </Link>
           <h1 className="text-3xl break-words">{name}</h1>

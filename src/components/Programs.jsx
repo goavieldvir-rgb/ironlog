@@ -111,8 +111,8 @@ export default function Programs() {
     <div className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
-          <Link to="/people" className="eyebrow inline-flex items-center gap-1 mb-2">
-            <BackChevron size={14} /> {t('people.title')}
+          <Link to="/coach-settings" className="eyebrow inline-flex items-center gap-1 mb-2">
+            <BackChevron size={14} /> {t('coachSettings.title')}
           </Link>
           <h1 className="text-3xl">{t('programs.title')}</h1>
           <p className="text-chalkdim text-sm mt-1 max-w-xl">{t('programs.subtitle')}</p>
