@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Play, Plus, Check, Circle, MessageSquareText } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
@@ -237,7 +237,11 @@ export default function Dashboard() {
   // they get it once per phone under its own name, so people who saw the
   // first one long ago see it again.
   const lapsed = sessions.length === 0 || (Date.now() - new Date(`${sessions[0].date}T12:00:00`).getTime()) / 864e5 >= 14
-  const [tourOpen, closeTour] = useFirstTour(lapsed ? 'home-return-2026-11' : 'home', loadedPlan && !weightsLoading, tourRequested, { lapsed })
+  // The name is fixed once the screen has loaded, so a refresh of the
+  // sessions while the tour is open can't mark the wrong one as seen.
+  const homeTourName = useRef(null)
+  if (loadedPlan && !homeTourName.current) homeTourName.current = lapsed ? 'home-return-2026-11' : 'home'
+  const [tourOpen, closeTour] = useFirstTour(homeTourName.current || 'home', loadedPlan && !weightsLoading, tourRequested, { lapsed })
   // The replay request is used up once the tour is on screen, so a reload
   // or going back doesn't bring it up again.
   useEffect(() => {
