@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
 import { Apple, GraduationCap, Undo2, UserX, UserCheck, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
 import { BackChevron, ForwardChevron, ForwardArrow } from './DirectionalIcon.jsx'
@@ -70,6 +70,9 @@ export default function PersonDetail() {
   const { user: me } = useAuth()
   const messagesOn = useMessagesAvailable()
   const [data, setData] = useState(null)
+  const [search, setSearch] = useSearchParams()
+  const tab = search.get('tab') || 'overview'
+  const setTab = (k) => setSearch({ tab: k }, { replace: true })
   const [loadError, setLoadError] = useState(null)
   const [reload, setReload] = useState(0)
   const [coaches, setCoaches] = useState([])
@@ -271,6 +274,16 @@ export default function PersonDetail() {
     },
   ]
 
+  const tabs = [
+    ['overview', t('coachTabs.tabOverview')],
+    ['training', t('coachTabs.tabTraining')],
+    ['body', t('coachTabs.tabBody')],
+    ...(p.nutrition_enabled ? [['nutrition', t('coachTabs.tabNutrition')]] : []),
+    ...(messagesOn && !data.traineeSettings?.messages_off ? [['messages', t('coachTabs.tabMessages')]] : []),
+    ['plan', t('coachTabs.tabPlan')],
+  ]
+  const cur = tabs.some(([k]) => k === tab) ? tab : 'overview'
+  const on = (...keys) => keys.includes(cur)
   const consent = data.consent
   const recent = data.sessions.slice(0, 8)
 
@@ -278,7 +291,7 @@ export default function PersonDetail() {
     <div className="flex flex-col gap-5">
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-6">
         <div className="min-w-0">
-          <Link to="/people" className="eyebrow inline-flex items-center gap-1 mb-2">
+          <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 mb-2">
             <BackChevron size={14} /> {t('people.title')}
           </Link>
           <h1 className="text-3xl break-words">{name}</h1>
@@ -338,22 +351,37 @@ export default function PersonDetail() {
         ))}
       </div>
 
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-start">
-        <div className="flex flex-col gap-5 lg:col-span-2">
-          {data.notes.filter((n) => n.pinned).map((n) => (
+      <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1" role="tablist">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={cur === key}
+            onClick={() => setTab(key)}
+            className={`press shrink-0 rounded-full px-3.5 min-h-9 text-sm font-medium ${cur === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-5 lg:max-w-3xl">
+        <div className="flex flex-col gap-5">
+          {on('overview') && data.notes.filter((n) => n.pinned).map((n) => (
             <div key={n.id} className="card px-4 py-3 flex gap-2 items-start">
               <Pin size={14} className="text-accent shrink-0 mt-0.5" />
               <p className="text-sm whitespace-pre-wrap">{n.body}</p>
             </div>
           ))}
 
-          {messagesOn && !data.traineeSettings?.messages_off && (
+          {on('messages') && messagesOn && !data.traineeSettings?.messages_off && (
             <Section title={t('messages.title')} hint={t('messages.coachHint')}>
               <MessageThread traineeId={p.id} viewerId={me.uid} side="coach" readOnlyNote={p.removed_at ? t('people.removedNoMessages') : null} />
             </Section>
           )}
 
-          <Section title={t('person.toReview')} count={derived.toReview.length}
+          {on('overview') && <Section title={t('person.toReview')} count={derived.toReview.length}
             action={derived.toReview.length > 1 && (
               <button onClick={markAllReviewed} className="shrink-0 whitespace-nowrap text-xs text-chalkdim inline-flex items-center gap-1 min-h-9">
                 <CheckCheck size={14} /> {t('person.markAllReviewed')}
@@ -365,9 +393,9 @@ export default function PersonDetail() {
             ) : (
               <SessionList sessions={derived.toReview} lang={lang} t={t} today={today} onOpen={(s) => openAccount(`/history/${s.id}`)} />
             )}
-          </Section>
+          </Section>}
 
-          <Section title={t('person.consistency')} hint={derived.planned ? t('person.planLine')(derived.planned, !!derived.scheduled) : t('person.noPlan')}>
+          {on('overview') && <Section title={t('person.consistency')} hint={derived.planned ? t('person.planLine')(derived.planned, !!derived.scheduled) : t('person.noPlan')}>
             <div
               className="h-36 lg:h-56 -mx-1"
               role="img"
@@ -392,11 +420,11 @@ export default function PersonDetail() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </Section>
+          </Section>}
 
           {/* Their weekly plan, editable here with the same editor they use,
               without switching into their account. */}
-          {!(p.is_admin || p.is_coach) && (
+          {on('training') && !(p.is_admin || p.is_coach) && (
             <Card className="flex flex-col gap-2">
               <WeeklySchedule
                 coach
@@ -410,7 +438,7 @@ export default function PersonDetail() {
             </Card>
           )}
 
-          {data.weights.length > 1 && (
+          {on('body') && data.weights.length > 1 && (
             <Section
               title={t('person.bodyWeight')}
               hint={data.goal?.target_weight ? t('person.targetWeight')(Number(data.goal.target_weight), derived.lastWeight.unit) : null}
@@ -443,17 +471,17 @@ export default function PersonDetail() {
             </Section>
           )}
 
-          <MeasurementCharts entries={data.measurements} types={data.measurementSetup.types} today={today} t={t} lang={lang} />
+          {on('body') && <MeasurementCharts entries={data.measurements} types={data.measurementSetup.types} today={today} t={t} lang={lang} />}
 
-          {data.checkins?.length > 0 && <Checkins list={data.checkins} t={t} lang={lang} />}
+          {on('messages') && data.checkins?.length > 0 && <Checkins list={data.checkins} t={t} lang={lang} />}
 
-          {!(p.is_admin || p.is_coach) && (
+          {on('body') && !(p.is_admin || p.is_coach) && (
             <Section title={t('photos.title')}>
               <ProgressPhotos uid={p.id} mode="coach" />
             </Section>
           )}
 
-          {!(p.is_admin || p.is_coach) && (
+          {on('training') && !(p.is_admin || p.is_coach) && (
             <Section
               title={t('person.routines')}
               hint={data.routines.length > 0 ? t('person.routinesHint') : t('person.noRoutinesYet')}
@@ -465,14 +493,14 @@ export default function PersonDetail() {
             </Section>
           )}
 
-          {recent.length > 0 && (
+          {on('training') && recent.length > 0 && (
             <Section title={t('person.recentSessions')}>
               <SessionList sessions={recent} lang={lang} t={t} today={today} onOpen={(s) => openAccount(`/history/${s.id}`)} showReviewed />
             </Section>
           )}
         </div>
         <div className="flex flex-col gap-5">
-          {p.nutrition_enabled && (
+          {on('nutrition') && p.nutrition_enabled && (
             <Section title={t('person.nutrition')} hint={t('person.lastSevenDays')}>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <MiniStat label={t('person.daysLogged')} value={`${derived.food.days}/7`} />
@@ -493,7 +521,7 @@ export default function PersonDetail() {
             </Section>
           )}
 
-          {data.prs.length > 0 && (
+          {on('overview') && data.prs.length > 0 && (
             <Section title={t('person.records')}>
               <ul className="flex flex-col gap-2">
                 {data.prs.slice(0, 6).map((r, i) => (
@@ -507,7 +535,7 @@ export default function PersonDetail() {
             </Section>
           )}
 
-          {!(p.is_admin || p.is_coach) && (
+          {on('plan') && !(p.is_admin || p.is_coach) && (
             <TrackingSettings
               key={`tracking-${p.id}`}
               person={p}
@@ -525,7 +553,7 @@ export default function PersonDetail() {
             />
           )}
 
-          <GoalForm
+          {on('plan') && <GoalForm
             key={`goal-${p.id}`}
             traineeId={p.id}
             goal={data.goal}
@@ -536,9 +564,9 @@ export default function PersonDetail() {
             lang={lang}
             onSaved={(goal) => setData((d) => ({ ...d, goal }))}
             onError={() => toast(t('feedback.saveFailed'), 'error')}
-          />
+          />}
 
-          <Notes
+          {on('plan') && <Notes
             key={`notes-${p.id}`}
             traineeId={p.id}
             notes={data.notes}
@@ -547,7 +575,7 @@ export default function PersonDetail() {
             confirm={confirm}
             onChange={(notes) => setData((d) => ({ ...d, notes }))}
             onError={() => toast(t('feedback.saveFailed'), 'error')}
-          />
+          />}
         </div>
       </div>
 

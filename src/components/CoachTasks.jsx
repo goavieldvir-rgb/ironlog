@@ -17,6 +17,7 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
   const [draft, setDraft] = useState('')
   const [draftFor, setDraftFor] = useState('')
   const [adding, setAdding] = useState(false)
+  const [showAdd, setShowAdd] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -132,8 +133,8 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-medium">
-          <ListChecks size={18} /> {t('tasks.title')}
+        <div className="flex items-center gap-2 text-base text-chalk">
+          <ListChecks size={16} className="text-chalkdim" /> {t('tasks.title')}
           {open.length > 0 && <span className="num text-xs rounded-full bg-accent text-onaccent px-2 py-0.5">{open.length}</span>}
         </div>
       </div>
@@ -150,7 +151,12 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
         <ul className="divide-y divide-surface2">{open.map(row)}</ul>
       )}
 
-      <form onSubmit={add} className="flex gap-2 flex-wrap items-center pt-1">
+      {!showAdd && (
+        <button type="button" onClick={() => setShowAdd(true)} className="press self-start text-sm text-chalkdim flex items-center gap-1.5 min-h-9">
+          <Plus size={15} /> {t('tasks.addPlaceholder')}
+        </button>
+      )}
+      {showAdd && <form onSubmit={add} className="flex gap-2 flex-wrap items-center pt-1">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -170,7 +176,7 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
         <button type="submit" disabled={adding || !draft.trim()} aria-label={t('tasks.add')} className="press shrink-0 w-11 h-11 rounded-[14px] bg-surface2 flex items-center justify-center disabled:opacity-40">
           <Plus size={18} />
         </button>
-      </form>
+      </form>}
 
       {done.length > 0 && (
         <>
