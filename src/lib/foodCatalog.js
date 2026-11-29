@@ -110,11 +110,15 @@ async function fetchAll() {
   // timed out, which took search down with it.
   const res = new Array(starts.length)
   let next = 0
+  let failed = false // one page lost: the others stop asking
   const worker = async () => {
-    while (next < starts.length) {
+    while (next < starts.length && !failed) {
       const i = next++
       res[i] = await attempt(() => supabase.from('foods').select(COLS).order('id').range(starts[i], starts[i] + PAGE - 1))
-      if (res[i].error) throw res[i].error
+      if (res[i].error) {
+        failed = true
+        throw res[i].error
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(PARALLEL, starts.length) }, worker))

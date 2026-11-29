@@ -633,8 +633,8 @@ function Diary() {
             return (
               <section key={m} aria-labelledby={`meal-${m}`} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  {/* Only the name here: the meal's totals sit under its foods,
-                      in the same columns, so the numbers aren't shown twice. */}
+                  {/* Only the name here: the meal's totals sit on one line under
+                      its foods, so the numbers aren't shown twice. */}
                   <h2 id={`meal-${m}`} className="text-[17px] font-semibold min-w-0 flex-1 truncate">
                     {mealLabel(t, m)}
                   </h2>

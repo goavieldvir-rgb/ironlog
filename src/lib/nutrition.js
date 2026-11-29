@@ -710,9 +710,9 @@ export async function searchFoods(query, { uid, history } = {}) {
     ])
   }
   let [wide, starts] = await ask()
-  // The name matches alone are enough to show something; when both failed,
-  // try once more before giving up.
-  if (wide.error && starts.error) {
+  // Try once more when either failed; after that one answer alone is still
+  // enough to show something.
+  if (wide.error || starts.error) {
     await new Promise((r) => setTimeout(r, 400))
     ;[wide, starts] = await ask()
   }
