@@ -149,7 +149,10 @@ export default function App() {
 
   // The coach account sees every trainee's data, so it can't be used
   // without two-step verification.
-  if (isAdmin && !hasTwoStep) return <TwoStepRequired />
+  // One reviewer account is exempt (a flag only the database owner can set;
+  // the owner's own account is never exempt).
+  const twoStepExempt = !!profile?.mfa_exempt && !profile?.is_admin
+  if (isAdmin && !hasTwoStep && !twoStepExempt) return <TwoStepRequired />
 
   // Setting a new password has to stay reachable — someone arriving from a
   // reset link shouldn't be asked to accept terms before they can even get
