@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Plus, Trash2 } from 'lucide-react'
-import { BackChevron } from './DirectionalIcon.jsx'
+import { Check, Plus, Trash2, Layers, AlertTriangle } from 'lucide-react'
+import { ForwardChevron } from './DirectionalIcon.jsx'
+import CoachTabs from './CoachTabs.jsx'
+import { CoachesCard } from './People.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
@@ -16,7 +18,7 @@ import { PageLoader } from './Loading.jsx'
 // list, which To do items show up and when, the People "behind" flag, the
 // check-in interval and record alerts.
 export default function CoachSettings() {
-  const { isCoach, profile, refreshBrand } = useAdmin()
+  const { isCoach, isOwner, profile, refreshBrand } = useAdmin()
   const { t, lang } = useLanguage()
   const { toast } = useFeedback()
   const [state] = useCoachSettings(isCoach ? profile?.id : null)
@@ -104,11 +106,18 @@ export default function CoachSettings() {
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
       <div>
-        <Link to="/people" className="eyebrow inline-flex items-center gap-1 mb-2">
-          <BackChevron size={14} /> {t('people.title')}
-        </Link>
-        <h1 className="text-3xl">{t('coachSettings.title')}</h1>
+        <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
+        <h1 className="text-3xl">{t('people.title')}</h1>
+      </div>
+      <CoachTabs active="settings" />
+      <div>
+        <h2 className="text-xl">{t('coachSettings.title')}</h2>
         <p className="text-chalkdim text-sm mt-1">{t('coachSettings.subtitle')}</p>
+      </div>
+
+      <div className="card overflow-hidden divide-y divide-line">
+        <ToolRow to="/people/programs" icon={Layers} title={t('coachTabs.toolsPrograms')} hint={t('coachTabs.toolsProgramsHint')} />
+        {isOwner && <ToolRow to="/errors" icon={AlertTriangle} title={t('coachTabs.toolsErrors')} hint={t('coachTabs.toolsErrorsHint')} />}
       </div>
 
       {!state.available && <p className="text-sm text-accent">{t('measure.notReady')}</p>}
@@ -401,12 +410,27 @@ export default function CoachSettings() {
           </Button>
         )}
       </div>
+
+      {isOwner && <CoachesCard onChanged={() => {}} />}
     </div>
   )
 }
 
 // A #RRGGBB box: takes the coach's code as they type and applies it once it
 // is a full, valid color.
+function ToolRow({ to, icon: Icon, title, hint }) {
+  return (
+    <Link to={to} className="press-row flex items-center gap-3 p-4">
+      <span className="w-9 h-9 rounded-[10px] bg-surface2 flex items-center justify-center shrink-0"><Icon size={17} className="text-chalkdim" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium">{title}</span>
+        <span className="block text-xs text-chalkdim mt-0.5">{hint}</span>
+      </span>
+      <ForwardChevron size={16} className="text-chalkdim shrink-0" />
+    </Link>
+  )
+}
+
 function HexField({ value, onValid, label }) {
   const [text, setText] = useState(value)
   useEffect(() => setText(value), [value])

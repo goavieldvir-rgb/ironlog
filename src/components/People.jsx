@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import CoachTabs from './CoachTabs.jsx'
 import { Settings, Users, UserPlus, Copy, Check, Share, AlertTriangle, Search, Pin, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Pencil, Star, Layers } from 'lucide-react'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
@@ -71,7 +72,7 @@ export default function People() {
   }, [isCoach, isOwner, reload])
   const [inviting, setInviting] = useState(false)
   const [query, setQuery] = useState('')
-  const [view, setView] = useState('attention')
+  const [view, setView] = useState('all')
   const [recentPrs, setRecentPrs] = useState([])
   // Unread messages per trainee, kept fresh app-wide (a push or a minute on
   // screen refreshes it); stays empty before the SQL is run.
@@ -135,15 +136,32 @@ export default function People() {
     const q = query.trim().toLowerCase()
     let list = trainees.filter((p) => !q || `${p.full_name || ''} ${p.email || ''}`.toLowerCase().includes(q))
     if (view === 'review') list = list.filter((p) => p.to_review > 0)
+    if (view === 'attention') list = list.filter((p) => p.score > 0)
     const name = (p) => (p.full_name || p.email || '').toLowerCase()
     return [...list].sort((a, b) => {
       // Priority trainees come first in every view.
       if (a.priority !== b.priority) return a.priority ? -1 : 1
       if (view === 'recent') return (b.last_session || '').localeCompare(a.last_session || '') || name(a).localeCompare(name(b))
-      if (view === 'attention' || view === 'review') return b.score - a.score || (b.to_review || 0) - (a.to_review || 0) || name(a).localeCompare(name(b))
+      if (view === 'all' || view === 'attention' || view === 'review') return b.score - a.score || (b.to_review || 0) - (a.to_review || 0) || name(a).localeCompare(name(b))
       return name(a).localeCompare(name(b))
     })
   }, [trainees, query, view])
+
+  // Today: everyone who needs a word, the most urgent first.
+  const queue = useMemo(
+    () =>
+      trainees
+        .filter((p) => p.score > 0 || p.to_review > 0)
+        .sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || b.score - a.score || (b.to_review || 0) - (a.to_review || 0)),
+    [trainees],
+  )
+  const tab = new URLSearchParams(useLocation().search).get('tab') === 'clients' ? 'clients' : 'today'
+  const viewCounts = {
+    all: trainees.length,
+    attention: totals.attention,
+    review: trainees.filter((p) => p.to_review > 0).length,
+    recent: trainees.filter((p) => p.last_session).length,
+  }
 
   // The coach walkthrough: once for a coach other than the owner, the first
   // time this page has loaded after they became a coach (a new coach, or an
@@ -178,49 +196,32 @@ export default function People() {
   const [newOpen, closeNew] = useFirstTour(COACH_NEW_TOUR, tourReady && !tourOpen && !!user && tourSeen(user.uid, 'coach'), false, { coach: true })
 
   const views = [
+    ['all', t('coachTabs.viewAll')],
     ['attention', t('people.viewAttention')],
     ['review', t('people.viewReview')],
     ['recent', t('people.viewRecent')],
-    ['name', t('people.viewName')],
   ]
 
   return (
     <div className="flex flex-col gap-5">
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
       {newOpen && !tourOpen && <Tour steps={coachNewSteps(t)} onClose={closeNew} />}
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div data-tour="coach-own">
+      <div className="flex items-end justify-between gap-3">
+        <div data-tour="coach-own" className="min-w-0">
           <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
           <h1 className="text-3xl">{t('people.title')}</h1>
-          <p className="text-chalkdim text-sm mt-1 flex items-center gap-1.5 flex-wrap">
-            {t('people.subtitle')}
-            <InfoTip text={t('people.dotTip')} />
-          </p>
           {myLimit?.trainee_limit != null && (
             <p data-tour="coach-places" className="text-chalkdim text-sm mt-1 num">{t('people.myLimit')(myLimit.trainees, myLimit.trainee_limit)}</p>
           )}
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button variant="ghost" to="/people/programs">
-            <Layers size={16} /> {t('programs.title')}
+        <span data-tour="coach-invite" className="contents">
+          <Button variant="brass" onClick={() => setInviting(true)} className="shrink-0">
+            <UserPlus size={16} /> {t('people.inviteSomeone')}
           </Button>
-          <span data-tour="coach-settings" className="contents">
-            <Button variant="ghost" to="/coach-settings" aria-label={t('coachSettings.title')}>
-              <Settings size={16} /> <span className="hidden sm:inline">{t('coachSettings.title')}</span>
-            </Button>
-          </span>
-          {isOwner && (
-            <Button variant="ghost" to="/errors">
-              <AlertTriangle size={16} /> {t('people.errorLogs')}
-            </Button>
-          )}
-          <span data-tour="coach-invite" className="contents">
-            <Button variant="brass" onClick={() => setInviting(true)}>
-              <UserPlus size={16} /> {t('people.inviteSomeone')}
-            </Button>
-          </span>
-        </div>
+        </span>
       </div>
+
+      <CoachTabs active={tab} />
 
       {loadError && !rows.length && <LoadError onRetry={() => setReload((r) => r + 1)} />}
 
@@ -230,18 +231,38 @@ export default function People() {
         <EmptyState title={t('people.emptyTitle')} body={t('people.emptyBody')} />
       )}
 
-      {trainees.length > 0 && (
+      {trainees.length > 0 && tab === 'today' && (
         <>
-          <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />
-          <div className="grid grid-cols-4 lg:grid-cols-6 gap-2">
-            <Tile label={t('people.tileAttention')} value={totals.attention} onClick={() => setView('attention')} active={view === 'attention'} warn={totals.attention > 0} />
-            <Tile label={t('people.tileReview')} value={totals.review} onClick={() => setView('review')} active={view === 'review'} />
-            <Tile label={t('people.tileActive')} value={`${totals.active}/${trainees.length}`} />
-            <Tile label={t('people.tilePrs')} value={totals.prs} />
-            <Tile className="hidden lg:block" label={t('people.tileAdherence')} value={totals.adherence != null ? `${totals.adherence}%` : '—'} />
-            <Tile className="hidden lg:block" label={t('people.tileSessions')} value={totals.sessions} />
+          <div className="card grid grid-cols-4 divide-x rtl:divide-x-reverse divide-line py-4">
+            <Kpi value={`${totals.active}/${trainees.length}`} label={t('people.tileActive')} />
+            <Kpi value={totals.adherence != null ? `${totals.adherence}%` : '—'} label={t('people.tileAdherence')} />
+            <Kpi value={totals.review} label={t('people.tileReview')} warn={totals.review > 0} />
+            <Kpi value={totals.prs} label={t('people.tilePrs')} />
           </div>
 
+          <section className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-2 px-0.5">
+              <h2 className="text-base text-chalk">{t('coachTabs.queueTitle')}</h2>
+              {queue.length > 0 && <span className="text-xs text-chalkdim">{t('coachTabs.queueCount')(queue.length)}</span>}
+            </div>
+            {queue.length === 0 ? (
+              <p className="card p-4 text-sm text-chalkdim">{t('coachTabs.allClear')}</p>
+            ) : (
+              <div className="grid lg:grid-cols-2 gap-3">
+                {queue.map((p, i) => (
+                  <QueueCard key={p.id} p={p} t={t} first={i === 0} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />
+          <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
+        </>
+      )}
+
+      {trainees.length > 0 && tab === 'clients' && (
+        <>
           <div className="flex flex-col gap-2">
             {trainees.length > 5 && (
               <label className="relative block">
@@ -257,21 +278,22 @@ export default function People() {
               </label>
             )}
             <div className="flex items-center gap-2">
-            <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 min-w-0 flex-1">
-              {views.map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={view === key}
-                  onClick={() => setView(key)}
-                  className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium ${
-                    view === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+              <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 min-w-0 flex-1">
+                {views.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={view === key}
+                    onClick={() => setView(key)}
+                    className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium ${
+                      view === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
+                    }`}
+                  >
+                    {label}
+                    {key !== 'recent' && <span className="num ms-1.5 opacity-70">{viewCounts[key]}</span>}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 data-shot="edit-attention"
@@ -291,31 +313,20 @@ export default function People() {
               </p>
             )}
           </div>
-        </>
-      )}
 
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2 lg:hidden">
-            {shown.map((p, i) => (
-              <span key={p.id} data-tour={i === 0 ? 'coach-trainee' : undefined} className="contents">
-                <TraineeRow p={p} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
-              </span>
+            {shown.map((p) => (
+              <TraineeRow key={p.id} p={p} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
             ))}
           </div>
           {shown.length > 0 && (
-            <span data-tour="coach-trainee" className="contents">
-              <RosterTable rows={shown} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
-            </span>
+            <RosterTable rows={shown} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
           )}
-          {trainees.length > 0 && shown.length === 0 && (
+          {shown.length === 0 && (
             <p className="text-chalkdim text-sm text-center py-6">{view === 'review' && !query ? t('people.nothingToReview') : t('people.noMatches')}</p>
           )}
-        </div>
-        {trainees.length > 0 && <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />}
-      </div>
-
-      {isOwner && <CoachesCard onChanged={() => setReload((r) => r + 1)} />}
+        </>
+      )}
 
       {me && (
         <Card className="flex items-center justify-between gap-3">
@@ -370,7 +381,7 @@ export function coachNewSteps(t) {
 
 // Owner only: the independent coaches. Names, emails and how many trainees
 // they have, never the trainees themselves.
-function CoachesCard({ onChanged }) {
+export function CoachesCard({ onChanged }) {
   const { t } = useLanguage()
   const { toast, confirm } = useFeedback()
   const [coaches, setCoaches] = useState(null)
@@ -521,16 +532,54 @@ function CoachesCard({ onChanged }) {
   )
 }
 
-function Tile({ label, value, onClick, active, warn, className = '' }) {
-  const Tag = onClick ? 'button' : 'div'
+function Kpi({ value, label, warn }) {
   return (
-    <Tag
-      onClick={onClick}
-      className={`rounded-[14px] px-3 py-2.5 lg:px-4 lg:py-4 text-start ${onClick ? 'press' : ''} ${active ? 'bg-surface2' : 'bg-surface'} ${className}`}
-    >
-      <div className={`num text-xl lg:text-3xl leading-tight ${warn ? 'text-accent' : 'text-chalk'}`}>{value}</div>
-      <div className="text-[11px] lg:text-xs text-chalkdim leading-tight mt-0.5 lg:mt-1">{label}</div>
-    </Tag>
+    <div className="px-2 text-center min-w-0">
+      <div className={`num text-2xl lg:text-3xl leading-none ${warn ? 'text-accent' : 'text-chalk'}`}>{value}</div>
+      <div className="text-[11px] lg:text-xs text-chalkdim leading-tight mt-1.5">{label}</div>
+    </div>
+  )
+}
+
+function Avatar({ name, size = 'w-10 h-10' }) {
+  const initials = (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  return <span aria-hidden="true" className={`${size} rounded-full bg-surface2 text-chalk text-sm font-semibold flex items-center justify-center shrink-0`}>{initials}</span>
+}
+
+// One person who needs a word: why, and the next step one tap away.
+function QueueCard({ p, t, first }) {
+  const name = p.full_name || p.email
+  const reasons = p.flags.filter((f) => f.tone === 'warn' || f.key === 'review')
+  const hasWarn = reasons.some((f) => f.tone === 'warn')
+  return (
+    <div data-tour={first ? 'coach-trainee' : undefined} className="card p-4 flex flex-col gap-3">
+      <Link to={`/people/${p.id}`} className="flex items-center gap-3 min-w-0">
+        <Avatar name={name} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <PriorityStar p={p} t={t} />
+            <p className="font-medium truncate">{name}</p>
+            {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
+          </div>
+          <ul className="mt-1 flex flex-col gap-0.5">
+            {reasons.slice(0, 3).map((f) => (
+              <li key={f.key} className="flex items-start gap-1.5 text-[13px] text-chalkdim leading-snug">
+                <span className={`mt-[7px] w-1.5 h-1.5 rounded-full shrink-0 ${f.tone === 'warn' ? 'bg-accent' : 'bg-chalkdim'}`} />
+                <span>{t(`people.flag.${f.key}`)(f.n)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Link>
+      <div className="flex gap-2">
+        {hasWarn ? (
+          <Button variant="brass" to={`/people/${p.id}?tab=messages`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.message')}</Button>
+        ) : (
+          <Button variant="brass" to={`/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.review')}</Button>
+        )}
+        <Button variant="ghost" to={`/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.open')}</Button>
+      </div>
+    </div>
   )
 }
 
@@ -617,35 +666,48 @@ function AttentionSwitch({ p, t, disabled, onToggle }) {
   )
 }
 
+// Plan kept over the last four weeks as a ring, with the number inside.
+function Ring({ pct }) {
+  const r = 18
+  const c = 2 * Math.PI * r
+  const low = pct < 60
+  return (
+    <span className="relative w-11 h-11 shrink-0" dir="ltr" aria-hidden="true">
+      <svg width="44" height="44" className="-rotate-90">
+        <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
+        {pct > 0 && <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} className={low ? 'stroke-accent' : 'stroke-good'} />}
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center num text-xs font-semibold">{pct}</span>
+    </span>
+  )
+}
+
 function TraineeRow({ p, today, t, editing, canEdit, onToggle, onPriority }) {
   const thisWeek = (p.week_counts || []).at(-1) || 0
   const quiet = daysSince(p.last_session, today)
-  const dot = p.score > 0 ? 'bg-accent' : thisWeek > 0 ? 'bg-good' : p.last_session ? 'bg-chalkdim' : 'bg-chalkdim/40'
+  const name = p.full_name || p.email
+  const warn = p.flags.find((f) => f.tone === 'warn')
   const stats = p.last_session
-    ? [
-        p.planned_per_week ? t('people.weekOfPlan')(thisWeek, p.planned_per_week) : t('people.sessionThisWeek')(thisWeek),
-        p.adh != null ? t('people.adherenceShort')(p.adh) : null,
-        t('people.lastSession')(quiet),
-      ].filter(Boolean)
+    ? [p.planned_per_week ? t('people.weekOfPlan')(thisWeek, p.planned_per_week) : t('people.sessionThisWeek')(thisWeek), t('people.lastSession')(quiet)]
     : [t('people.noSessionsYet')]
 
   const Row = editing ? 'div' : Link
   return (
-    <Row {...(editing ? {} : { to: `/people/${p.id}` })} className={`card p-4 flex items-center gap-3 ${editing ? '' : 'press-row'}`}>
-      <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
-      <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-        <div className="flex items-center gap-2 min-w-0">
+    <Row {...(editing ? {} : { to: `/people/${p.id}` })} className={`card p-3.5 flex items-center gap-3 ${editing ? '' : 'press-row'}`}>
+      {p.adh != null ? <Ring pct={p.adh} /> : <Avatar name={name} size="w-11 h-11" />}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 min-w-0">
           {!editing && <PriorityStar p={p} t={t} />}
-          <p className="truncate min-w-0">{p.full_name || p.email}</p>
+          <p className="truncate min-w-0 font-medium">{name}</p>
           {p.is_admin && <Badge>{t('people.adminBadge')}</Badge>}
           {p.is_coach && <Badge>{t('people.coachBadge')}</Badge>}
           {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
           {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
         </div>
-        <p className="text-xs text-chalkdim num">{stats.join(' · ')}</p>
-        <FlagChips flags={p.flags} t={t} />
+        <p className="text-xs text-chalkdim num mt-0.5">{stats.join(' · ')}</p>
+        {warn && <p className="text-xs text-accent mt-0.5">{t(`people.flag.${warn.key}`)(warn.n)}</p>}
         {p.pinned_note && (
-          <p className="text-xs text-chalkdim inline-flex items-center gap-1 min-w-0">
+          <p className="text-xs text-chalkdim inline-flex items-center gap-1 min-w-0 max-w-full mt-0.5">
             <Pin size={11} className="shrink-0" />
             <span className="truncate">{p.pinned_note}</span>
           </p>
@@ -974,7 +1036,6 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
 // records across the team.
 function SidePanel({ trainees, prs, today, t }) {
   const { lang } = useLanguage()
-  const urgent = trainees.filter((p) => p.score > 0).sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || b.score - a.score).slice(0, 6)
   const checkins = trainees
     .filter((p) => p.next_checkin)
     .sort((a, b) => a.next_checkin.localeCompare(b.next_checkin))
@@ -983,30 +1044,7 @@ function SidePanel({ trainees, prs, today, t }) {
   const day = (iso) => fmtDate(lang, new Date(iso), { month: 'short', day: 'numeric' })
 
   return (
-    <aside className="hidden lg:grid grid-cols-3 gap-4 items-start">
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-base text-chalk">{t('people.panelAttention')}</h2>
-        {urgent.length === 0 ? (
-          <p className="text-sm text-chalkdim">{t('people.panelAllGood')}</p>
-        ) : (
-          <ul className="flex flex-col gap-2.5">
-            {urgent.map((p) => (
-              <li key={p.id}>
-                <Link to={`/people/${p.id}`} className="block hover:opacity-80">
-                  <span className="flex items-center gap-1.5 text-sm text-chalk min-w-0">
-                    <PriorityStar p={p} t={t} />
-                    <span className="truncate">{p.full_name || p.email}</span>
-                  </span>
-                  <span className="block text-xs text-accent truncate">
-                    {p.flags.filter((f) => f.tone === 'warn').map((f) => t(`people.flag.${f.key}`)(f.n)).join(' · ')}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
+    <aside className="grid lg:grid-cols-2 gap-3 items-start">
       {checkins.length > 0 && (
         <Card className="flex flex-col gap-3">
           <h2 className="text-base text-chalk inline-flex items-center gap-2">
