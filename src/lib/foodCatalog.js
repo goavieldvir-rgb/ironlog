@@ -9,6 +9,7 @@ import { rankFoods } from './foodRank.js'
 
 const COLS = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
 const PAGE = 1000
+const PARALLEL = 4 // pages asked for at the same time
 const CHECK_AFTER_MS = 10 * 60 * 1000 // look for changes at most every 10 minutes
 const MAX_AGE_MS = 24 * 60 * 60 * 1000 // refetch in full once a day regardless (edits, approvals)
 const DB_NAME = 'ironlog-foods'
@@ -92,18 +93,34 @@ async function fetchStamp() {
   return `${count}|${newest.data?.[0]?.created_at || ''}`
 }
 
+// One request, tried again once: a busy database can drop a single page.
+async function attempt(build) {
+  const first = await build()
+  if (!first.error) return first
+  await new Promise((r) => setTimeout(r, 400))
+  return build()
+}
+
 async function fetchAll() {
   const stamp = await fetchStamp()
   const count = Number(stamp.split('|')[0]) || 0
-  const pages = []
-  for (let from = 0; from < Math.max(count, 1); from += PAGE) {
-    pages.push(supabase.from('foods').select(COLS).order('id').range(from, from + PAGE - 1))
+  const starts = []
+  for (let from = 0; from < Math.max(count, 1); from += PAGE) starts.push(from)
+  // A few pages at a time: all eighteen at once swamped the database and
+  // timed out, which took search down with it.
+  const res = new Array(starts.length)
+  let next = 0
+  const worker = async () => {
+    while (next < starts.length) {
+      const i = next++
+      res[i] = await attempt(() => supabase.from('foods').select(COLS).order('id').range(starts[i], starts[i] + PAGE - 1))
+      if (res[i].error) throw res[i].error
+    }
   }
-  const res = await Promise.all(pages)
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, starts.length) }, worker))
   const foods = []
   const seen = new Set()
-  for (const { data, error } of res) {
-    if (error) throw error
+  for (const { data } of res) {
     for (const f of data) {
       if (seen.has(f.id)) continue
       seen.add(f.id)

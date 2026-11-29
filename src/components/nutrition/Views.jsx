@@ -32,7 +32,9 @@ const FACTORS = [0.5, 1, 1.5, 2]
 
 // ------------------------------------------------------------ edit a log row
 
-export function EditLog({ row, maxDate, onBack, onClose, onSave, onCopy, onDelete }) {
+// `adding`: the same screen for logging an earlier entry again (Recent in the
+// add sheet): the amount can change first, and it goes to the day on screen.
+export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave, onCopy, onDelete }) {
   const { t, lang } = useLanguage()
   const g = t('nutrition.g')
   const hasGrams = row.grams != null
@@ -62,8 +64,10 @@ export function EditLog({ row, maxDate, onBack, onClose, onSave, onCopy, onDelet
     fat: String(row.fat),
   })
   const [busy, setBusy] = useState(false)
-  const [start] = useState(() => JSON.stringify({ qty, meal, day, vals }))
-  useDirtyForm(JSON.stringify({ qty, meal, day, vals }) !== start)
+  // When adding, picking another meal is not an edit worth a "discard?" prompt.
+  const formState = () => JSON.stringify({ qty, meal: adding ? null : meal, day, vals })
+  const [start] = useState(formState)
+  useDirtyForm(formState() !== start)
   const opt = options[oi]
   const q = parseNum(qty)
   const newGrams = hasGrams && q > 0 ? round1(q * opt.g) : 0
@@ -134,16 +138,18 @@ export function EditLog({ row, maxDate, onBack, onClose, onSave, onCopy, onDelet
 
   return (
     <>
-      <SheetHeader title={t('nutrition.editItem')} onBack={onBack} onClose={onClose} />
+      <SheetHeader title={adding ? t('nutrition.addSheetTitle', { meal: mealLabel(t, meal) }) : t('nutrition.editItem')} onBack={onBack} onClose={onClose} />
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 flex flex-col gap-5">
         <h3 className="text-2xl leading-tight line-clamp-2 break-words">
           <bdi>{logName(row, lang)}</bdi>
         </h3>
         <MealTabs value={meal} onChange={setMeal} />
-        <label className="flex items-center justify-between gap-3">
-          <span className="text-sm text-chalkdim">{t('nutrition.day')}</span>
-          <input type="date" value={day} max={maxDate} onChange={(e) => e.target.value && setDay(e.target.value)} className="!min-h-[44px] w-auto" />
-        </label>
+        {!adding && (
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm text-chalkdim">{t('nutrition.day')}</span>
+            <input type="date" value={day} max={maxDate} onChange={(e) => e.target.value && setDay(e.target.value)} className="!min-h-[44px] w-auto" />
+          </label>
+        )}
         {hasGrams ? (
           <>
             <div className="flex flex-col gap-4 py-1">
@@ -169,14 +175,18 @@ export function EditLog({ row, maxDate, onBack, onClose, onSave, onCopy, onDelet
         )}
       </div>
       <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shrink-0 flex gap-2">
-        <Button variant="danger" onClick={() => onDelete(row)} aria-label={t('nutrition.delete')} className="min-h-[52px] px-4">
-          <Trash2 size={18} />
-        </Button>
-        <Button variant="ghost" onClick={copy} disabled={!valid || busy} className="min-h-[52px] px-4" aria-label={t('nutrition.copyEntry')}>
-          <CopyPlus size={18} /> {t('nutrition.copyShort')}
-        </Button>
+        {!adding && (
+          <>
+            <Button variant="danger" onClick={() => onDelete(row)} aria-label={t('nutrition.delete')} className="min-h-[52px] px-4">
+              <Trash2 size={18} />
+            </Button>
+            <Button variant="ghost" onClick={copy} disabled={!valid || busy} className="min-h-[52px] px-4" aria-label={t('nutrition.copyEntry')}>
+              <CopyPlus size={18} /> {t('nutrition.copyShort')}
+            </Button>
+          </>
+        )}
         <Button variant="brass" onClick={save} disabled={!valid || busy} className="flex-1 min-h-[52px] text-base">
-          <Check size={20} /> {t('nutrition.save')}
+          {adding ? <Plus size={20} /> : <Check size={20} />} {adding ? t('nutrition.add') : t('nutrition.save')}
         </Button>
       </div>
     </>

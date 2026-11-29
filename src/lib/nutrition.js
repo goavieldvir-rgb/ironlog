@@ -692,21 +692,32 @@ export async function searchFoods(query, { uid, history } = {}) {
   if (local) return local
   const terms = searchTerms(query)
   if (!terms.length) return []
-  let q = supabase.from('foods').select(FOOD_COLS)
-  for (const alts of terms) q = q.or(alts.map((a) => `search_text.ilike.%${a}%`).join(','))
   // The wide query can match a thousand rows ("שמן", "עוף") and is cut at
   // FETCH_LIMIT before ranking, so also fetch the names that start with the
   // query or have a word that does; those are the best matches.
   const head = terms.map((alts) => alts[0]).join(' ')
   const raw = String(query).trim().replace(/[,()%_*"\\:]/g, '')
-  const [wide, starts] = await Promise.all([
-    q.order('verified', { ascending: false }).order('source', { ascending: true }).limit(FETCH_LIMIT),
-    supabase
-      .from('foods')
-      .select(FOOD_COLS)
-      .or(`search_text.ilike."${head}%",search_text.ilike."% ${head}%",name_en.ilike."${raw}%"`)
-      .limit(FETCH_LIMIT),
-  ])
+  const ask = () => {
+    let q = supabase.from('foods').select(FOOD_COLS)
+    for (const alts of terms) q = q.or(alts.map((a) => `search_text.ilike.%${a}%`).join(','))
+    return Promise.all([
+      q.order('verified', { ascending: false }).order('source', { ascending: true }).limit(FETCH_LIMIT),
+      supabase
+        .from('foods')
+        .select(FOOD_COLS)
+        .or(`search_text.ilike."${head}%",search_text.ilike."% ${head}%",name_en.ilike."${raw}%"`)
+        .limit(FETCH_LIMIT),
+    ])
+  }
+  let [wide, starts] = await ask()
+  // The name matches alone are enough to show something; when both failed,
+  // try once more before giving up.
+  if (wide.error && starts.error) {
+    await new Promise((r) => setTimeout(r, 400))
+    ;[wide, starts] = await ask()
+  }
+  if (wide.error && !starts.error) wide = { data: [] }
+  else if (starts.error && !wide.error) starts = { data: [] }
   const rows = check(wide)
   const ids = new Set(rows.map((r) => r.id))
   for (const r of check(starts)) if (!ids.has(r.id)) rows.push(r)
