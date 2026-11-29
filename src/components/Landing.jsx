@@ -93,7 +93,7 @@ export default function Landing() {
                 key={i}
                 className={`flex sm:flex-col items-baseline sm:items-start gap-5 sm:gap-3 py-6 sm:py-9 sm:px-8 first:sm:ps-0 ${i ? 'border-t sm:border-t-0 sm:border-s border-line' : ''}`}
               >
-                <dt className="num text-[44px] sm:text-[64px] leading-none font-semibold tracking-[-0.04em] text-chalk min-w-[2.2ch]" dir="ltr">
+                <dt className="num text-[44px] sm:text-[64px] leading-none font-semibold tracking-[-0.04em] text-chalk min-w-[5.5ch] sm:min-w-0">
                   {n}
                 </dt>
                 <dd className="text-chalkdim text-[15px] leading-snug max-w-[22ch]">{label}</dd>
@@ -197,7 +197,7 @@ function Feature({ f, n, flip, lang, alts }) {
       // The hero already shows People on a phone; here it is the computer view.
       <Screen src={shot(`people-${lang}-desktop`)} alt={alts.desktop} className="w-full" />
     ),
-    program: <Phone src={shot(`program-${lang}-phone`)} alt={alts.program} className="w-[280px] sm:w-[310px]" />,
+    program: <Phone src={shot(`routine-${lang}-phone`)} alt={alts.program} className="w-[280px] sm:w-[310px]" />,
     workout: <Phone src={shot(`workout-${lang}-phone`)} alt={alts.workout} className="w-[280px] sm:w-[310px]" />,
     nutrition: (
       <Pair
