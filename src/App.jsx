@@ -62,7 +62,7 @@ const isReturning = () => {
 }
 // Query parameters that mean "here to sign in" (invite and email links).
 // Others, such as ?utm_source or ?fbclid on a shared link, still get the page.
-const SIGN_IN_PARAMS = ['invite_email', 'invite_name', 'auth', 'code', 'error', 'error_code', 'error_description']
+const SIGN_IN_PARAMS = ['invite_email', 'invite_name', 'invite_lang', 'auth', 'code', 'error', 'error_code', 'error_description']
 const installedApp = () =>
   typeof window !== 'undefined' &&
   (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true)

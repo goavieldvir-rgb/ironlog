@@ -4,6 +4,13 @@ import { translations } from '../i18n/translations.js'
 const LanguageContext = createContext(null)
 
 function getInitialLang() {
+  // An invite link from People says which language the new trainee gets.
+  try {
+    const invited = new URLSearchParams(window.location.search).get('invite_lang')
+    if (invited === 'en' || invited === 'he') return invited
+  } catch {
+    // ignore
+  }
   try {
     const saved = localStorage.getItem('ironlog:lang')
     if (saved === 'en' || saved === 'he') return saved

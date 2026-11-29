@@ -24,6 +24,8 @@ const EDGE = 16 // the card keeps this far from the screen edges
 // One flag per tour ('home', 'workout'), per account, on this device.
 const TOUR_KEY = (uid, name) => `ironlog:tour:${name}:${uid}`
 
+// `lapsed`: a trainee who hasn't logged a workout lately (see the home
+// screen), who gets the walkthrough once more under its own name.
 // A new account: under two weeks old. Older accounts never get the tours
 // on their own; Help can still replay the home one.
 export function isNewAccount(user) {
@@ -60,7 +62,7 @@ function typing() {
 // With { coach: true } it is for a coach other than the owner instead, of
 // any account age: someone the owner has just made a coach is usually an
 // existing trainee.
-export function useFirstTour(name, ready, force = false, { coach = false } = {}) {
+export function useFirstTour(name, ready, force = false, { coach = false, lapsed = false } = {}) {
   const { user } = useAuth()
   const { isAdmin, isCoach, isOwner, actingAs } = useAdmin()
   const [open, setOpen] = useState(false)
@@ -70,7 +72,7 @@ export function useFirstTour(name, ready, force = false, { coach = false } = {})
   const gaveUp = useRef(false)
   const who = coach ? isCoach && !isOwner : !isAdmin
   const want =
-    !!ready && !!user && who && !actingAs && !gaveUp.current && (force || ((coach || isNewAccount(user)) && !tourSeen(user.uid, name)))
+    !!ready && !!user && who && !actingAs && !gaveUp.current && (force || ((coach || lapsed || isNewAccount(user)) && !tourSeen(user.uid, name)))
   useEffect(() => {
     if (!want || open) return
     const id = setTimeout(() => {
