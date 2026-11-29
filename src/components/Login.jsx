@@ -310,6 +310,7 @@ export default function Login({ linkProblem }) {
       <footer className="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5 text-chalkdim text-xs text-center">
         <p>{t('login.footerNote')}</p>
         <Link to="/privacy" className="hover:text-chalk">{t('privacy.link')}</Link>
+        <Link to="/delete-account" className="hover:text-chalk">{t('deleteInfo.link')}</Link>
       </footer>
     </div>
   )

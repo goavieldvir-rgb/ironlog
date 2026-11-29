@@ -272,3 +272,31 @@ export function clearUnread(traineeId) {
   setIconBadge(store.unread)
   notify()
 }
+
+// Report a message from the other side. Goes to the owner of Omes, who reads
+// reports in the database. The reporter never sees anyone else's reports.
+export async function reportMessage(messageId) {
+  const { error } = await supabase.from('message_reports').insert({ message_id: messageId })
+  if (error) throw error
+}
+
+// Has this trainee blocked messages in their thread? Quiet on any error
+// (including the table not existing yet): then nothing is blocked and
+// messages keep working as before.
+export async function fetchBlocked(traineeId) {
+  try {
+    const { data, error } = await supabase.from('message_blocks').select('trainee_id').eq('trainee_id', traineeId).maybeSingle()
+    return !error && !!data
+  } catch {
+    return false
+  }
+}
+
+// The trainee blocks or unblocks messages in their own thread. While blocked,
+// nobody (the coach included) can add messages; the database enforces it.
+export async function setBlocked(traineeId, blocked) {
+  const { error } = blocked
+    ? await supabase.from('message_blocks').upsert({ trainee_id: traineeId }, { onConflict: 'trainee_id', ignoreDuplicates: true })
+    : await supabase.from('message_blocks').delete().eq('trainee_id', traineeId)
+  if (error) throw error
+}

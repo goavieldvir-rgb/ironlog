@@ -19,6 +19,8 @@ import EditSession from './components/EditSession.jsx'
 import ResetPassword from './components/ResetPassword.jsx'
 import ConsentGate from './components/ConsentGate.jsx'
 import Privacy from './components/Privacy.jsx'
+import DeleteAccountInfo from './components/DeleteAccountInfo.jsx'
+import Reports from './components/Reports.jsx'
 import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
 // Screens that aren't on the way to logging a workout load on demand, so
@@ -120,6 +122,8 @@ export default function App() {
 
   // The privacy notice has to be readable before anyone signs in.
   if (!user && location.pathname === '/privacy') return <Privacy standalone />
+  // The "how to delete your account" page is public too: app stores link to it.
+  if (location.pathname === '/delete-account') return <DeleteAccountInfo />
 
   if (!user && showLanding(location.pathname, linkProblem))
     return (
@@ -183,6 +187,7 @@ export default function App() {
         <Route path="/account" element={<Account />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/reports" element={<Reports />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { SendHorizontal, RotateCw, X, BellRing } from 'lucide-react'
+import { SendHorizontal, RotateCw, X, BellRing, Flag } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { dateLocale } from '../lib/dates.js'
-import { fetchThread, sendMessage, markThreadRead, clearUnread, refreshUnread, useMessagesState, MESSAGE_MAX } from '../lib/messages.js'
+import { fetchThread, sendMessage, markThreadRead, clearUnread, refreshUnread, useMessagesState, reportMessage, fetchBlocked, setBlocked, MESSAGE_MAX } from '../lib/messages.js'
+import { useFeedback } from '../context/FeedbackContext.jsx'
 import { LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
 import { pushStatus } from '../lib/push.js'
@@ -28,6 +29,8 @@ function stamp(lang, iso) {
 // coach page. `side` is who is looking: 'trainee' or 'coach'.
 export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[28rem]', onRead, readOnlyNote = null }) {
   const { t, lang } = useLanguage()
+  const { confirm, toast } = useFeedback()
+  const [blocked, setBlockedState] = useState(false)
   const [rows, setRows] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [pending, setPending] = useState([])
@@ -68,15 +71,19 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     setRows(null)
     setPending([])
     setLoadError(null)
+    setBlockedState(false)
+    let cancelled = false
+    fetchBlocked(traineeId).then((b) => !cancelled && setBlockedState(b))
     load(false)
     const tick = () => document.visibilityState === 'visible' && load(true)
     const id = setInterval(tick, POLL_MS)
     document.addEventListener('visibilitychange', tick)
     return () => {
+      cancelled = true
       clearInterval(id)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [load])
+  }, [load, traineeId])
 
   // Keep the newest message in view, unless the reader scrolled up to read.
   useLayoutEffect(() => {
@@ -125,6 +132,36 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     deliver(tmp)
   }
 
+  async function report(m) {
+    const ok = await confirm({ title: t('messages.reportTitle'), body: t('messages.reportBody'), confirmLabel: t('messages.reportConfirm') })
+    if (!ok) return
+    try {
+      await reportMessage(m.id)
+      toast(t('messages.reportDone'))
+    } catch (e) {
+      console.error(e)
+      toast(t('messages.reportFailed'), 'error')
+    }
+  }
+
+  async function toggleBlock() {
+    const next = !blocked
+    const ok = await confirm({
+      title: next ? t('messages.blockTitle') : t('messages.unblockTitle'),
+      body: next ? t('messages.blockBody') : t('messages.unblockBody'),
+      confirmLabel: next ? t('messages.blockConfirm') : t('messages.unblockConfirm'),
+      danger: next,
+    })
+    if (!ok) return
+    try {
+      await setBlocked(traineeId, next)
+      setBlockedState(next)
+    } catch (e) {
+      console.error(e)
+      toast(t('messages.blockFailed'), 'error')
+    }
+  }
+
   function onKeyDown(e) {
     // Enter sends only where there is a physical keyboard; on phones it
     // stays a newline, and the button sends.
@@ -147,7 +184,8 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
           <p className="text-chalkdim text-sm text-center py-8 px-4 my-auto">{side === 'trainee' ? t('messages.emptyTrainee') : t('messages.emptyCoach')}</p>
         )}
         {rows.map((m) => (
-          <Bubble key={m.id} own={m.sender_id === viewerId} body={m.body} meta={stamp(lang, m.created_at)} seen={m.sender_id === viewerId && !!m.read_at} t={t} />
+          <Bubble key={m.id} own={m.sender_id === viewerId} body={m.body} meta={stamp(lang, m.created_at)} seen={m.sender_id === viewerId && !!m.read_at} t={t}
+            onReport={m.sender_id !== viewerId ? () => report(m) : undefined} />
         ))}
         {pending.map((m) => (
           <Bubble key={m.id} own body={m.body} meta={m.failed ? t('messages.notSent') : t('messages.sending')} failed={m.failed} t={t}
@@ -157,6 +195,15 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
 
       {readOnlyNote ? (
         <p className="text-chalkdim text-sm">{readOnlyNote}</p>
+      ) : blocked ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-chalkdim text-sm">{side === 'trainee' ? t('messages.blockedTrainee') : t('messages.blockedCoach')}</p>
+          {side === 'trainee' && (
+            <button type="button" onClick={toggleBlock} className="press self-start min-h-11 px-3 rounded-[14px] bg-surface2 text-chalk text-sm font-semibold">
+              {t('messages.unblockButton')}
+            </button>
+          )}
+        </div>
       ) : (
       <div className="flex items-end gap-2">
         <textarea
@@ -181,12 +228,17 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
         </button>
       </div>
       )}
+      {side === 'trainee' && !readOnlyNote && !blocked && (
+        <button type="button" onClick={toggleBlock} className="press self-start min-h-11 px-1 text-chalkdim text-xs underline underline-offset-2">
+          {t('messages.blockButton')}
+        </button>
+      )}
       {!readOnlyNote && tooLong && <p className="text-xs text-accent num">{t('messages.tooLong')(MESSAGE_MAX)}</p>}
     </div>
   )
 }
 
-function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, t }) {
+function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, onReport, t }) {
   return (
     <div className={`flex flex-col gap-0.5 ${own ? 'items-end' : 'items-start'}`}>
       <div className={`max-w-[85%] rounded-[18px] px-3.5 py-2 text-[15px] leading-5 whitespace-pre-wrap break-words ${own ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'} ${failed ? 'opacity-60' : ''}`}>
@@ -197,6 +249,11 @@ function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, t }) {
           <bdi>{meta}</bdi>
           {seen && <> · {t('messages.seen')}</>}
         </span>
+        {onReport && (
+          <button type="button" onClick={onReport} className="press inline-flex items-center gap-1 min-h-11 px-1 text-chalkdim text-xs">
+            <Flag size={12} aria-hidden="true" /> {t('messages.report')}
+          </button>
+        )}
         {failed && (
           <>
             <button type="button" onClick={onRetry} className="press inline-flex items-center gap-1 min-h-11 px-1 text-chalk text-xs">
