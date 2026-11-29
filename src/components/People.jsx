@@ -16,6 +16,7 @@ import { useCoachSettings, saveCoachSettings } from '../lib/coachSettings.js'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useMessagesState } from '../lib/messages.js'
+import { translations } from '../i18n/translations.js'
 import { fetchRoster, fetchRecentPrs, rosterFlags, attentionScore, adherence, daysSince, recordInvite, fetchMyCoachLimit, fetchOwnerName } from '../lib/coach.js'
 
 // The coach's roster: who needs attention first, how each trainee is doing
@@ -686,6 +687,8 @@ function InviteModal({ onClose, t }) {
   }, [onClose])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  // Hebrew unless the coach switches it: the link opens the app in this language.
+  const [inviteLang, setInviteLang] = useState('he')
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedMessage, setCopiedMessage] = useState(false)
 
@@ -694,6 +697,7 @@ function InviteModal({ onClose, t }) {
     const params = new URLSearchParams()
     if (name) params.set('invite_name', name)
     if (email) params.set('invite_email', email)
+    params.set('invite_lang', inviteLang)
     const query = params.toString()
     return `${base}${query ? `?${query}` : ''}#/`
   })()
@@ -701,9 +705,9 @@ function InviteModal({ onClose, t }) {
   // The coach's own wording (Coach settings) when they wrote one.
   const baseMessage = ownText
     ? (/\{link\}/.test(ownText) ? ownText : `${ownText}\n${'{link}'}`).replace(/\{name\}/g, () => name).replace(/\{link\}/g, () => link)
-    : t('people.inviteMessage')(name, link)
+    : translations[inviteLang].people.inviteMessage(name, link)
   // Short how-to for saving the app to the home screen, after the link.
-  const message = `${baseMessage}\n\n${t('people.inviteHomeScreen')}`
+  const message = `${baseMessage}\n\n${translations[inviteLang].people.inviteHomeScreen}`
 
   // Records the invite first. Another coach's live invite for this email
   // stops here, since signing up would land them with that coach. Anything
@@ -774,6 +778,16 @@ function InviteModal({ onClose, t }) {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('people.emailPlaceholder')}
             />
+          </Field>
+
+          <Field label={t('people.theirLanguage')}>
+            <div className="flex gap-2" role="group" aria-label={t('people.theirLanguage')}>
+              {[['he', 'עברית'], ['en', 'English']].map(([code, label]) => (
+                <Button key={code} type="button" variant={inviteLang === code ? 'brass' : 'ghost'} aria-pressed={inviteLang === code} onClick={() => setInviteLang(code)}>
+                  {label}
+                </Button>
+              ))}
+            </div>
           </Field>
 
           {ready && (

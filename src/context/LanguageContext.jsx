@@ -4,6 +4,16 @@ import { translations } from '../i18n/translations.js'
 const LanguageContext = createContext(null)
 
 function getInitialLang() {
+  // An invite link from People says which language the new trainee gets.
+  // Not for someone already signed in on this phone (a coach testing a link,
+  // a forwarded link): their own choice stays.
+  try {
+    const invited = new URLSearchParams(window.location.search).get('invite_lang')
+    const signedIn = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))
+    if ((invited === 'en' || invited === 'he') && !signedIn) return invited
+  } catch {
+    // ignore
+  }
   try {
     const saved = localStorage.getItem('ironlog:lang')
     if (saved === 'en' || saved === 'he') return saved
