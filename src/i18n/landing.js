@@ -16,13 +16,13 @@ export const landing = {
     ctaNote: 'Goes straight to Aviel, who answers personally.',
     haveAccount: 'Already on Omes?',
     proof: [
-      ['78', 'exercise clips, filmed for correct form'],
-      ['2', 'languages, Hebrew and English, right to left done properly'],
-      ['0', 'bars of signal needed to save a workout. It syncs when they are back online'],
+      ['Bilingual', 'Hebrew and English in one app, with true right-to-left on every screen'],
+      ['Offline', 'Finished workouts save without signal and sync later'],
+      ['Yours', 'Your name, colour and logo on every screen your trainees see'],
     ],
     replaceTitle: 'What it replaces',
     replace: [
-      ['The program PDF', 'Routines on a weekly plan, in the app they train from.'],
+      ['The program PDF', 'Their own plan on a weekly schedule, in the app they train from.'],
       ['The weigh-in spreadsheet', 'Weight, waist and measurements, charted on their own.'],
       ['Food photos on WhatsApp', 'A food diary with macros against the targets you set.'],
       ['“How did the week go?”', 'Your check-in questions arrive on their Home screen every week.'],
@@ -42,23 +42,23 @@ export const landing = {
       {
         key: 'program',
         label: 'Programs',
-        title: 'Write a program once. Give it to ten people.',
-        body: 'Put your routines on a weekly plan and save it as a program. A new trainee is set up in one step instead of routine by routine.',
+        title: 'A plan for every trainee, built around them.',
+        body: 'Start from your own building blocks, then shape the plan around the person: their training days, their exercises, their injuries. Every trainee trains from a plan made for them.',
         points: [
           'Target sets, reps and RIR for every exercise',
-          'Supersets, and a cue they read while they lift',
-          'Change one trainee’s copy without touching the others',
+          'Supersets, and personal cues on any exercise that they read while they lift',
+          'Adjust each trainee’s plan at any stage, without touching anyone else’s',
         ],
       },
       {
         key: 'workout',
         label: 'Workouts',
         title: 'Logging that keeps up between sets.',
-        body: 'Big numbers, last session one tap away and a rest timer that starts on its own. A short clip shows how every exercise is done.',
+        body: 'Big numbers, last session one tap away and a rest timer that starts on its own. Short demo clips show how the exercises are done.',
         points: [
           'Copy in last time’s numbers or their top set',
           'Warm-ups, timed holds and cardio with pace',
-          'You review the session and leave feedback in two taps',
+          'You see every session they log and leave feedback on it',
         ],
       },
       {
@@ -69,7 +69,7 @@ export const landing = {
         points: [
           'Meal plans with swap options. Paste yours in as text',
           'Water, fibre and days on target over the week',
-          'Off on purpose for trainees who only train',
+          'Switch it on for every trainee you guide on food',
         ],
       },
       {
@@ -80,7 +80,7 @@ export const landing = {
         points: [
           'Body weight, waist and any measurement you add',
           'Progress photos, compared side by side',
-          'Notes about each trainee only you can see',
+          'Private coaching notes on every trainee',
         ],
       },
       {
@@ -89,7 +89,7 @@ export const landing = {
         title: 'Your name on it. Your colour through it.',
         body: 'Trainees see “Coached by” and your name on Home, your logo in the header and your colour on every button.',
         points: [
-          '15 colours, or any colour code you already use',
+          'Choose a brand colour, or enter your exact colour code',
           'Your own link, omes.app/c/your-name, with a banner when shared in WhatsApp',
           'Share cards for workouts and meals that carry your look',
         ],
@@ -105,7 +105,7 @@ export const landing = {
       ['Invite your trainees', 'Each gets a link. They pick a password and add Omes to their home screen.'],
     ],
     finalTitle: 'Coaching five clients or fifty?',
-    finalBody: 'Omes is built by coach Aviel Dvir and runs real clients every day. Write in and you get set up personally.',
+    finalBody: 'Omes is built by coach Aviel Dvir and used with real clients every day. Write in and you will be set up personally.',
     copy: 'Copy address',
     copied: 'Email address copied',
     mailSubject: 'Omes for my clients',
@@ -115,7 +115,7 @@ export const landing = {
     footerLine: 'Omes, the coaching app for personal trainers.',
     shotAlt: {
       people: 'The People dashboard: trainees sorted by who needs attention, with flags',
-      program: 'A program: routines placed on a weekly plan',
+      program: 'One trainee’s workout with the coach’s personal cues on the exercises',
       workout: 'Logging a workout, with the exercise clip and logged sets',
       nutrition: 'The food diary, with calories and macros against targets',
       mealplan: 'A meal plan written by the coach',
@@ -138,13 +138,13 @@ export const landing = {
     ctaNote: 'המייל מגיע ישירות לאביאל, עם תשובה אישית.',
     haveAccount: 'כבר משתמשים ב-Omes?',
     proof: [
-      ['78', 'סרטוני תרגילים שמראים ביצוע נכון'],
-      ['2', 'שפות, עברית ואנגלית, מימין לשמאל כמו שצריך'],
-      ['0', 'פסי קליטה נדרשים כדי לשמור אימון. הוא מסתנכרן כשחוזרים לרשת'],
+      ['עברית', 'ואנגלית באותה אפליקציה, עם מימין לשמאל אמיתי בכל מסך'],
+      ['אופליין', 'אימונים שהסתיימו נשמרים גם בלי קליטה ומסתנכרנים אחר כך'],
+      ['שלכם', 'השם, הצבע והלוגו שלכם בכל מסך שהמתאמנים רואים'],
     ],
     replaceTitle: 'מה זה מחליף',
     replace: [
-      ['קובץ ה-PDF של התוכנית', 'תוכניות אימון על לוח שבועי, באפליקציה שממנה מתאמנים.'],
+      ['קובץ ה-PDF של התוכנית', 'התוכנית האישית שלהם על לוח שבועי, באפליקציה שממנה מתאמנים.'],
       ['טבלת השקילות', 'משקל, היקף מותניים ומדידות, עם גרפים שמתעדכנים לבד.'],
       ['תמונות אוכל בוואטסאפ', 'יומן אכילה עם מאקרו מול היעדים שאתם קובעים.'],
       ['״נו, איך היה השבוע?״', 'שאלות הצ׳ק-אין שלכם מגיעות למסך הבית שלהם כל שבוע.'],
@@ -156,7 +156,7 @@ export const landing = {
         title: 'רשימת הבוקר שלכם, כבר מסודרת.',
         body: 'כל המתאמנים במסך אחד, לפי מי שצריך אתכם קודם. נקודה צבעונית אומרת הכול: כתום צריך אתכם, ירוק התאמן השבוע.',
         points: [
-          'סימון למי ששקט כמה ימים, מפגר בתוכנית, איחר בצ׳ק-אין או לא מתעד אוכל',
+          'סימון למי ששקט כמה ימים, נשאר מאחורי התוכנית, איחר בצ׳ק-אין או לא מתעד אוכל',
           'רשימת משימות כל בוקר, כולל ימי הולדת ושבוע ראשון',
           'התראה לטלפון כשמישהו שובר שיא אישי',
         ],
@@ -164,23 +164,23 @@ export const landing = {
       {
         key: 'program',
         label: 'תוכניות',
-        title: 'כותבים תוכנית פעם אחת. נותנים אותה לעשרה.',
-        body: 'שמים את תוכניות האימון על לוח שבועי ושומרים כתוכנית. מתאמן חדש מוכן בצעד אחד, בלי לבנות אימון אחרי אימון.',
+        title: 'תוכנית לכל מתאמן, שנבנית סביבו.',
+        body: 'מתחילים מאבני הבניין שלכם ומתאימים את התוכנית לאדם: ימי האימון, התרגילים והמגבלות של כל אחד. כל מתאמן מקבל תוכנית שנבנתה בשבילו.',
         points: [
           'יעד סטים, חזרות ו-RIR לכל תרגיל',
-          'סופרסטים, והערה שהמתאמן קורא תוך כדי',
-          'משנים למתאמן אחד בלי לגעת באחרים',
+          'סופרסטים, והערות אישיות על כל תרגיל שהמתאמן קורא תוך כדי אימון',
+          'מתאימים את התוכנית של כל מתאמן בכל שלב, בלי לגעת באחרים',
         ],
       },
       {
         key: 'workout',
         label: 'אימונים',
         title: 'תיעוד שעומד בקצב שבין הסטים.',
-        body: 'מספרים גדולים, האימון הקודם במרחק נגיעה וטיימר מנוחה שמתחיל לבד. סרטון קצר מראה איך עושים כל תרגיל.',
+        body: 'מספרים גדולים, האימון הקודם במרחק נגיעה וטיימר מנוחה שמתחיל לבד. סרטוני הדגמה קצרים מראים איך מבצעים את התרגילים.',
         points: [
           'מעתיקים את המספרים מהפעם הקודמת או את הסט הכבד',
           'סטי חימום, החזקות בזמן ואירובי עם קצב',
-          'אתם עוברים על האימון ומשאירים משוב בשתי נגיעות',
+          'אתם רואים כל אימון שתועד ומשאירים עליו משוב',
         ],
       },
       {
@@ -191,7 +191,7 @@ export const landing = {
         points: [
           'תפריטים עם אפשרויות החלפה. מדביקים את שלכם כטקסט',
           'מים, סיבים וימים ביעד לאורך השבוע',
-          'אפשר לכבות למי שרק מתאמן',
+          'מפעילים לכל מתאמן שאתם מלווים בתזונה',
         ],
       },
       {
@@ -202,7 +202,7 @@ export const landing = {
         points: [
           'משקל, היקף מותניים וכל מדידה שתוסיפו',
           'תמונות התקדמות, זו לצד זו',
-          'הערות על כל מתאמן שרק אתם רואים',
+          'הערות אימון פרטיות על כל מתאמן',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const landing = {
         title: 'השם שלכם עליה. הצבע שלכם בכל מקום.',
         body: 'המתאמנים רואים ״מאומן על ידי״ ואת השם שלכם במסך הבית, את הלוגו שלכם בראש המסך ואת הצבע שלכם על כל כפתור.',
         points: [
-          '15 צבעים, או כל קוד צבע שכבר יש לכם',
+          'בוחרים צבע למותג, או מזינים את קוד הצבע המדויק שלכם',
           'קישור משלכם, \u2066omes.app/c/your-name\u2069, עם באנר כשמשתפים בוואטסאפ',
           'כרטיסי שיתוף לאימונים ולארוחות, בעיצוב שלכם',
         ],
@@ -237,7 +237,7 @@ export const landing = {
     footerLine: 'Omes, אפליקציית האימון למאמנים אישיים.',
     shotAlt: {
       people: 'לוח המתאמנים: מסודר לפי מי שצריך תשומת לב, עם סימונים',
-      program: 'תוכנית: אימונים על לוח שבועי',
+      program: 'אימון של מתאמנת אחת, עם הערות אישיות של המאמן על התרגילים',
       workout: 'תיעוד אימון, עם סרטון התרגיל והסטים',
       nutrition: 'יומן האכילה, עם קלוריות ומאקרו מול היעדים',
       mealplan: 'תפריט שכתב המאמן',
