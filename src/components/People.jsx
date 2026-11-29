@@ -699,9 +699,11 @@ function InviteModal({ onClose, t }) {
   })()
 
   // The coach's own wording (Coach settings) when they wrote one.
-  const message = ownText
+  const baseMessage = ownText
     ? (/\{link\}/.test(ownText) ? ownText : `${ownText}\n${'{link}'}`).replace(/\{name\}/g, () => name).replace(/\{link\}/g, () => link)
     : t('people.inviteMessage')(name, link)
+  // Short how-to for saving the app to the home screen, after the link.
+  const message = `${baseMessage}\n\n${t('people.inviteHomeScreen')}`
 
   // Records the invite first. Another coach's live invite for this email
   // stops here, since signing up would land them with that coach. Anything
