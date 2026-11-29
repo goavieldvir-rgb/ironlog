@@ -48,6 +48,7 @@ import { EditLog, MyMealsView, SaveMealView, TargetsView } from './nutrition/Vie
 import { CoachLibraryView, CoachMealCard, CoachMealDone } from './nutrition/CoachMeals.jsx'
 import { ImportPlanView, MealPlanView } from './nutrition/MealPlan.jsx'
 import { ShareMealView } from './nutrition/ShareMeal.jsx'
+import SwipeRow from './nutrition/SwipeRow.jsx'
 
 // Nutrition diary. Scanner and sheets are overlays inside this page on
 // purpose: changing the URL hash while the camera is open makes iOS WebKit ask
@@ -673,7 +674,7 @@ function Diary() {
                 ) : (
                   <ul className="bg-surface rounded-[18px] overflow-hidden divide-y divide-white/[0.06]">
                     {rows.map((r) => (
-                      <li key={r.id}>
+                      <SwipeRow key={r.id} hint={r === logs[0]} deleteLabel={t('nutrition.removeItem', { name: logName(r, lang) })} onDelete={() => onDeleteLog(r)}>
                         <button type="button" onClick={() => push({ type: 'edit', row: r })} className="w-full flex items-center justify-between gap-3 px-4 min-h-[60px] py-2 text-start hover:bg-surface2 press-row">
                           <div className="min-w-0 flex-1">
                             <span dir="auto" className="block truncate text-[15px] leading-5 font-medium text-start">{logName(r, lang)}</span>
@@ -692,7 +693,7 @@ function Diary() {
                             </div>
                           </div>
                         </button>
-                      </li>
+                      </SwipeRow>
                     ))}
                     {rows.length > 1 && (
                       <li className="flex items-center justify-between gap-3 px-4 min-h-[44px] py-2 text-[13px] text-chalkdim">
