@@ -49,7 +49,7 @@ import { CoachLibraryView, CoachMealCard, CoachMealDone } from './nutrition/Coac
 import { ImportPlanView, MealPlanView } from './nutrition/MealPlan.jsx'
 import { ShareMealView } from './nutrition/ShareMeal.jsx'
 
-// Nutrition diary (beta). Scanner and sheets are overlays inside this page on
+// Nutrition diary. Scanner and sheets are overlays inside this page on
 // purpose: changing the URL hash while the camera is open makes iOS WebKit ask
 // for camera permission again (WebKit bug 215884).
 
@@ -329,11 +329,10 @@ function Diary() {
       return i >= 0 ? s.slice(0, i + 1) : []
     })
 
-  // From the scanner the camera stays open for the next product.
-  async function logFood(food, option, qty, m, fromScanner = false) {
+  async function logFood(food, option, qty, m) {
     const row = foodLogRow({ uid, date, meal: m, food, lang, option, qty })
     const ok = await addLogs([row], t('nutrition.added', { name: row.name }))
-    if (ok && !fromScanner) {
+    if (ok) {
       setScanner(false)
       backToAdd()
     }
@@ -841,7 +840,7 @@ function Diary() {
             const view = { type: 'label', barcode: code, prefill }
             setStack((s) => (s.length ? [...s, view] : [view]))
           }}
-          onAdd={(food, option, qty, m) => logFood(food, option, qty, m, true)}
+          onAdd={(food, option, qty, m) => logFood(food, option, qty, m)}
         />
       )}
 

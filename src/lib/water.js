@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js'
 
-// Water tracker (nutrition beta). Amounts are whole ml. Every data function
+// Water tracker (nutrition). Amounts are whole ml. Every data function
 // throws on a Supabase error.
 
 export const QUICK_ML = [250, 500, 750]
