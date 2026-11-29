@@ -339,6 +339,14 @@ function Diary() {
     return ok
   }
 
+  // An earlier entry logged again from Recent, at the amount chosen there.
+  async function relog(row, patch) {
+    const [copy] = cloneLogs([{ ...row, ...patch }], { uid, date, meal: patch.meal })
+    const ok = await addLogs([copy], t('nutrition.added', { name: copy.name }))
+    if (ok) backToAdd()
+    return ok
+  }
+
   async function onLabelSaved(food) {
     const options = buildUnitOptions(food, lang, t)
     const option = options.find((o) => o.kind === 'unit') || options.find((o) => o.kind === '100g')
@@ -625,18 +633,12 @@ function Diary() {
             return (
               <section key={m} aria-labelledby={`meal-${m}`} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 id={`meal-${m}`} className="text-[17px] font-semibold flex items-baseline gap-2 min-w-0 flex-1">
-                    {/* The meal name stays whole and the totals shorten instead; a long
-                        custom meal name (coach-set slots) still cuts off at 60%. */}
-                    <span className="shrink-0 max-w-[60%] truncate">{mealLabel(t, m)}</span>
-                    {rows.length > 0 && (
-                      <span className="text-chalkdim text-sm font-normal whitespace-nowrap truncate min-w-0">
-                        <N mono>{fmt(mt.protein, 0)}</N> {g} {t('nutrition.proteinWord')} · <N mono>{fmt(mt.kcal, 0)}</N> {k}
-                      </span>
-                    )}
+                  {/* Only the name here: the meal's totals sit on one line under
+                      its foods, so the numbers aren't shown twice. */}
+                  <h2 id={`meal-${m}`} className="text-[17px] font-semibold min-w-0 flex-1 truncate">
+                    {mealLabel(t, m)}
                   </h2>
                   <div className="flex items-center gap-1 shrink-0">
-                    {/* One menu instead of three small icons, so the meal's totals keep their room. */}
                     {rows.length > 0 && (
                       <OverflowMenu
                         label={t('nutrition.mealActions', { meal: mealLabel(t, m) })}
@@ -692,6 +694,14 @@ function Diary() {
                         </button>
                       </li>
                     ))}
+                    {rows.length > 1 && (
+                      <li className="flex items-center justify-between gap-3 px-4 min-h-[44px] py-2 text-[13px] text-chalkdim">
+                        <span>{t('nutrition.total')}</span>
+                        <span className="whitespace-nowrap">
+                          <N mono className="text-chalk font-medium">{fmt(mt.protein, 0)}</N> {g} {t('nutrition.proteinWord')} · <N mono>{fmt(mt.kcal, 0)}</N> {k}
+                        </span>
+                      </li>
+                    )}
                   </ul>
                 )}
                 {plannedDone && <CoachMealDone name={plannedDone.name} />}
@@ -724,6 +734,7 @@ function Diary() {
                     onClose={requestCloseAll}
                     onScan={() => setScanner(true)}
                     onPick={(food) => push({ type: 'detail', food })}
+                    onRelog={(row) => push({ type: 'relog', row: { ...row, meal, date } })}
                     onLabel={() => push({ type: 'label', barcode: '' })}
                     onLog={addLogs}
                     onManageMeals={() => push({ type: 'meals' })}
@@ -746,6 +757,9 @@ function Diary() {
                     onUseExisting={(food) => setStack((s) => [...s.slice(0, -1), { type: 'detail', food }])}
                   />
                 )
+                break
+              case 'relog':
+                body = <EditLog {...common} adding row={v.row} onSave={(_id, patch) => relog(v.row, patch)} />
                 break
               case 'edit':
                 body = <EditLog {...common} row={v.row} maxDate={lastDay} onSave={onSaveEdit} onCopy={onCopyLog} onDelete={onDeleteLog} />
@@ -898,7 +912,7 @@ function Summary({ totals, targets, canEdit, onEdit }) {
     <section className="bg-surface rounded-[22px] p-5 flex flex-col gap-[18px]" aria-label={t('nutrition.protein')}>
       <div className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-3">
-          <div className="flex items-baseline gap-2 min-w-0">
+          <div className="flex items-baseline flex-wrap gap-x-2 min-w-0">
             <N mono className="text-[44px] leading-[48px] font-semibold tracking-[-0.03em]">{fmt(p, 0)}</N>
             <span className="text-chalkdim text-[15px] whitespace-nowrap">
               {targets?.protein != null ? (
@@ -912,28 +926,27 @@ function Summary({ totals, targets, canEdit, onEdit }) {
               )}
             </span>
           </div>
-          <span className="flex items-center gap-1 shrink-0">
-            {pLeft != null && (
-              <span className="text-chalkdim text-sm whitespace-nowrap">
-                {pLeft > 0 ? (
-                  <>
-                    <N mono>{fmt(pLeft, 0)}</N> {g} {t('nutrition.left')}
-                  </>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-chalk">
-                    <Check size={16} aria-hidden="true" /> {t('nutrition.targetReached')}
-                  </span>
-                )}
-              </span>
-            )}
-            {canEdit && targets && (
-              <button type="button" onClick={onEdit} aria-label={t('nutrition.editTargets')} title={t('nutrition.editTargets')} className="w-11 h-11 -my-3 -me-2 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-                <Pencil size={15} />
-              </button>
-            )}
-          </span>
+          {canEdit && targets && (
+            <button type="button" onClick={onEdit} aria-label={t('nutrition.editTargets')} title={t('nutrition.editTargets')} className="w-11 h-11 -my-3 -me-2 shrink-0 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
+              <Pencil size={15} />
+            </button>
+          )}
         </div>
         {targets?.protein > 0 && <Track value={p} max={targets.protein} tone="protein" />}
+        {/* On its own line: beside the big number it ran into "of 195 g protein". */}
+        {pLeft != null && (
+          <p className="text-chalkdim text-sm">
+            {pLeft > 0 ? (
+              <>
+                <N mono>{fmt(pLeft, 0)}</N> {g} {t('nutrition.left')}
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-chalk">
+                <Check size={16} aria-hidden="true" /> {t('nutrition.targetReached')}
+              </span>
+            )}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

@@ -52,7 +52,7 @@ function Stats({ protein, kcal, extra, source }) {
 }
 
 // title: replaces the sheet title, e.g. while a coach picks a swap.
-export default function AddFood({ meal, setMeal, uid, authUid, date, today, onClose, onScan, onPick, onLabel, onLog, onManageMeals, title = '' }) {
+export default function AddFood({ meal, setMeal, uid, authUid, date, today, onClose, onScan, onPick, onRelog, onLabel, onLog, onManageMeals, title = '' }) {
   const { t, lang } = useLanguage()
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('recent')
@@ -78,6 +78,11 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
   const [retryN, setRetryN] = useState(0)
   const [picking, setPicking] = useState(false)
   const seq = useRef(0)
+  const inputRef = useRef(null)
+  // Bumped by the search button and the keyboard's search key: search now,
+  // without waiting for typing to stop, and again after a failure.
+  const [askN, setAskN] = useState(0)
+  const askedN = useRef(0)
   const q = query.trim()
 
   // The on-device food list answers every keystroke at once; until it has
@@ -90,7 +95,8 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
     return () => {
       off = true
     }
-  }, [authUid])
+    // askN: a search asked for by hand also tries the food list again.
+  }, [authUid, askN])
 
   const localResults = useMemo(
     () => (catalogReady && q.length >= 2 ? searchLocal(q, { uid: authUid, history: hist }) : null),
@@ -106,6 +112,9 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
       return
     }
     setSearching(true)
+    setSearchErr('')
+    const now = askedN.current !== askN
+    askedN.current = askN
     const timer = setTimeout(async () => {
       try {
         const rows = await searchFoods(q, { uid: authUid, history: hist })
@@ -119,10 +128,18 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
       } finally {
         if (my === seq.current) setSearching(false)
       }
-    }, 250)
+    }, now ? 0 : 250)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, localResults])
+  }, [q, localResults, askN])
+
+  function submitSearch(e) {
+    e.preventDefault()
+    if (q.length < 2) return inputRef.current?.focus()
+    inputRef.current?.blur() // put the keyboard away so the results show
+    setAskN((n) => n + 1)
+    if (searchErr || onlineErr) setRetryN((n) => n + 1)
+  }
 
   // Live Open Food Facts search for products we don't hold (it allows few
   // requests per minute). It runs on its own when what we hold matches poorly,
@@ -354,7 +371,8 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
     const live = online.filter((r) => !codes.has(r.barcode) && isStrongMatch(r, q))
     return live.length ? rankFoods([...held, ...live], q, { limit: 40, history: hist }) : held
   }, [logged, loggedIds, results, online, q, authUid, hist])
-  const g = t('nutrition.g')
+  // Nothing being searched: scan, quick add and the Recent tabs show.
+  const idle = results === null && !searchErr && !searching
   const tabs = [
     ['recent', t('nutrition.tabRecent')],
     ['past', t('nutrition.tabPast')],
@@ -384,26 +402,30 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
       <div className="px-4 pt-2 shrink-0">
         <MealTabs value={meal} onChange={setMeal} />
       </div>
-      <div className="relative mx-4 mt-3 shrink-0">
-        <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-chalkdim pointer-events-none" aria-hidden="true" />
+      <form role="search" onSubmit={submitSearch} className="relative mx-4 mt-3 shrink-0">
         <input
+          ref={inputRef}
           type="search"
+          enterKeyHint="search"
           dir="auto"
           autoFocus
           aria-label={t('nutrition.searchLabel')}
           placeholder={t('nutrition.searchPlaceholder')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full !ps-10 !pe-11 !min-h-[48px] text-base [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full !ps-12 !pe-11 !min-h-[48px] text-base [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-cancel-button]:appearance-none"
         />
+        <button type="submit" aria-label={t('nutrition.searchLabel')} className="absolute start-0 top-0 w-12 h-12 inline-flex items-center justify-center text-chalkdim hover:text-chalk press">
+          <Search size={18} aria-hidden="true" />
+        </button>
         {query && (
           <button type="button" onClick={() => setQuery('')} aria-label={t('nutrition.clear')} className="absolute end-0 top-0 w-12 h-12 inline-flex items-center justify-center text-chalkdim">
             <X size={18} />
           </button>
         )}
-      </div>
+      </form>
 
-      {results === null && !searchErr && (
+      {idle && (
         <>
           <div className="grid grid-cols-2 gap-2 mx-4 mt-3 shrink-0">
             <Button variant="subtle" className="min-h-[48px] whitespace-nowrap" onClick={onScan}>
@@ -450,8 +472,16 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
 
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
         {searchErr && (
-          <p className="text-sm py-4" role="alert">
-            {searchErr}
+          <div className="py-4 flex flex-col items-start gap-3" role="alert">
+            <p className="text-sm">{searchErr}</p>
+            <Button variant="ghost" className="min-h-[48px]" onClick={() => setAskN((n) => n + 1)}>
+              <Search size={18} /> {t('nutrition.tryAgain')}
+            </Button>
+          </div>
+        )}
+        {results === null && searching && !searchErr && (
+          <p className="flex items-center gap-2 text-chalkdim text-sm py-4" role="status">
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" /> {t('nutrition.searching')}
           </p>
         )}
         {results !== null && !searchErr && (
@@ -475,7 +505,9 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
                             {body}
                           </button>
                         ) : (
-                          <div className="min-w-0 flex-1">{body}</div>
+                          <button type="button" onClick={() => onRelog(r)} className="min-w-0 flex-1 text-start press-row">
+                            {body}
+                          </button>
                         )}
                         {addBtn(r.id, t('nutrition.addFoodLabel', { name: logName(r, qLang) }), () => logRecent(r))}
                       </li>
@@ -535,7 +567,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
           </>
         )}
 
-        {results === null && !searchErr && (
+        {idle && (
           <>
             <div className="flex items-center justify-between gap-2 py-2.5">
               <p className="text-chalkdim text-xs">{t(`nutrition.${hint}`)}</p>
@@ -551,11 +583,12 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
                 {recent && recent.length === 0 && !listErr && <p className="text-chalkdim text-sm py-2">{t('nutrition.emptyRecent')}</p>}
                 <ul className="divide-y divide-white/[0.06]">
                   {(recent || []).map((r) => (
-                    <li key={r.id} className="flex items-center gap-3 py-2.5">
-                      <div className="min-w-0 flex-1">
+                    <li key={r.id} className="flex items-center gap-3">
+                      {/* The row opens the amount first; the plus adds it as it was. */}
+                      <button type="button" onClick={() => onRelog(r)} className="min-w-0 flex-1 py-2.5 min-h-[56px] text-start press-row">
                         <Name className="font-medium">{logName(r, lang)}</Name>
                         <Stats protein={r.protein} kcal={r.kcal} extra={r.grams != null ? <AmountText row={r} /> : null} />
-                      </div>
+                      </button>
                       {addBtn(r.id, t('nutrition.addFoodLabel', { name: logName(r, lang) }), () => logRecent(r))}
                     </li>
                   ))}
