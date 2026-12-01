@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Play, Plus, Check, Circle, MessageSquareText, Flame, ChevronDown, Dumbbell, Apple, Share } from 'lucide-react'
+import { Play, Plus, Check, Circle, MessageSquareText, Flame, ChevronDown, Dumbbell, Apple } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -375,25 +375,35 @@ export default function Dashboard() {
             <Flame size={15} aria-hidden="true" className="text-accent" />
             {t('dashboard.streaksLabel')}
           </span>
-          {showWeekStreak && (
-            <Link to="/stats" aria-label={t('dashboard.streakWorkouts')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-              <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-              <span className="num text-[17px] font-semibold">{weekStreak}</span>
-              <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
-            </Link>
-          )}
-          {showFoodStreak && (
-            <Link to="/nutrition" aria-label={t('dashboard.streakFood')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-              <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-              <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
-              <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
-            </Link>
-          )}
-          {streakList.length > 0 && (
-            <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.shareStreaks')} title={t('dashboard.shareStreaks')} data-testid="share-streaks-open" className="w-11 h-11 -ms-2 shrink-0 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-              <Share size={15} />
-            </button>
-          )}
+          {/* Tapping a streak that is running opens its share picture; one at 0 still leads to its page. */}
+          {showWeekStreak &&
+            (weekStreak > 0 ? (
+              <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakWorkouts')} data-testid="streak-workouts" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+                <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+                <span className="num text-[17px] font-semibold">{weekStreak}</span>
+                <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
+              </button>
+            ) : (
+              <Link to="/stats" aria-label={t('dashboard.streakWorkouts')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+                <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+                <span className="num text-[17px] font-semibold">{weekStreak}</span>
+                <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
+              </Link>
+            ))}
+          {showFoodStreak &&
+            (foodStreak.count > 0 ? (
+              <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakFood')} data-testid="streak-food" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+                <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+                <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
+                <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
+              </button>
+            ) : (
+              <Link to="/nutrition" aria-label={t('dashboard.streakFood')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+                <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+                <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
+                <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
+              </Link>
+            ))}
         </div>
       )}
       {shareStreaks && streakList.length > 0 && <ShareStreaks streaks={streakList} date={todayIso} onClose={() => setShareStreaks(false)} />}
