@@ -66,7 +66,7 @@ export default function HomeToday({ uid, weight }) {
   const hasWater = data?.waterMl != null
   const hasWeight = !!weight
   return (
-    <section>
+    <section className="bg-surface rounded-[22px] overflow-hidden">
       {totals && (
         <Link to="/nutrition" className="press-row p-5 flex flex-col gap-2.5 hover:bg-surface2 transition-colors" aria-label={t('nutrition.protein')}>
           <div className="flex items-baseline flex-wrap gap-x-2">
@@ -115,7 +115,7 @@ export default function HomeToday({ uid, weight }) {
       {(hasWater || hasWeight) && (
         <div className={`grid border-t border-white/[0.07] ${hasWater && hasWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {hasWater && (
-            <Link to="/nutrition" className="press-row px-5 py-2.5 flex items-center gap-2 hover:bg-surface2 transition-colors">
+            <Link to="/nutrition" className="press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors">
               <Droplet size={18} className="text-accent shrink-0" aria-hidden="true" />
               <N mono className="text-[20px] font-semibold">{litres(data.waterMl)}</N>
               <span className="text-[13px] text-chalkdim">
@@ -126,7 +126,7 @@ export default function HomeToday({ uid, weight }) {
             </Link>
           )}
           {hasWeight && (
-            <Link to="/weight" className={`press-row px-5 py-2.5 flex items-center gap-2 hover:bg-surface2 transition-colors ${hasWater ? 'border-s border-white/[0.07]' : ''}`}>
+            <Link to="/weight" className={`press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors ${hasWater ? 'border-s border-white/[0.07]' : ''}`}>
               <Scale size={18} className="text-chalkdim/70 shrink-0" aria-hidden="true" />
               <N mono className="text-[20px] font-semibold">{weight.weight}</N>
               <span className="text-[13px] text-chalkdim">{weight.unit === 'kg' ? t('dashboard.unitKg') : weight.unit}</span>
