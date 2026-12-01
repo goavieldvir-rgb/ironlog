@@ -918,7 +918,7 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
   return (
     // Tapping the card (anywhere but the pencil) opens the day's share picture.
     <section
-      className={`bg-surface rounded-[22px] p-5 flex flex-col gap-[18px] ${onShare ? 'cursor-pointer press-row' : ''}`}
+      className={`relative bg-surface rounded-[22px] p-5 flex flex-col gap-[18px] ${onShare ? 'cursor-pointer press-row' : ''}`}
       aria-label={t('nutrition.protein')}
       data-testid="day-totals"
       onClick={onShare || undefined}
