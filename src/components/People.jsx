@@ -226,6 +226,12 @@ export default function People() {
 
       <CoachTabs active={tab} />
 
+      {isOwner && (
+        <Link to="/reports" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-[44px]">
+          {t('reports.link')}
+        </Link>
+      )}
+
       {loadError && !rows.length && <LoadError onRetry={() => setReload((r) => r + 1)} />}
 
       {loading && !rows.length && !loadError && <PageLoader />}

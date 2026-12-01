@@ -330,9 +330,14 @@ export default function Account({ removed = false }) {
         {removed ? (
           <span />
         ) : (
-          <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit">
-            {t('privacy.link')}
-          </Link>
+          <span className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit">
+              {t('privacy.link')}
+            </Link>
+            <Link to="/delete-account" className="text-chalkdim text-sm hover:text-brass w-fit">
+              {t('deleteInfo.link')}
+            </Link>
+          </span>
         )}
         {!actingAs && (
           <Button variant="ghost" onClick={logout}>
