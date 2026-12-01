@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Play, Plus, Check, Circle, MessageSquareText, Flame } from 'lucide-react'
+import { Play, Plus, Check, Circle, MessageSquareText, Flame, ChevronDown, Dumbbell, Apple } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -8,18 +8,17 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { fmtDate, toLocalISODate } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
-import { isFreestyleSession, sessionTitle, entryName, exerciseMap } from '../lib/names.js'
-import { workingSets } from '../lib/warmup.js'
+import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
 import { listDrafts, clearDraft } from '../lib/draft.js'
-import { Button, Card, LoadError, FeedbackDot } from './ui.jsx'
+import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
 import CheckinCard from './CheckinCard.jsx'
+import HomeToday from './HomeToday.jsx'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
 import { useOwnerName } from '../lib/coach.js'
 import { itemTarget } from './RoutineView.jsx'
 import { useMessagesState } from '../lib/messages.js'
-import { setVolume } from '../lib/bodyweight.js'
 import { currentStreak, trainedThisWeek } from '../lib/streak.js'
 import { getFoodStreak } from '../lib/nutritionStats.js'
 
@@ -51,45 +50,9 @@ function readWeightHidden(uid, todayIso) {
   }
 }
 
-const numLocale = (lang) => (lang === 'he' ? 'he-IL' : 'en-US')
-
-// Volume for strength sessions, distance for cardio; null when there is
-// nothing meaningful to show (e.g. bodyweight-only or timed holds).
-function sessionLoad(s, lang, t) {
-  let volume = 0
-  let distance = 0
-  let vUnit = 'kg'
-  let dUnit = 'km'
-  for (const e of s.entries || []) {
-    for (const set of workingSets(e.sets || [])) {
-      if (e.category === 'cardio') {
-        const d = Number(set.distance)
-        if (d > 0) {
-          distance += d
-          if (e.unit) dUnit = e.unit
-        }
-      } else if (!e.timed) {
-        const v = setVolume(e, set)
-        if (v > 0) {
-          volume += v
-          vUnit = set.unit || e.unit || vUnit
-        }
-      }
-    }
-  }
-  const unitLabel = (u) => (u === 'kg' ? t('dashboard.unitKg') : u === 'km' ? t('dashboard.unitKm') : u)
-  if (volume > 0) return `${Math.round(volume).toLocaleString(numLocale(lang))} ${unitLabel(vUnit)}`
-  if (distance > 0) return `${Number(distance.toFixed(1)).toLocaleString(numLocale(lang))} ${unitLabel(dUnit)}`
-  return null
-}
-
 // The last food streak read per account, so Home shows it at once when
 // opened again and re-checks quietly.
 const foodStreakCache = new Map() // uid -> { count, start, loggedToday, recent }
-
-function shortDate(lang, iso) {
-  return fmtDate(lang, new Date(iso + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' })
-}
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -256,7 +219,6 @@ export default function Dashboard() {
   const showRotation = !loadFailed && rotationStart.length > 0
   const loadedPlan = !scheduleLoading && !routinesLoading && !sessionsLoading && !loadFailed
   const loggedToday = sessions.some((x) => x.date === todayIso)
-  const recent = sessions.slice(0, 3)
   // New coach feedback, newest workout first. Only the trainee sees this.
   const unreadFeedback = actingAs ? [] : sessions.filter(hasUnreadFeedback)
   const firstName = (user.displayName || user.email || '').split(/[\s@]/)[0]
@@ -300,16 +262,13 @@ export default function Dashboard() {
   )
 
   return (
-    <div className="flex flex-col gap-7 pb-[120px]">
+    <div className="flex flex-col gap-4 pb-[120px]">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[30px] leading-9">
           {actingAs
             ? `${effectiveName}${t('dashboard.trainingLog')}`
             : `${t(greetingKey(now.getHours()))}${firstName ? `, ${firstName}` : ''}`}
         </h1>
-        <p className="text-[15px] leading-5 text-chalkdim">
-          {fmtDate(lang, now, { weekday: 'long', month: 'long', day: 'numeric' })}
-        </p>
         {/* The coach's own name and logo (Coach settings → Your look). */}
         {!actingAs && !isAdmin && (brand?.name || brand?.logo) && (
           <p className="flex items-center gap-2 text-sm text-chalkdim mt-1">
@@ -318,31 +277,6 @@ export default function Dashboard() {
           </p>
         )}
       </div>
-
-      {(showWeekStreak || showFoodStreak) && (
-        <div className={`grid gap-3 ${showWeekStreak && showFoodStreak ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          {showWeekStreak && (
-            <StreakTile
-              to="/stats"
-              title={t('dashboard.streakWorkouts')}
-              count={weekStreak}
-              unit={t('dashboard.streakWeeksUnit')(weekStreak)}
-              kept={weekKept}
-              hint={t(weekKept ? 'dashboard.streakWeekKept' : weekStreak > 0 ? 'dashboard.streakWeekKeep' : 'dashboard.streakWeekStart')}
-            />
-          )}
-          {showFoodStreak && (
-            <StreakTile
-              to="/nutrition"
-              title={t('dashboard.streakFood')}
-              count={foodStreak.count}
-              unit={t('dashboard.streakDaysUnit')(foodStreak.count)}
-              kept={foodStreak.loggedToday}
-              hint={t(foodStreak.loggedToday ? 'dashboard.streakDayKept' : foodStreak.count > 0 ? 'dashboard.streakDayKeep' : 'dashboard.streakDayStart')}
-            />
-          )}
-        </div>
-      )}
 
       {!actingAs && <CoachWelcome />}
 
@@ -423,6 +357,31 @@ export default function Dashboard() {
 
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
 
+      {/* Keeps the 44px row the week editor's pencil sits in, even with no streaks yet. */}
+      {!(showWeekStreak || showFoodStreak) && <div className="h-11" aria-hidden="true" />}
+      {(showWeekStreak || showFoodStreak) && (
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1 text-[13px] font-medium text-chalkdim pe-1 shrink-0">
+            <Flame size={15} aria-hidden="true" className="text-accent" />
+            {t('dashboard.streaksLabel')}
+          </span>
+          {showWeekStreak && (
+            <Link to="/stats" aria-label={t('dashboard.streakWorkouts')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+              <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+              <span className="num text-[17px] font-semibold">{weekStreak}</span>
+              <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
+            </Link>
+          )}
+          {showFoodStreak && (
+            <Link to="/nutrition" aria-label={t('dashboard.streakFood')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
+              <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
+              <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
+              <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
+            </Link>
+          )}
+        </div>
+      )}
+
       <div data-tour="week">
       <WeeklySchedule
         effectiveUid={effectiveUid}
@@ -438,6 +397,8 @@ export default function Dashboard() {
 
       {showChecklist && <OnboardingChecklist steps={steps} t={t} />}
 
+      {(nutritionAllowed || todayStarts.length > 0 || showRotation) && (
+      <div className="bg-surface rounded-[22px] overflow-hidden flex flex-col [&>*+*]:border-t [&>*+*]:border-white/[0.07]">
       {todayStarts.length > 0 && (
         <TodayHero routine={todayStarts[0]} others={todayStarts.slice(1)} sessions={sessions} exById={exById} lang={lang} t={t} />
       )}
@@ -453,6 +414,9 @@ export default function Dashboard() {
           lang={lang}
           t={t}
         />
+      )}
+        {nutritionAllowed && <HomeToday uid={effectiveUid} weight={weights[0]} />}
+      </div>
       )}
 
       {/* The coach's weekly questions, for the trainee themselves. */}
@@ -496,107 +460,43 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {recent.length > 0 && (
-        <section className="flex flex-col gap-1">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[17px] leading-[22px]">{t('dashboard.recent')}</h2>
-            <Link to="/history" className="text-[14px] text-chalkdim hover:text-chalk px-1 py-2 -my-2">
-              {t('dashboard.seeAll')}
-            </Link>
-          </div>
-          <div className="flex flex-col">
-            {recent.map((s, i) => {
-              const load = sessionLoad(s, lang, t)
-              return (
-                <Link
-                  key={s.id}
-                  to={`/history/${s.id}`}
-                  className={`press-row flex items-center gap-3 min-h-[60px] ${i < recent.length - 1 ? 'border-b border-white/[0.06]' : ''}`}
-                >
-                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <span className="text-[15px] leading-5 font-medium truncate">
-                      {!actingAs && hasUnreadFeedback(s) && <FeedbackDot label={t('history.newFeedback')} />}
-                      {sessionTitle(s, t)}
-                    </span>
-                    <span className="text-[13px] leading-[18px] text-chalkdim truncate">
-                      {[shortDate(lang, s.date), s.duration_minutes ? t('workout.durationShort', { min: s.duration_minutes }) : null, load]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </div>
-                  <ForwardChevron size={16} className="text-chalkdim/70 shrink-0" />
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      <Link
-        to="/routines"
-        className="press-row flex items-center justify-between gap-3 bg-surface rounded-[20px] px-5 min-h-[56px] hover:bg-surface2 transition-colors"
-      >
-        <span className="text-[15px]">
-          {t('dashboard.navRoutines')}{' '}
-          <span className="text-chalkdim">
-            · {t('dashboard.routinesCount')(routines.length)}
-          </span>
-        </span>
-        <ForwardChevron size={16} className="text-chalkdim/70 shrink-0" />
-      </Link>
     </div>
   )
 }
 
-// One streak counter: what it counts, the number, and what keeps it going.
-// The flame is lit once this week (or today) already counts.
-function StreakTile({ to, title, count, unit, kept, hint }) {
-  return (
-    <Link to={to} className="press-row min-w-0 bg-surface rounded-[18px] px-4 py-3.5 flex flex-col gap-1 hover:bg-surface2 transition-colors">
-      <span className="eyebrow truncate">{title}</span>
-      <span className="flex items-baseline gap-1.5 min-w-0">
-        <Flame size={18} aria-hidden="true" className={`shrink-0 self-center ${kept ? 'text-accent' : 'text-chalkdim/60'}`} />
-        <span className="num text-[28px] leading-8 font-semibold">{count}</span>
-        <span className="text-[14px] text-chalkdim truncate">{unit}</span>
-      </span>
-      <span className="text-[13px] leading-[18px] text-chalkdim">{hint}</span>
-    </Link>
-  )
-}
-
-// Today's workout, one tap from the home screen (same route as the play
-// button in the day panel). The first pending routine is the hero; any
-// others (a day can hold mobility + strength + cardio) are quieter rows.
 function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessions, exById, lang, t }) {
   const last = sessions.find((x) => x.routine_id === routine.id)
   const items = routine.exercises || []
-  const shown = items.slice(0, 6)
+  const [open, setOpen] = useState(false)
   const parts = [t('dashboard.exercisesCount')(items.length)]
   if (last?.duration_minutes) parts.push(t('dashboard.aboutMin', { min: last.duration_minutes }))
   if (last?.date) parts.push(t('dashboard.lastDone', { day: fmtDate(lang, new Date(last.date + 'T00:00:00'), { weekday: 'long' }) }))
   return (
-    <section data-tour="start" className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+    <section data-tour="start" className="p-5 flex flex-col gap-4">
+      <div className={`flex flex-col gap-1 ${items.length > 0 ? 'cursor-pointer' : ''}`} onClick={items.length > 0 ? () => setOpen((v) => !v) : undefined}>
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">{routine.name}</h2>
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">{routine.name}</h2>
+          {items.length > 0 && (
+            <button type="button" aria-expanded={open} aria-label={t('dashboard.exercisesCount')(items.length)}
+              onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }}
+              className="press -me-2 -my-2 w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-chalkdim hover:text-chalk">
+              <ChevronDown size={20} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            </button>
+          )}
+        </div>
         <p className="text-[14px] leading-5 text-chalkdim">{parts.join(' · ')}</p>
       </div>
-      {shown.length > 0 && (
-        <div className="flex flex-col">
-          {shown.map((it, i) => (
-            <div key={i} className="flex items-center justify-between gap-3 py-3 border-t border-white/[0.07]">
+      {open && items.length > 0 && (
+        <div className="flex flex-col -mt-2">
+          {items.map((it, i) => (
+            <div key={i} className={`flex items-center justify-between gap-3 border-t border-white/[0.07] ${items.length > 5 ? 'py-2.5' : 'py-3'}`}>
               <span className="text-[15px] leading-5 truncate">{entryName(it, exById, lang)}</span>
-              {/* Same text as the routine list and view (cardio gets its unit). */}
               <bdi dir="ltr" className="num text-[14px] text-chalkdim whitespace-nowrap">
                 {it.targetSets || it.targetDuration ? itemTarget(routine, it, t) : ''}
               </bdi>
             </div>
           ))}
-          {items.length > shown.length && (
-            <div className="py-3 border-t border-white/[0.07] text-[14px] text-chalkdim">
-              {t('dashboard.moreExercises', { n: items.length - shown.length })}
-            </div>
-          )}
         </div>
       )}
       <Link
