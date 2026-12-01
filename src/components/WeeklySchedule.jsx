@@ -186,7 +186,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
   const tourSteps = ['days', 'slots', 'save'].map((k) => ({ target: `w-${k}`, ...t(`tour.w.${k}`) }))
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="relative flex flex-col gap-2">
       {tourOpen && openDay != null && mode === 'edit' && <Tour steps={tourSteps} onClose={closeTour} />}
       {coach ? (
         <CoachWeek
@@ -202,18 +202,15 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
         />
       ) : (
       <>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="eyebrow inline-flex items-center gap-1">
-          {t('dashboard.weeklySchedule')} <InfoTip text={t('dashboard.weeklyScheduleTip')} />
-        </h2>
-        <button
-          type="button"
-          onClick={() => openDayPanel(today, 'edit')}
-          className="hit text-chalkdim text-[13px] hover:text-chalk px-1"
-        >
-          {t('dashboard.editWeek')}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => openDayPanel(today, 'edit')}
+        aria-label={t('dashboard.editWeek')}
+        title={t('dashboard.editWeek')}
+        className="press absolute end-0 -top-[60px] w-11 h-11 rounded-full flex items-center justify-center text-chalkdim hover:text-chalk bg-surface"
+      >
+        <Pencil size={17} aria-hidden="true" />
+      </button>
 
       <div className="grid grid-cols-7 gap-1">
         {DAYS.map((dow) => {
