@@ -4,7 +4,9 @@
 //
 // A meal (`summary.meal`: { kcal, protein, carbs, fat }, its name in
 // `routineName`) is drawn differently on purpose: one small summary with
-// the meal's name, calories and the three macros, see drawMealBlock.
+// the meal's name, calories and the three macros, see drawMealOnly. The
+// Home streaks (`summary.streaks`) use the same small shape, see
+// drawStreakBlock.
 //
 // The picture shows only four things on purpose: the workout's name, the
 // big total (volume lifted, or distance for cardio, else time), the
@@ -549,7 +551,7 @@ const MEAL_COL = 392 // width of the protein / carbs / fat list
 const mealBlockHeight = (labels) => (WORDMARK !== 'Omes' && labels?.poweredBy ? 480 : 444)
 
 // tone: { main, dim, unit, rule } colors. `top` is the block's top edge.
-function drawMealBlock(ctx, summary, { rtl, labels, top, tone }) {
+function drawMealOnly(ctx, summary, { rtl, labels, top, tone }) {
   const inner = W - MEAL_PAD * 2
   const x0 = rtl ? W - MEAL_PAD : MEAL_PAD // reading-start edge
   const xEnd = rtl ? MEAL_PAD : W - MEAL_PAD
@@ -610,8 +612,52 @@ function drawMealBlock(ctx, summary, { rtl, labels, top, tone }) {
   drawCredit(ctx, x0, top + 428, { rtl, labels, color: tone.dim, size: 24 })
 }
 
+// ---- streaks -------------------------------------------------------------
+// The streaks from Home in the meal's small shape: a title (and today's
+// date) on top, then each streak as a big number with its unit in the accent
+// and its name under it, side by side. `summary.streaks` is one or two of
+// { label, value, unit }.
+function drawStreakBlock(ctx, summary, { rtl, labels, top, tone }) {
+  const inner = W - MEAL_PAD * 2
+  const x0 = rtl ? W - MEAL_PAD : MEAL_PAD // reading-start edge
+  const xEnd = rtl ? MEAL_PAD : W - MEAL_PAD
+  const list = summary.streaks.slice(0, 2)
+  const GAP = 56
+  const colW = (inner - GAP * (list.length - 1)) / list.length
+  ctx.textBaseline = 'alphabetic'
+
+  let dateW = 0
+  let dateText = ''
+  if (summary.date) {
+    const d = new Date(`${summary.date}T00:00:00`)
+    dateText = d.toLocaleDateString(rtl ? 'he-IL' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+    setFont(ctx, 500, 28)
+    dateW = ctx.measureText(dateText).width + 40
+  }
+  setFont(ctx, 600, 60, -0.02)
+  const title = fitWords(ctx, String(summary.routineName ?? '').trim(), inner - dateW)
+  const fits = list.map((st) => fitStat(ctx, { value: String(st.value), unit: st.unit }, { max: 148, min: 88, unit: 46, gap: 14, maxW: colW }))
+
+  passes(() => {
+    setFont(ctx, 600, 60, -0.02)
+    ctx.fillStyle = tone.main
+    ctx.direction = isHeb(title) ? 'rtl' : 'ltr'
+    ctx.textAlign = rtl ? 'right' : 'left'
+    put(ctx, title, x0, top + 112)
+    if (dateText) drawLabel(ctx, dateText, xEnd, top + 108, { rtl, size: 28, color: tone.dim, end: true })
+    fits.forEach((f, i) => {
+      const x = rtl ? x0 - i * (colW + GAP) : x0 + i * (colW + GAP)
+      drawValue(ctx, f, x, top + 272, { rtl, gap: 14, color: tone.main, unitColor: tone.unit })
+      drawLabel(ctx, list[i].label, x, top + 322, { rtl, size: 30, color: tone.dim, maxW: colW })
+    })
+  })
+  drawBrand(ctx, x0, top + 394, { rtl, color: tone.main, size: 32, maxW: inner })
+  drawCredit(ctx, x0, top + 432, { rtl, labels, color: tone.dim, size: 24 })
+}
+
 function renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo }) {
   const h = mealBlockHeight(labels)
+  const drawMealBlock = summary.streaks ? drawStreakBlock : drawMealOnly
   const clear = { main: '#FFFFFF', dim: 'rgba(255,255,255,0.92)', unit: 'rgba(255,255,255,0.92)', rule: 'rgba(255,255,255,0.45)' }
   if (variant === 'sticker') {
     // only the words: whatever it is pasted on shows through
@@ -670,7 +716,7 @@ export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo
   const ctx = canvas.getContext('2d')
   ctx.textBaseline = 'alphabetic'
   try {
-    if (summary.meal) return renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo })
+    if (summary.meal || summary.streaks) return renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo })
     if (variant === 'sticker') return renderSticker(summary, { rtl, labels })
     canvas.height = H
     if (variant === 'photo' && photo) {
