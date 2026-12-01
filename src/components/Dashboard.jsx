@@ -357,6 +357,8 @@ export default function Dashboard() {
 
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
 
+      {/* Keeps the 44px row the week editor's pencil sits in, even with no streaks yet. */}
+      {!(showWeekStreak || showFoodStreak) && <div className="h-11" aria-hidden="true" />}
       {(showWeekStreak || showFoodStreak) && (
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-[13px] font-medium text-chalkdim pe-1 shrink-0">
