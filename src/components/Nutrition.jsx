@@ -916,7 +916,27 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
   const pLeft = targets?.protein != null ? targets.protein - p : null
   const kLeft = targets?.kcal != null ? targets.kcal - totals.kcal : null
   return (
-    <section className="bg-surface rounded-[22px] p-5 flex flex-col gap-[18px]" aria-label={t('nutrition.protein')}>
+    // Tapping the card (anywhere but the pencil) opens the day's share picture.
+    <section
+      className={`relative bg-surface rounded-[22px] p-5 flex flex-col gap-[18px] ${onShare ? 'cursor-pointer press-row' : ''}`}
+      aria-label={t('nutrition.protein')}
+      data-testid="day-totals"
+      onClick={onShare || undefined}
+    >
+      {/* the same action for keyboards and screen readers */}
+      {onShare && (
+        <button
+          type="button"
+          className="sr-only"
+          data-testid="share-day"
+          onClick={(e) => {
+            e.stopPropagation()
+            onShare()
+          }}
+        >
+          {t('nutrition.shareDay')}
+        </button>
+      )}
       <div className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-3">
           <div className="flex items-baseline flex-wrap gap-x-2 min-w-0">
@@ -933,19 +953,19 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
               )}
             </span>
           </div>
-          {(onShare || (canEdit && targets)) && (
-            <div className="flex items-center shrink-0 -my-3 -me-2">
-              {onShare && (
-                <button type="button" onClick={onShare} aria-label={t('nutrition.shareDay')} title={t('nutrition.shareDay')} data-testid="share-day" className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-                  <Share size={16} />
-                </button>
-              )}
-              {canEdit && targets && (
-                <button type="button" onClick={onEdit} aria-label={t('nutrition.editTargets')} title={t('nutrition.editTargets')} className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-                  <Pencil size={15} />
-                </button>
-              )}
-            </div>
+          {canEdit && targets && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onEdit()
+              }}
+              aria-label={t('nutrition.editTargets')}
+              title={t('nutrition.editTargets')}
+              className="w-11 h-11 -my-3 -me-2 shrink-0 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press"
+            >
+              <Pencil size={15} />
+            </button>
           )}
         </div>
         {targets?.protein > 0 && <Track value={p} max={targets.protein} tone="protein" />}
