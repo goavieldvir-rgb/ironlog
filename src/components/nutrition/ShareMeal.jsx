@@ -8,6 +8,7 @@ import { SheetHeader } from './parts.jsx'
 // calories, protein, carbs and fat, as a card, over your own photo, or as a
 // see-through sticker.
 // meal: { name, date (YYYY-MM-DD, or null for a planned meal), kcal, protein, carbs, fat }
+// With `meal.day` set it is the whole day's total, drawn the same way.
 export function ShareMealView({ meal, onBack, onClose }) {
   const { t, lang } = useLanguage()
   const summary = useMemo(
@@ -30,17 +31,17 @@ export function ShareMealView({ meal, onBack, onClose }) {
     ? new Date(`${meal.date}T00:00:00`).toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric' })
     : ''
   // the photo version is a JPEG, the others PNG (the sticker needs see-through)
-  const fileName = (v) => `omes-meal-${meal.date || 'plan'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
+  const fileName = (v) => `omes-${meal.day ? 'day' : 'meal'}-${meal.date || 'plan'}${v === 'sticker' ? '-sticker' : ''}.${v === 'photo' ? 'jpg' : 'png'}`
   return (
     <>
-      <SheetHeader title={t('nutrition.shareMeal')} onBack={onBack} onClose={onClose} />
+      <SheetHeader title={t(meal.day ? 'nutrition.shareDay' : 'nutrition.shareMeal')} onBack={onBack} onClose={onClose} />
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-3 flex flex-col gap-4" data-testid="share-meal">
         <SharePanel
           summary={summary}
           labels={labels}
           fileName={fileName}
           caption={dateText ? t('nutrition.shareCaption', { name: meal.name, date: dateText }) : t('nutrition.shareCaptionPlain', { name: meal.name })}
-          title={t('nutrition.shareEyebrow')}
+          title={t(meal.day ? 'nutrition.shareDayEyebrow' : 'nutrition.shareEyebrow')}
           failedText={t('nutrition.shareFailed')}
         />
       </div>

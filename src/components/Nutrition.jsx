@@ -560,7 +560,13 @@ function Diary() {
 
       {targetsKnown && (
         <>
-          <Summary totals={totals} targets={targets} canEdit={canEditTargets} onEdit={() => push({ type: 'targets' })} />
+          <Summary
+            totals={totals}
+            targets={targets}
+            canEdit={canEditTargets}
+            onEdit={() => push({ type: 'targets' })}
+            onShare={totals.kcal > 0 ? () => push({ type: 'share', meal: { day: true, name: t('nutrition.dayTotal'), date, kcal: totals.kcal, protein: totals.protein, carbs: totals.carbs, fat: totals.fat } }) : null}
+          />
           <button type="button" onClick={() => push({ type: 'trends' })} className="card w-full flex items-center gap-3 px-4 min-h-[52px] -mt-2 text-start hover:bg-surface2 press-row">
             <BarChart3 size={18} className="text-chalkdim shrink-0" aria-hidden="true" />
             <span className="flex-1 min-w-0 truncate text-sm">{t('nutrition.averagesOpen')}</span>
@@ -902,7 +908,7 @@ function RepeatMeal({ rows, day, meal, onClick }) {
   )
 }
 
-function Summary({ totals, targets, canEdit, onEdit }) {
+function Summary({ totals, targets, canEdit, onEdit, onShare }) {
   const { t } = useLanguage()
   const g = t('nutrition.g')
   const k = t('nutrition.kcalUnit')
@@ -927,10 +933,19 @@ function Summary({ totals, targets, canEdit, onEdit }) {
               )}
             </span>
           </div>
-          {canEdit && targets && (
-            <button type="button" onClick={onEdit} aria-label={t('nutrition.editTargets')} title={t('nutrition.editTargets')} className="w-11 h-11 -my-3 -me-2 shrink-0 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
-              <Pencil size={15} />
-            </button>
+          {(onShare || (canEdit && targets)) && (
+            <div className="flex items-center shrink-0 -my-3 -me-2">
+              {onShare && (
+                <button type="button" onClick={onShare} aria-label={t('nutrition.shareDay')} title={t('nutrition.shareDay')} data-testid="share-day" className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
+                  <Share size={16} />
+                </button>
+              )}
+              {canEdit && targets && (
+                <button type="button" onClick={onEdit} aria-label={t('nutrition.editTargets')} title={t('nutrition.editTargets')} className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
+                  <Pencil size={15} />
+                </button>
+              )}
+            </div>
           )}
         </div>
         {targets?.protein > 0 && <Track value={p} max={targets.protein} tone="protein" />}
