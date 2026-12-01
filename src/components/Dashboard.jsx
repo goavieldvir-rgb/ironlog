@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Play, Plus, Check, Circle, MessageSquareText, Flame, ChevronDown, Dumbbell, Apple } from 'lucide-react'
+import { Play, Plus, Check, Circle, MessageSquareText, Flame, ChevronDown, Dumbbell, Apple, Share } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -15,6 +15,7 @@ import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
 import CheckinCard from './CheckinCard.jsx'
 import HomeToday from './HomeToday.jsx'
+import ShareStreaks from './ShareStreaks.jsx'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
 import { useOwnerName } from '../lib/coach.js'
 import { itemTarget } from './RoutineView.jsx'
@@ -182,6 +183,15 @@ export default function Dashboard() {
   const weekKept = useMemo(() => trainedThisWeek(sessions, todayIso), [sessions, todayIso])
   const showWeekStreak = !sessionsError && sessions.length > 0
   const showFoodStreak = nutritionAllowed && !!foodStreak && (foodStreak.count > 0 || foodStreak.recent)
+  // What the share picture shows: only streaks that are running (not a 0).
+  const [shareStreaks, setShareStreaks] = useState(false)
+  const streakList = useMemo(
+    () => [
+      ...(showWeekStreak && weekStreak > 0 ? [{ label: t('dashboard.streakWorkouts'), value: weekStreak, unit: t('dashboard.streakWeeksUnit')(weekStreak) }] : []),
+      ...(showFoodStreak && foodStreak.count > 0 ? [{ label: t('dashboard.streakFood'), value: foodStreak.count, unit: t('dashboard.streakDaysUnit')(foodStreak.count) }] : []),
+    ],
+    [showWeekStreak, weekStreak, showFoodStreak, foodStreak, t],
+  )
 
   // Today's planned routines (slot order) that aren't logged yet and have no
   // workout in progress — a draft already shows up in the card above.
@@ -379,8 +389,14 @@ export default function Dashboard() {
               <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
             </Link>
           )}
+          {streakList.length > 0 && (
+            <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.shareStreaks')} title={t('dashboard.shareStreaks')} data-testid="share-streaks-open" className="w-11 h-11 -ms-2 shrink-0 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-chalk press">
+              <Share size={15} />
+            </button>
+          )}
         </div>
       )}
+      {shareStreaks && streakList.length > 0 && <ShareStreaks streaks={streakList} date={todayIso} onClose={() => setShareStreaks(false)} />}
 
       <div data-tour="week">
       <WeeklySchedule
