@@ -398,7 +398,7 @@ export default function Dashboard() {
       {showChecklist && <OnboardingChecklist steps={steps} t={t} />}
 
       {(nutritionAllowed || todayStarts.length > 0 || showRotation) && (
-      <div className="bg-surface rounded-[22px] overflow-hidden flex flex-col [&>*+*]:border-t [&>*+*]:border-white/[0.07]">
+      <>
       {todayStarts.length > 0 && (
         <TodayHero routine={todayStarts[0]} others={todayStarts.slice(1)} sessions={sessions} exById={exById} lang={lang} t={t} />
       )}
@@ -416,7 +416,7 @@ export default function Dashboard() {
         />
       )}
         {nutritionAllowed && <HomeToday uid={effectiveUid} weight={weights[0]} />}
-      </div>
+      </>
       )}
 
       {/* The coach's weekly questions, for the trainee themselves. */}
@@ -472,7 +472,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
   if (last?.duration_minutes) parts.push(t('dashboard.aboutMin', { min: last.duration_minutes }))
   if (last?.date) parts.push(t('dashboard.lastDone', { day: fmtDate(lang, new Date(last.date + 'T00:00:00'), { weekday: 'long' }) }))
   return (
-    <section data-tour="start" className="p-5 flex flex-col gap-4">
+    <section data-tour="start" className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
       <div className={`flex flex-col gap-1 ${items.length > 0 ? 'cursor-pointer' : ''}`} onClick={items.length > 0 ? () => setOpen((v) => !v) : undefined}>
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <div className="flex items-center justify-between gap-3 min-w-0">

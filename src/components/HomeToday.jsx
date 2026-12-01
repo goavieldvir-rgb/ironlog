@@ -66,7 +66,7 @@ export default function HomeToday({ uid, weight }) {
   const hasWater = data?.waterMl != null
   const hasWeight = !!weight
   return (
-    <section>
+    <section className="bg-surface rounded-[22px] overflow-hidden">
       {totals && (
         <Link to="/nutrition" className="press-row p-5 flex flex-col gap-2.5 hover:bg-surface2 transition-colors" aria-label={t('nutrition.protein')}>
           <div className="flex items-baseline flex-wrap gap-x-2">
