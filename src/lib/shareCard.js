@@ -583,10 +583,14 @@ function drawMealOnly(ctx, summary, { rtl, labels, top, tone }) {
     [labels.protein, m.protein],
     [labels.carbs, m.carbs],
     [labels.fat, m.fat],
+    // the day's total also lists fiber; a single meal doesn't
+    ...(m.fiber != null && labels.fiber ? [[labels.fiber, m.fiber]] : []),
   ].map(([label, v]) => ({ label, f: fitStat(ctx, { value: n(v), unit: labels.g }, { max: 50, min: 36, unit: 28, gap: 8, maxW: MEAL_COL * 0.5 }) }))
   // the list's own start and end edges (it sits on the end side)
   const colStart = rtl ? MEAL_PAD + MEAL_COL : W - MEAL_PAD - MEAL_COL
-  const rowY = (i) => top + 212 + i * 72
+  // four rows sit a little closer so the card keeps its height
+  const step = rows.length > 3 ? 62 : 72
+  const rowY = (i) => top + (rows.length > 3 ? 194 : 212) + i * step
 
   passes(() => {
     setFont(ctx, 600, size, -0.02)
@@ -602,9 +606,9 @@ function drawMealOnly(ctx, summary, { rtl, labels, top, tone }) {
       drawLabel(ctx, label, colStart, rowY(i), { rtl, size: 32, color: tone.dim, maxW: MEAL_COL * 0.5 - 16 })
       // the number ends at the list's end edge
       drawValue(ctx, f, rtl ? xEnd + f.width : xEnd - f.width, rowY(i), { rtl, gap: 8, color: tone.main, unitColor: tone.dim })
-      if (i < 2 && PASS === 'fill') {
+      if (i < rows.length - 1 && PASS === 'fill') {
         ctx.fillStyle = tone.rule
-        ctx.fillRect(Math.min(colStart, xEnd), rowY(i) + 24, MEAL_COL, 2)
+        ctx.fillRect(Math.min(colStart, xEnd), rowY(i) + (rows.length > 3 ? 19 : 24), MEAL_COL, 2)
       }
     })
   })
@@ -692,7 +696,7 @@ function renderMeal(canvas, ctx, summary, { rtl, labels, variant, photo }) {
 
 // variant: 'plain' (default), 'photo' (needs `photo`) or 'sticker'.
 // labels: { eyebrow, totalVolume, duration, volume, distance, sets, streak, weekUnit, min, records, poweredBy }
-// (a meal: { kcal, protein, carbs, fat, g, poweredBy })
+// (a meal: { kcal, protein, carbs, fat, g, poweredBy }, plus fiber for a day's total)
 // accent: a #RRGGBB color, else the app's accent right now (the coach's).
 // brandName: shown in place of "Omes" when given.
 export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo = null, accent = null, brandName = null }) {
