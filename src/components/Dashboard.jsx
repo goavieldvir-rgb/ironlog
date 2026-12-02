@@ -261,15 +261,10 @@ export default function Dashboard() {
     { target: 'tab-more', ...t('tour.more') },
   ]
 
-  const restLink = (label) => (
-    <button
-      type="button"
-      onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
-      className="press self-start text-[14px] text-chalk underline underline-offset-4 decoration-white/20 min-h-11 pe-2"
-    >
-      {label}
-    </button>
-  )
+  // Nothing left to start today (a planned rest day, or today's plan is
+  // done): the workout card keeps its place and says so.
+  const showRest = loadedPlan && !showRotation && !noSchedule && todayStarts.length === 0 && drafts.length === 0 && !showChecklist
+  const allDoneToday = plannedToday.length > 0
 
   return (
     <div className="flex flex-col gap-4 pb-[120px]">
@@ -423,7 +418,7 @@ export default function Dashboard() {
 
       {showChecklist && <OnboardingChecklist steps={steps} t={t} />}
 
-      {(nutritionAllowed || todayStarts.length > 0 || showRotation) && (
+      {(nutritionAllowed || todayStarts.length > 0 || showRotation || showRest) && (
       <>
       {todayStarts.length > 0 && (
         <TodayHero routine={todayStarts[0]} others={todayStarts.slice(1)} sessions={sessions} exById={exById} lang={lang} t={t} />
@@ -440,6 +435,26 @@ export default function Dashboard() {
           lang={lang}
           t={t}
         />
+      )}
+      {showRest && (
+        <section className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">
+              {allDoneToday ? (loggedToday ? t('dashboard.doneToday') : t('dashboard.restDay')) : t('dashboard.plannedRestDay')}
+            </h2>
+            <p className="text-[14px] leading-5 text-chalkdim">
+              {allDoneToday ? plannedToday.map((r) => r.name).join(' + ') : t('dashboard.nothingPlannedToday')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
+            className="press h-[54px] rounded-[14px] bg-white/[0.09] text-chalk hover:bg-white/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+          >
+            <Play size={16} fill="currentColor" aria-hidden="true" />
+            {allDoneToday ? t('dashboard.startSomethingElse') : t('dashboard.startAnyway')}
+          </button>
+        </section>
       )}
         {nutritionAllowed && <HomeToday uid={effectiveUid} weight={weights[0]} />}
       </>
@@ -466,24 +481,6 @@ export default function Dashboard() {
             }
           }}
         />
-      )}
-
-      {loadedPlan && !showRotation && !noSchedule && todayStarts.length === 0 && drafts.length === 0 && !showChecklist && (
-        <Card className="!p-5 flex flex-col gap-1">
-          {plannedToday.length === 0 ? (
-            <>
-              <h2 className="text-[20px]">{t('dashboard.restDay')}</h2>
-              <p className="text-chalkdim text-[14px]">{t('dashboard.restDayToday')}</p>
-              {restLink(t('dashboard.trainAnyway'))}
-            </>
-          ) : (
-            <>
-              <h2 className="text-[20px]">{loggedToday ? t('dashboard.doneToday') : t('dashboard.restDay')}</h2>
-              <p className="text-chalkdim text-[14px]">{plannedToday.map((r) => r.name).join(' + ')}</p>
-              {restLink(t('dashboard.startSomethingElse'))}
-            </>
-          )}
-        </Card>
       )}
 
     </div>
