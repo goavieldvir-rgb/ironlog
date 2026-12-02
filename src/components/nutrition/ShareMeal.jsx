@@ -15,7 +15,7 @@ export function ShareMealView({ meal, onBack, onClose }) {
     () => ({
       routineName: meal.name,
       date: meal.date || null,
-      meal: { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat },
+      meal: { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, ...(meal.day ? { fiber: meal.fiber || 0 } : {}) },
     }),
     [meal],
   )
@@ -24,6 +24,7 @@ export function ShareMealView({ meal, onBack, onClose }) {
     protein: t('nutrition.protein'),
     carbs: t('nutrition.carbs'),
     fat: t('nutrition.fat'),
+    fiber: t('nutrition.fiber'),
     g: t('nutrition.g'),
     poweredBy: t('share.poweredBy'),
   }

@@ -565,7 +565,7 @@ function Diary() {
             targets={targets}
             canEdit={canEditTargets}
             onEdit={() => push({ type: 'targets' })}
-            onShare={totals.kcal > 0 ? () => push({ type: 'share', meal: { day: true, name: t('nutrition.dayTotal'), date, kcal: totals.kcal, protein: totals.protein, carbs: totals.carbs, fat: totals.fat } }) : null}
+            onShare={totals.kcal > 0 ? () => push({ type: 'share', meal: { day: true, name: t('nutrition.dayTotal'), date, kcal: totals.kcal, protein: totals.protein, carbs: totals.carbs, fat: totals.fat, fiber: totals.fiber } }) : null}
           />
           <button type="button" onClick={() => push({ type: 'trends' })} className="card w-full flex items-center gap-3 px-4 min-h-[52px] -mt-2 text-start hover:bg-surface2 press-row">
             <BarChart3 size={18} className="text-chalkdim shrink-0" aria-hidden="true" />
