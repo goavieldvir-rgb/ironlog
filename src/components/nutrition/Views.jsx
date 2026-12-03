@@ -12,6 +12,7 @@ import {
   isCoachMeal,
   removeSwap,
   MEALS_EVENT,
+  EXTRAS,
   parseNum,
   round1,
   scaleItems,
@@ -108,6 +109,7 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
       carbs: scaled('carbs'),
       fat: scaled('fat'),
       ...(row.fiber != null ? { fiber: scaled('fiber') } : {}),
+      ...Object.fromEntries(EXTRAS.filter((k) => row[k] != null).map((k) => [k, scaled(k)])),
     }
   }
 

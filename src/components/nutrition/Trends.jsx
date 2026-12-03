@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { dateLocale, fmtDate } from '../../lib/dates.js'
@@ -126,6 +127,16 @@ function Averages({ stats, targets, waterGoal }) {
   const g = t('nutrition.g')
   const k = t('nutrition.kcalUnit')
   const { avg } = stats
+  // Fiber and what else a label lists stay folded away under the macros.
+  const [open, setOpen] = useState(false)
+  const mg = t('nutrition.mg')
+  const more = [
+    ['fiber', t('nutrition.fiber'), avg.fiber, g, targets?.fiber],
+    ['sugar', t('nutrition.sugar'), avg.sugar, g],
+    ['sat_fat', t('nutrition.satFat'), avg.sat_fat, g],
+    ['sodium', t('nutrition.sodium'), avg.sodium, mg],
+  ]
+  const covered = Math.round(stats.extrasCoverage * 100)
   return (
     <div className="bg-surface2 rounded-[20px] p-5 flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-2">
@@ -136,12 +147,17 @@ function Averages({ stats, targets, waterGoal }) {
       <AvgRow tone="protein" label={t('nutrition.protein')} value={avg.protein} target={targets?.protein} unit={g} big targetDigits={1} />
       <AvgRow tone="kcal" label={t('nutrition.calories')} value={avg.kcal} target={targets?.kcal} unit={k} />
 
-      <div className="grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="avg-more-nutrients"
+        aria-label={t('nutrition.moreNutrients')}
+        className="relative grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4 pb-5 text-start press"
+      >
         {[
           ['carbs', t('nutrition.carbs'), avg.carbs, targets?.carbs],
           ['fat', t('nutrition.fat'), avg.fat, targets?.fat],
-          // Same rule as the diary's totals: fiber shows once it is logged or has a target.
-          ...(avg.fiber > 0 || targets?.fiber > 0 ? [['fiber', t('nutrition.fiber'), avg.fiber, targets?.fiber]] : []),
         ].map(([tone, label, v, target]) => (
           <div key={tone}>
             <div className="flex items-baseline justify-between gap-2">
@@ -164,7 +180,35 @@ function Averages({ stats, targets, waterGoal }) {
             )}
           </div>
         ))}
-      </div>
+        <ChevronDown size={16} aria-hidden="true" className={`absolute bottom-0 inset-x-0 mx-auto text-chalkdim transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div id="avg-more-nutrients" className="flex flex-col gap-2.5 -mt-1">
+          {more.map(([key, label, v, unit, target]) => (
+            <div key={key} className="flex items-baseline justify-between gap-3">
+              <ToneLabel>{label}</ToneLabel>
+              <span className="text-chalkdim text-sm whitespace-nowrap">
+                {v == null ? (
+                  '—'
+                ) : (
+                  <>
+                    <N mono className="text-chalk">{fmt(v, 0)}</N>
+                    {target > 0 && (
+                      <>
+                        {' / '}
+                        <N mono>{fmt(target, 0)}</N>
+                      </>
+                    )}{' '}
+                    {unit}
+                  </>
+                )}
+              </span>
+            </div>
+          ))}
+          {covered < 100 && <p className="text-chalkdim text-xs">{t('nutrition.moreNutrientsNote', { n: covered })}</p>}
+        </div>
+      )}
 
       {stats.waterDays > 0 && (
         <AvgRow tone="water" label={t('water.title')} value={Number(litres(stats.waterAvg))} target={waterGoal ? Number(litres(waterGoal)) : null} unit={t('water.litres')} digits={1} />

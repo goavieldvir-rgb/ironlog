@@ -7,7 +7,9 @@ import { rankFoods } from './foodRank.js'
 // 200. Stale-while-revalidate: a stored copy is used at once and refreshed
 // in the background when the table changed.
 
-const COLS = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+const COLS_BASE = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+// Label extras; left out while the database doesn't have the columns yet.
+let cols = `${COLS_BASE},sugar,sat_fat,sodium`
 const PAGE = 1000
 const PARALLEL = 4 // pages asked for at the same time
 const CHECK_AFTER_MS = 10 * 60 * 1000 // look for changes at most every 10 minutes
@@ -114,7 +116,12 @@ async function fetchAll() {
   const worker = async () => {
     while (next < starts.length && !failed) {
       const i = next++
-      res[i] = await attempt(() => supabase.from('foods').select(COLS).order('id').range(starts[i], starts[i] + PAGE - 1))
+      const page = () => supabase.from('foods').select(cols).order('id').range(starts[i], starts[i] + PAGE - 1)
+      res[i] = await attempt(page)
+      if (res[i].error?.code === '42703' && cols !== COLS_BASE) {
+        cols = COLS_BASE
+        res[i] = await attempt(page)
+      }
       if (res[i].error) {
         failed = true
         throw res[i].error
