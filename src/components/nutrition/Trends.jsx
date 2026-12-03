@@ -140,6 +140,8 @@ function Averages({ stats, targets, waterGoal }) {
         {[
           ['carbs', t('nutrition.carbs'), avg.carbs, targets?.carbs],
           ['fat', t('nutrition.fat'), avg.fat, targets?.fat],
+          // Same rule as the diary's totals: fiber shows once it is logged or has a target.
+          ...(avg.fiber > 0 || targets?.fiber > 0 ? [['fiber', t('nutrition.fiber'), avg.fiber, targets?.fiber]] : []),
         ].map(([tone, label, v, target]) => (
           <div key={tone}>
             <div className="flex items-baseline justify-between gap-2">

@@ -51,7 +51,7 @@ export async function getLogTotalsRange(uid, from, to) {
   return check(
     await supabase
       .from('food_logs')
-      .select('date, kcal, protein, carbs, fat')
+      .select('date, kcal, protein, carbs, fat, fiber')
       .eq('user_id', uid)
       .gte('date', from)
       .lte('date', to)
@@ -69,7 +69,7 @@ export function kcalOnTarget(kcal, target, band) {
 // Averages are over finished days that have food logged; water over finished
 // days with water logged.
 export function periodStats({ from, to, today, foodRows, waterRows, targets, waterGoal }) {
-  const byDay = new Map(daysBetween(from, to).map((d) => [d, { date: d, kcal: 0, protein: 0, carbs: 0, fat: 0, n: 0, ml: 0, wn: 0 }]))
+  const byDay = new Map(daysBetween(from, to).map((d) => [d, { date: d, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, n: 0, ml: 0, wn: 0 }]))
   for (const r of foodRows || []) {
     const d = byDay.get(r.date)
     if (!d) continue
@@ -77,6 +77,7 @@ export function periodStats({ from, to, today, foodRows, waterRows, targets, wat
     d.protein += Number(r.protein) || 0
     d.carbs += Number(r.carbs) || 0
     d.fat += Number(r.fat) || 0
+    d.fiber += Number(r.fiber) || 0
     d.n++
   }
   for (const r of waterRows || []) {
@@ -96,7 +97,7 @@ export function periodStats({ from, to, today, foodRows, waterRows, targets, wat
     days,
     finishedDays: done.length,
     loggedDays: fed.length,
-    avg: { kcal: avg(fed, 'kcal'), protein: avg(fed, 'protein'), carbs: avg(fed, 'carbs'), fat: avg(fed, 'fat') },
+    avg: { kcal: avg(fed, 'kcal'), protein: avg(fed, 'protein'), carbs: avg(fed, 'carbs'), fat: avg(fed, 'fat'), fiber: avg(fed, 'fiber') },
     proteinHits: tp > 0 ? fed.filter((d) => d.protein >= tp).length : null,
     kcalHits: tk > 0 ? fed.filter((d) => kcalOnTarget(d.kcal, tk, targets?.kcal_band)).length : null,
     waterDays: watered.length,
