@@ -7,7 +7,9 @@ import { rankFoods } from './foodRank.js'
 // 200. Stale-while-revalidate: a stored copy is used at once and refreshed
 // in the background when the table changed.
 
-const COLS = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+const COLS_BASE = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+// Label extras; left out while the database doesn't have the columns yet.
+let cols = `${COLS_BASE},sugar,sat_fat,sodium`
 const PAGE = 1000
 const PARALLEL = 4 // pages asked for at the same time
 const CHECK_AFTER_MS = 10 * 60 * 1000 // look for changes at most every 10 minutes
@@ -90,7 +92,9 @@ async function fetchStamp() {
   ])
   if (error) throw error
   if (newest.error) throw newest.error
-  return `${count}|${newest.data?.[0]?.created_at || ''}`
+  // v2: sugar, saturated fat and sodium were filled in on existing rows, which
+  // neither the count nor the newest row shows; the suffix refetches once.
+  return `${count}|${newest.data?.[0]?.created_at || ''}|v2`
 }
 
 // One request, tried again once: a busy database can drop a single page.
@@ -114,7 +118,15 @@ async function fetchAll() {
   const worker = async () => {
     while (next < starts.length && !failed) {
       const i = next++
-      res[i] = await attempt(() => supabase.from('foods').select(COLS).order('id').range(starts[i], starts[i] + PAGE - 1))
+      const page = (c) => () => supabase.from('foods').select(c).order('id').range(starts[i], starts[i] + PAGE - 1)
+      const asked = cols
+      res[i] = await attempt(page(asked))
+      // Several pages are in flight at once: each one that asked for the
+      // missing columns asks again without them.
+      if (res[i].error?.code === '42703' && asked !== COLS_BASE) {
+        cols = COLS_BASE
+        res[i] = await attempt(page(COLS_BASE))
+      }
       if (res[i].error) {
         failed = true
         throw res[i].error

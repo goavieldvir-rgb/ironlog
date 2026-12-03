@@ -13,6 +13,7 @@ import {
   removeSwap,
   MEALS_EVENT,
   parseNum,
+  scaledExtras,
   round1,
   scaleItems,
   sumLogs,
@@ -108,6 +109,7 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
       carbs: scaled('carbs'),
       fat: scaled('fat'),
       ...(row.fiber != null ? { fiber: scaled('fiber') } : {}),
+      ...scaledExtras(row, factor),
     }
   }
 

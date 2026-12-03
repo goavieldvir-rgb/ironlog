@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { AlertCircle, AlertTriangle, Check } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Check, ChevronDown } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { Button } from '../ui.jsx'
 import { createLabelFood, findFoodsByBarcode, foodName, friendlyError, parseNum, round1, sanityCheck, fmt } from '../../lib/nutrition.js'
@@ -19,11 +19,16 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
     protein: '',
     carbs: '',
     fat: '',
+    fiber: '',
+    sugar: '',
+    sat_fat: '',
+    sodium: '',
     serving: incomplete && prefill.servingG > 0 ? String(prefill.servingG) : '',
   })
   const [error, setError] = useState('')
   const [existing, setExisting] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [more, setMore] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const [initial] = useState(f)
   useDirtyForm(Object.keys(f).some((k) => f[k] !== initial[k]))
@@ -36,6 +41,19 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
   const filled = ['kcal', 'protein', 'carbs', 'fat'].every((k) => Number.isFinite(val(k)))
   // Values per 100 g, whichever way they were typed.
   const per100 = (k) => (perServing ? round1((val(k) * 100) / servingG) : val(k))
+  // Optional label lines: blank stays unknown (null). Sodium is in mg.
+  const OPTIONAL = [
+    ['fiber', t('nutrition.fiber'), 100],
+    ['sugar', t('nutrition.sugar'), 100],
+    ['sat_fat', t('nutrition.satFat'), 100],
+    ['sodium', t('nutrition.sodium'), 40000],
+  ]
+  const optional = (k) => {
+    if (f[k].trim() === '') return null
+    const v = parseNum(f[k])
+    if (!Number.isFinite(v)) return NaN
+    return perServing ? (v * 100) / servingG : v
+  }
   const ready = filled && (!perServing || servingOk)
   const sanity = ready ? sanityCheck({ kcal: per100('kcal'), protein: per100('protein'), carbs: per100('carbs'), fat: per100('fat') }) : null
 
@@ -52,6 +70,15 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
     const vals = { kcal: per100('kcal'), protein: per100('protein'), carbs: per100('carbs'), fat: per100('fat') }
     if (Object.values(vals).some((v) => v < 0) || vals.kcal > 900 || vals.protein > 100 || vals.carbs > 100 || vals.fat > 100) {
       return setError(t('nutrition.outOfRange'))
+    }
+    for (const [k, , max] of OPTIONAL) {
+      const v = optional(k)
+      if (v == null) continue
+      if (!(v >= 0 && v <= max)) {
+        setMore(true) // show the field that is wrong
+        return setError(t('nutrition.outOfRange'))
+      }
+      vals[k] = v
     }
     setBusy(true)
     try {
@@ -138,6 +165,23 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
             <div className="mt-3">
               <MacroInputs values={f} onChange={(k, v) => setF((s) => ({ ...s, [k]: v }))} />
             </div>
+            <button type="button" onClick={() => setMore((o) => !o)} aria-expanded={more} className="mt-3 min-h-[44px] inline-flex items-center gap-1.5 text-sm text-chalkdim hover:text-chalk press">
+              {t('nutrition.moreFromLabel')}
+              <ChevronDown size={16} aria-hidden="true" className={more ? 'rotate-180' : ''} />
+            </button>
+            {more && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 mb-1">
+                {OPTIONAL.map(([k, label]) => (
+                  <label key={k} className="flex flex-col gap-1.5 min-w-0">
+                    <span className="text-sm text-chalkdim truncate">{label}</span>
+                    <span className="relative" dir="ltr">
+                      <input inputMode="decimal" dir="ltr" className="num w-full !text-lg !pe-12" value={f[k]} onChange={set(k)} />
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-chalkdim pointer-events-none">{k === 'sodium' ? t('nutrition.mg') : g}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
             {ready &&
               (sanity ? (
                 <div className="mt-3 rounded-[14px] bg-surface2 p-3 flex gap-2.5 text-sm" role="status">

@@ -47,16 +47,17 @@ function check({ data, error }) {
   return data
 }
 
+// Sugar and saturated fat (g) and sodium (mg): null on a row whose food
+// doesn't list them.
+const EXTRAS = ['sugar', 'sat_fat', 'sodium']
+const BASE_COLS = 'date, kcal, protein, carbs, fat, fiber'
+
 export async function getLogTotalsRange(uid, from, to) {
-  return check(
-    await supabase
-      .from('food_logs')
-      .select('date, kcal, protein, carbs, fat')
-      .eq('user_id', uid)
-      .gte('date', from)
-      .lte('date', to)
-      .limit(5000),
-  )
+  const ask = (cols) => supabase.from('food_logs').select(cols).eq('user_id', uid).gte('date', from).lte('date', to).limit(5000)
+  let res = await ask(`${BASE_COLS}, ${EXTRAS.join(', ')}`)
+  // The label nutrient columns arrive with their migration; until then read without them.
+  if (res.error?.code === '42703') res = await ask(BASE_COLS)
+  return check(res)
 }
 
 // band: the coach's on-target range in % (targets.kcal_band), 10 by default.
@@ -69,7 +70,7 @@ export function kcalOnTarget(kcal, target, band) {
 // Averages are over finished days that have food logged; water over finished
 // days with water logged.
 export function periodStats({ from, to, today, foodRows, waterRows, targets, waterGoal }) {
-  const byDay = new Map(daysBetween(from, to).map((d) => [d, { date: d, kcal: 0, protein: 0, carbs: 0, fat: 0, n: 0, ml: 0, wn: 0 }]))
+  const byDay = new Map(daysBetween(from, to).map((d) => [d, { date: d, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sat_fat: 0, sodium: 0, has: {}, listedKcal: 0, n: 0, ml: 0, wn: 0 }]))
   for (const r of foodRows || []) {
     const d = byDay.get(r.date)
     if (!d) continue
@@ -77,6 +78,15 @@ export function periodStats({ from, to, today, foodRows, waterRows, targets, wat
     d.protein += Number(r.protein) || 0
     d.carbs += Number(r.carbs) || 0
     d.fat += Number(r.fat) || 0
+    d.fiber += Number(r.fiber) || 0
+    let listed = false
+    for (const k of EXTRAS) {
+      if (r[k] == null) continue
+      d[k] += Number(r[k]) || 0
+      d.has[k] = true
+      listed = true
+    }
+    if (listed) d.listedKcal += Number(r.kcal) || 0
     d.n++
   }
   for (const r of waterRows || []) {
@@ -90,13 +100,18 @@ export function periodStats({ from, to, today, foodRows, waterRows, targets, wat
   const fed = done.filter((d) => d.n > 0)
   const watered = done.filter((d) => d.wn > 0)
   const avg = (rows, k) => (rows.length ? rows.reduce((s, d) => s + d[k], 0) / rows.length : 0)
+  // null when nothing logged in the period lists that nutrient.
+  const extra = Object.fromEntries(EXTRAS.map((k) => [k, fed.some((d) => d.has[k]) ? avg(fed, k) : null]))
+  const fedKcal = fed.reduce((s, d) => s + d.kcal, 0)
   const tp = targets?.protein
   const tk = targets?.kcal
   return {
     days,
     finishedDays: done.length,
     loggedDays: fed.length,
-    avg: { kcal: avg(fed, 'kcal'), protein: avg(fed, 'protein'), carbs: avg(fed, 'carbs'), fat: avg(fed, 'fat') },
+    avg: { kcal: avg(fed, 'kcal'), protein: avg(fed, 'protein'), carbs: avg(fed, 'carbs'), fat: avg(fed, 'fat'), fiber: avg(fed, 'fiber'), ...extra },
+    // Share of the logged calories that came from foods listing sugar, saturated fat or sodium.
+    extrasCoverage: fedKcal > 0 ? fed.reduce((s, d) => s + d.listedKcal, 0) / fedKcal : 0,
     proteinHits: tp > 0 ? fed.filter((d) => d.protein >= tp).length : null,
     kcalHits: tk > 0 ? fed.filter((d) => kcalOnTarget(d.kcal, tk, targets?.kcal_band)).length : null,
     waterDays: watered.length,

@@ -129,6 +129,29 @@ export function round1(n) {
   return Math.round((Number(n) || 0) * 10) / 10
 }
 
+// What a label lists beyond the macros, kept wherever fiber is: sugar and
+// saturated fat in grams, sodium in milligrams. null: the food doesn't say.
+export const EXTRAS = ['sugar', 'sat_fat', 'sodium']
+const roundExtra = (k, v) => (k === 'sodium' ? Math.round(v) : round1(v))
+// For `grams` of a food (whose values are per 100 g).
+export function extrasFor(food, grams) {
+  return Object.fromEntries(EXTRAS.map((k) => [k, food?.[k] != null ? roundExtra(k, (Number(food[k]) * grams) / 100) : null]))
+}
+// The ones a row has, times a factor; the ones it lacks are left out.
+export function scaledExtras(row, factor = 1) {
+  const out = {}
+  for (const k of EXTRAS) if (row?.[k] != null) out[k] = roundExtra(k, Number(row[k]) * factor)
+  return out
+}
+const dropExtras = (row) => {
+  const { sugar, sat_fat, sodium, ...rest } = row // eslint-disable-line no-unused-vars
+  return rest
+}
+const EXTRA_RE = /sugar|sat_fat|sodium/
+// Until the label nutrients migration runs the columns don't exist: writes
+// then leave them out and reads fall back to the older column list.
+const missingColumn = (error) => (error?.code === 'PGRST204' || error?.code === '42703') && EXTRA_RE.test(error.message || '')
+
 export function scaleMacros(per, grams) {
   const r = (Number(grams) || 0) / 100
   return {
@@ -231,6 +254,7 @@ export function foodLogRow({ uid, date, meal, food, lang, option, qty }) {
     unit_qty: option.kind === 'unit' ? q : null,
     ...m,
     fiber: food.fiber != null ? round1((Number(food.fiber) * grams) / 100) : null,
+    ...extrasFor(food, grams),
   }
 }
 
@@ -294,13 +318,20 @@ const dropSavedMeal = (row) => {
   const { saved_meal_id, ...rest } = row // eslint-disable-line no-unused-vars
   return rest
 }
+let noExtraColumns = false
 async function writeLogs(write, rows) {
   if (noFiberColumn) rows = rows.map(dropFiber)
+  if (noExtraColumns) rows = rows.map(dropExtras)
   if (noSavedMealColumn) rows = rows.map(dropSavedMeal)
   let res = await write(rows)
   if (res.error?.code === 'PGRST204' && /saved_meal_id/.test(res.error.message || '')) {
     noSavedMealColumn = true
     rows = rows.map(dropSavedMeal)
+    res = await write(rows)
+  }
+  if (missingColumn(res.error)) {
+    noExtraColumns = true
+    rows = rows.map(dropExtras)
     res = await write(rows)
   }
   if (res.error?.code === 'PGRST204' && /fiber/.test(res.error.message || '')) {
@@ -448,6 +479,7 @@ export function cloneLogs(rows, { uid, date, meal }) {
     carbs: r.carbs,
     fat: r.fat,
     fiber: r.fiber ?? null,
+    ...Object.fromEntries(EXTRAS.map((k) => [k, r[k] ?? null])),
     // A planned (coach) meal copied to another day is still that meal.
     ...(r.saved_meal_id ? { saved_meal_id: r.saved_meal_id } : {}),
   }))
@@ -563,6 +595,7 @@ export function mealItem(r) {
     carbs: r.carbs,
     fat: r.fat,
     fiber: r.fiber ?? null,
+    ...scaledExtras(r),
   }
 }
 
@@ -666,6 +699,7 @@ export function scaleItems(items, factor) {
     carbs: round1(it.carbs * f),
     fat: round1(it.fat * f),
     ...(it.fiber != null ? { fiber: round1(it.fiber * f) } : {}),
+    ...scaledExtras(it, f),
   }))
 }
 
@@ -676,7 +710,8 @@ export function scaleItems(items, factor) {
 // database is asked for a wide candidate set, which is ranked the same way.
 const FETCH_LIMIT = 200
 const RESULT_LIMIT = 30
-const FOOD_COLS = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+const FOOD_COLS_BASE = 'id,source,source_ref,barcode,name_he,name_en,brand,kcal,protein,carbs,fat,fiber,units,verified,created_by'
+let foodCols = `${FOOD_COLS_BASE},${EXTRAS.join(',')}`
 
 export { rankFoods }
 
@@ -698,13 +733,13 @@ export async function searchFoods(query, { uid, history } = {}) {
   const head = terms.map((alts) => alts[0]).join(' ')
   const raw = String(query).trim().replace(/[,()%_*"\\:]/g, '')
   const ask = () => {
-    let q = supabase.from('foods').select(FOOD_COLS)
+    let q = supabase.from('foods').select(foodCols)
     for (const alts of terms) q = q.or(alts.map((a) => `search_text.ilike.%${a}%`).join(','))
     return Promise.all([
       q.order('verified', { ascending: false }).order('source', { ascending: true }).limit(FETCH_LIMIT),
       supabase
         .from('foods')
-        .select(FOOD_COLS)
+        .select(foodCols)
         .or(`search_text.ilike."${head}%",search_text.ilike."% ${head}%",name_en.ilike."${raw}%"`)
         .limit(FETCH_LIMIT),
     ])
@@ -713,6 +748,7 @@ export async function searchFoods(query, { uid, history } = {}) {
   // Try once more when either failed; after that one answer alone is still
   // enough to show something.
   if (wide.error || starts.error) {
+    if (missingColumn(wide.error) || missingColumn(starts.error)) foodCols = FOOD_COLS_BASE
     await new Promise((r) => setTimeout(r, 400))
     ;[wide, starts] = await ask()
   }
@@ -730,7 +766,9 @@ export async function findFoodsByBarcode(code) {
 }
 
 export async function insertFood(food) {
-  const row = check(await supabase.from('foods').insert(food).select().single())
+  let res = await supabase.from('foods').insert(food).select().single()
+  if (missingColumn(res.error)) res = await supabase.from('foods').insert(dropExtras(food)).select().single()
+  const row = check(res)
   upsertCatalogFood(row)
   return row
 }
@@ -742,7 +780,7 @@ export async function approveFood(id) {
 }
 
 // A food typed from a label. Admin entries are the coach's and verified.
-export async function createLabelFood({ uid, isAdmin, lang, name, barcode, kcal, protein, carbs, fat, serving }) {
+export async function createLabelFood({ uid, isAdmin, lang, name, barcode, kcal, protein, carbs, fat, serving, fiber = null, sugar = null, sat_fat = null, sodium = null }) {
   const he = HEBREW.test(name)
   const food = {
     source: isAdmin ? 'coach' : 'user',
@@ -756,6 +794,10 @@ export async function createLabelFood({ uid, isAdmin, lang, name, barcode, kcal,
     protein: round1(protein),
     carbs: round1(carbs),
     fat: round1(fat),
+    fiber: fiber == null ? null : round1(fiber),
+    sugar: sugar == null ? null : round1(sugar),
+    sat_fat: sat_fat == null ? null : round1(sat_fat),
+    sodium: sodium == null ? null : Math.round(sodium),
     units: serving > 0 ? [{ he: 'מנה', en: 'serving', g: serving }] : [],
   }
   food.search_text = searchTextFor(food)
@@ -837,6 +879,10 @@ export function offToFood(p, code, uid) {
   const serving = numOrNull(p.serving_quantity) ?? parseGrams(p.serving_size)
   if (serving > 0) units.push({ he: 'מנה', en: 'serving', g: round1(serving) })
   const fiber = numOrNull(n.fiber_100g)
+  const sugar = numOrNull(n.sugars_100g)
+  const satFat = numOrNull(n['saturated-fat_100g'])
+  // Open Food Facts gives sodium and salt in grams; salt is 40% sodium.
+  const sodiumG = numOrNull(n.sodium_100g) ?? (numOrNull(n.salt_100g) != null ? numOrNull(n.salt_100g) * 0.4 : null)
   const food = {
     source: 'off',
     source_ref: code,
@@ -849,6 +895,9 @@ export function offToFood(p, code, uid) {
     carbs: round1(clamp(numOrNull(n.carbohydrates_100g) ?? 0, 0, 100)),
     fat: round1(clamp(numOrNull(n.fat_100g) ?? 0, 0, 100)),
     fiber: fiber == null ? null : round1(clamp(fiber, 0, 100)),
+    sugar: sugar == null ? null : round1(clamp(sugar, 0, 100)),
+    sat_fat: satFat == null ? null : round1(clamp(satFat, 0, 100)),
+    sodium: sodiumG == null ? null : Math.round(clamp(sodiumG * 1000, 0, 40000)),
     units,
     verified: false,
     created_by: uid,
