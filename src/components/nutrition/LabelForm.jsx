@@ -74,7 +74,10 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
     for (const [k, , max] of OPTIONAL) {
       const v = optional(k)
       if (v == null) continue
-      if (!(v >= 0 && v <= max)) return setError(t('nutrition.outOfRange'))
+      if (!(v >= 0 && v <= max)) {
+        setMore(true) // show the field that is wrong
+        return setError(t('nutrition.outOfRange'))
+      }
       vals[k] = v
     }
     setBusy(true)

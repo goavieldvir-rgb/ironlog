@@ -147,13 +147,18 @@ function Averages({ stats, targets, waterGoal }) {
       <AvgRow tone="protein" label={t('nutrition.protein')} value={avg.protein} target={targets?.protein} unit={g} big targetDigits={1} />
       <AvgRow tone="kcal" label={t('nutrition.calories')} value={avg.kcal} target={targets?.kcal} unit={k} />
 
-      <button
-        type="button"
+      {/* A div, not a button: it holds the macro cells and their bars. */}
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return
+          e.preventDefault()
+          setOpen((o) => !o)
+        }}
         aria-expanded={open}
-        aria-controls="avg-more-nutrients"
-        aria-label={t('nutrition.moreNutrients')}
-        className="relative grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4 pb-5 text-start press"
+        className="relative grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4 pb-5 cursor-pointer press"
       >
         {[
           ['carbs', t('nutrition.carbs'), avg.carbs, targets?.carbs],
@@ -181,10 +186,11 @@ function Averages({ stats, targets, waterGoal }) {
           </div>
         ))}
         <ChevronDown size={16} aria-hidden="true" className={`absolute bottom-0 inset-x-0 mx-auto text-chalkdim transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
-      </button>
+        <span className="sr-only">{t('nutrition.moreNutrients')}</span>
+      </div>
 
       {open && (
-        <div id="avg-more-nutrients" className="flex flex-col gap-2.5 -mt-1">
+        <div className="flex flex-col gap-2.5 -mt-1">
           {more.map(([key, label, v, unit, target]) => (
             <div key={key} className="flex items-baseline justify-between gap-3">
               <ToneLabel>{label}</ToneLabel>

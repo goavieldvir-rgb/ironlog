@@ -92,7 +92,9 @@ async function fetchStamp() {
   ])
   if (error) throw error
   if (newest.error) throw newest.error
-  return `${count}|${newest.data?.[0]?.created_at || ''}`
+  // v2: sugar, saturated fat and sodium were filled in on existing rows, which
+  // neither the count nor the newest row shows; the suffix refetches once.
+  return `${count}|${newest.data?.[0]?.created_at || ''}|v2`
 }
 
 // One request, tried again once: a busy database can drop a single page.
@@ -116,11 +118,14 @@ async function fetchAll() {
   const worker = async () => {
     while (next < starts.length && !failed) {
       const i = next++
-      const page = () => supabase.from('foods').select(cols).order('id').range(starts[i], starts[i] + PAGE - 1)
-      res[i] = await attempt(page)
-      if (res[i].error?.code === '42703' && cols !== COLS_BASE) {
+      const page = (c) => () => supabase.from('foods').select(c).order('id').range(starts[i], starts[i] + PAGE - 1)
+      const asked = cols
+      res[i] = await attempt(page(asked))
+      // Several pages are in flight at once: each one that asked for the
+      // missing columns asks again without them.
+      if (res[i].error?.code === '42703' && asked !== COLS_BASE) {
         cols = COLS_BASE
-        res[i] = await attempt(page)
+        res[i] = await attempt(page(COLS_BASE))
       }
       if (res[i].error) {
         failed = true
