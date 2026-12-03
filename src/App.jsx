@@ -23,6 +23,7 @@ import DeleteAccountInfo from './components/DeleteAccountInfo.jsx'
 import Reports from './components/Reports.jsx'
 import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
+import ConnectionWait from './components/ConnectionWait.jsx'
 // Screens that aren't on the way to logging a workout load on demand, so
 // launch only waits for what the first screen needs. Charts (recharts) are
 // the bulk of what this keeps out.
@@ -84,7 +85,7 @@ function showLanding(pathname, linkProblem) {
 }
 
 export default function App() {
-  const { user, loading, recovery, needsCode, hasTwoStep } = useAuth()
+  const { user, loading, unreachable, recovery, needsCode, hasTwoStep } = useAuth()
   const { isAdmin, profile, loadingProfile, removed } = useAdmin()
   const { t } = useLanguage()
   const location = useLocation()
@@ -118,7 +119,7 @@ export default function App() {
     }
   }, [user])
 
-  if (loading) return <ScreenLoader />
+  if (loading) return unreachable ? <ConnectionWait /> : <ScreenLoader />
 
   // The privacy notice has to be readable before anyone signs in.
   if (!user && location.pathname === '/privacy') return <Privacy standalone />

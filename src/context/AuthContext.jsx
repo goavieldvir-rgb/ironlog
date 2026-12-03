@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase, isPasswordRecovery, clearPasswordRecovery, signupRedirect } from '../supabase.js'
 import { removeDeviceReminder } from '../lib/push.js'
 import { clearAllDrafts } from '../lib/draft.js'
@@ -7,6 +8,11 @@ import { logSession, clearCollectionCache } from '../lib/db.js'
 import { assurance } from '../lib/mfa.js'
 
 const AuthContext = createContext(null)
+
+// How long the saved sign-in may take to come back before the launch screen
+// gives way to a "can't connect" screen, and how often it is tried again.
+const SLOW_START_MS = 8000
+const RETRY_MS = 5000
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -19,21 +25,75 @@ export function AuthProvider({ children }) {
   const [mfa, setMfa] = useState(null)
   const [authEvents, setAuthEvents] = useState(0)
 
+  // True while someone has a saved sign-in on this phone but the sign-in
+  // service can't be reached to renew it (it has expired, so no data can be
+  // read yet). The app keeps trying by itself rather than showing the login
+  // form, where a password would fail for the same reason.
+  const [unreachable, setUnreachable] = useState(false)
+  const [retryNow, setRetryNow] = useState(() => () => {})
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      setRecovery(isPasswordRecovery())
-      setLoading(false)
-    })
+    let stopped = false
+    let retry
+    let settled = false
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const settle = (session) => {
+      settled = true
+      clearTimeout(retry)
+      clearTimeout(slow)
       setUser(session?.user ?? null)
       setRecovery(isPasswordRecovery())
+      setUnreachable(false)
+      setLoading(false)
+    }
+
+    const check = () => {
+      clearTimeout(retry)
+      supabase.auth
+        .getSession()
+        // Anything unexpected: the login form, as before.
+        .catch(() => ({ data: { session: null }, error: null }))
+        .then(({ data, error }) => {
+          if (stopped) return
+          const session = data?.session ?? null
+          // Only a saved sign-in is ever renewed, so this error means there is
+          // one and the server didn't answer (offline, or the service is
+          // down). Supabase keeps the saved sign-in in that case. A sign-in
+          // the server refused is removed instead and comes back as plain
+          // "no session".
+          if (!session && error && isAuthRetryableFetchError(error)) {
+            // Signed in meanwhile (the listener below): nothing to wait for.
+            if (settled) return
+            setUnreachable(true)
+            retry = setTimeout(check, RETRY_MS)
+            return
+          }
+          settle(session)
+        })
+    }
+
+    // The first try can hang for most of a minute when the service is down.
+    const slow = setTimeout(() => {
+      if (!stopped && !settled) setUnreachable(true)
+    }, SLOW_START_MS)
+
+    setRetryNow(() => check)
+    check()
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      // The start-up report of "nobody signed in" is left to the check above,
+      // which can tell a real sign-out from a server that didn't answer.
+      if (event === 'INITIAL_SESSION' && !session) return
+      settle(session)
       setAuthEvents((n) => n + 1)
-      setLoading(false)
     })
 
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      stopped = true
+      clearTimeout(retry)
+      clearTimeout(slow)
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
   // Read outside the auth callback: calling Supabase from inside it can stall.
@@ -60,6 +120,23 @@ export function AuthProvider({ children }) {
       ? { uid: user.id, email: user.email, displayName: user.user_metadata?.full_name || '', createdAt: user.created_at || null }
       : null,
     loading: loading || (!!user && !mfa),
+    // Still on the launch screen because the server isn't answering.
+    unreachable: loading && unreachable,
+    retryNow,
+    // Gives up on the saved sign-in and shows the login form. Signing out
+    // the usual way asks the server first, which is the thing not answering,
+    // so this phone's copy is dropped directly and the app starts over.
+    // Unfinished workouts stay: they are kept per account.
+    forgetSavedLogin: () => {
+      const key = supabase.auth.storageKey
+      try {
+        if (key) {
+          localStorage.removeItem(key)
+          localStorage.removeItem(`${key}-user`)
+        }
+      } catch { /* storage unavailable */ }
+      window.location.reload()
+    },
     recovery,
     mfa,
     // Signed in with the password but not yet with the authenticator code.
