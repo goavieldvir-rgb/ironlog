@@ -1,8 +1,12 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
+
 // Maps a Supabase auth error to a translated, user-friendly message. Matches on
 // the stable error code first and falls back to the English message text.
 export function friendlyAuthError(err, t, fallbackKey = 'login.errorGeneric') {
   const code = err?.code || ''
   const msg = err?.message || ''
+  // No answer from the server (offline, or the sign-in service is down).
+  if (isAuthRetryableFetchError(err)) return t('login.errorUnreachable')
   if (code === 'invalid_credentials' || msg.includes('Invalid login credentials')) return t('login.errorBadCredentials')
   if (code === 'user_already_exists' || code === 'email_exists' || msg.includes('User already registered')) return t('login.errorAlreadyRegistered')
   if (/invitation only/i.test(msg)) return t('login.errorInviteOnly')
