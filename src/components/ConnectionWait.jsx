@@ -31,12 +31,14 @@ export default function ConnectionWait() {
       <div className="w-full max-w-sm mx-auto flex">
         <BrandMark />
       </div>
-      <div className="flex-1 w-full max-w-sm mx-auto flex flex-col justify-center gap-4 text-center" role="status">
+      <div className="flex-1 w-full max-w-sm mx-auto flex flex-col justify-center gap-4 text-center">
         <div className="mx-auto w-24">
           <Loader />
         </div>
-        <h1 className="text-[22px] font-semibold text-chalk">{t('connection.title')}</h1>
-        <p className="text-[15px] leading-relaxed text-chalkdim">{t('connection.body')}</p>
+        <div role="status" className="flex flex-col gap-4">
+          <h1 className="text-[22px] font-semibold text-chalk">{t('connection.title')}</h1>
+          <p className="text-[15px] leading-relaxed text-chalkdim">{t('connection.body')}</p>
+        </div>
         <Button onClick={retry} disabled={trying} className="mt-2 w-full">
           {t('connection.retry')}
         </Button>

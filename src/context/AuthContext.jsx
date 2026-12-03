@@ -65,6 +65,8 @@ export function AuthProvider({ children }) {
             // Signed in meanwhile (the listener below): nothing to wait for.
             if (settled) return
             setUnreachable(true)
+            // One chain only, even when Try again overlapped an earlier try.
+            clearTimeout(retry)
             retry = setTimeout(check, RETRY_MS)
             return
           }
