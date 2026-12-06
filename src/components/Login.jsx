@@ -152,7 +152,7 @@ export default function Login({ linkProblem }) {
               type="button"
               onClick={() => setLang(code)}
               aria-pressed={lang === code}
-              className={`min-w-[40px] min-h-[32px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-[#2A2A2E] text-chalk' : 'text-chalkdim'}`}
+              className={`min-w-[40px] min-h-[32px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-[#2F363A] text-chalk' : 'text-chalkdim'}`}
             >
               {label}
             </button>
@@ -215,7 +215,7 @@ export default function Login({ linkProblem }) {
                     role="tab"
                     aria-selected={mode === m}
                     onClick={() => switchMode(m)}
-                    className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${mode === m ? 'bg-[#2A2A2E] text-chalk' : 'text-chalkdim'}`}
+                    className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${mode === m ? 'bg-[#2F363A] text-chalk' : 'text-chalkdim'}`}
                   >
                     {label}
                   </button>

@@ -8,13 +8,13 @@
        accent-coloured words on the dark background (brand.js sets all three
        for a coach's color). */
     --accent: 255 91 58;
-    --accent-fg: 11 11 12;
+    --accent-fg: 10 11 12;
     --accent-text: 255 91 58;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   }
   html {
-    background-color: #0B0B0C;
+    background-color: #0A0B0C;
     overscroll-behavior: none;
     touch-action: manipulation;
     overflow-x: clip;
@@ -43,7 +43,7 @@
   }
   ::selection {
     background-color: rgb(var(--accent) / 0.35);
-    color: #F2F2EF;
+    color: #EDEAE3;
   }
   * {
     @apply border-line;
@@ -281,14 +281,14 @@
      this a sideways-scrolling box gets the browser's bright white one. */
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #3A3A40 transparent;
+    scrollbar-color: #4A5256 transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
     height: 6px;
     width: 6px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #3A3A40;
+    background: #4A5256;
     border-radius: 4px;
   }
 }

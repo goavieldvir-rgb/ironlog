@@ -205,7 +205,7 @@ export default function History() {
             aria-selected={tab === o.id}
             onClick={() => setTab(o.id)}
             className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${
-              tab === o.id ? 'bg-[#2A2A2E] text-chalk' : 'bg-transparent text-chalkdim'
+              tab === o.id ? 'bg-[#2F363A] text-chalk' : 'bg-transparent text-chalkdim'
             }`}
           >
             {o.label}
@@ -303,7 +303,7 @@ export default function History() {
                     </Link>
                   )}
                   <Link to={`/history/${s.id}`} tabIndex={-1} aria-hidden="true" className="shrink-0 self-stretch inline-flex items-center pe-2">
-                    <ForwardChevron size={16} strokeWidth={2} className="text-[#5E5E64]" />
+                    <ForwardChevron size={16} strokeWidth={2} className="text-[#5E686D]" />
                   </Link>
                 </div>
               )

@@ -123,7 +123,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         aria-label={label}
         // Suggestions (placeholders) are lighter than typed values so a
         // number that is only a suggestion never reads as logged.
-        className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-[#8E8E94] placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
+        className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-[#8D979B] placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
           adorn ? '!pe-6' : ''
         } ${done ? '!bg-transparent' : ''}`}
       />
@@ -499,7 +499,7 @@ export default function SessionEntryCard({
       label={`${t('sessionCard.moreSetActions')} ${setLabels[j]}`}
       align="start"
       triggerClassName={`hit press num text-[15px] leading-none font-medium min-h-[44px] w-7 inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] hover:text-chalk ${
-        isWarmup(entry.sets[j]) ? 'text-[#8E8E94]' : 'text-chalkdim'
+        isWarmup(entry.sets[j]) ? 'text-[#8D979B]' : 'text-chalkdim'
       }`}
       trigger={
         <>
@@ -564,7 +564,7 @@ export default function SessionEntryCard({
         aria-pressed={done}
         aria-label={doneLabel}
         className={`press justify-self-center w-11 h-11 rounded-[11px] border-[1.5px] flex items-center justify-center transition-[background-color,border-color] duration-150 ${
-          done ? 'bg-accent border-transparent' : 'border-[#3A3A40]'
+          done ? 'bg-accent border-transparent' : 'border-[#4A5256]'
         }`}
       >
         <Check size={18} strokeWidth={2.6} className={`text-onaccent transition-[opacity,transform] duration-150 ${done ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`} />

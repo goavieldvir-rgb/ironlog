@@ -62,7 +62,7 @@ export default function OverflowMenu({ label, items, trigger, triggerClassName, 
         <div
           ref={menuRef}
           role="menu"
-          className={`absolute ${align === 'start' ? 'start-0' : 'end-0'} z-30 min-w-[13rem] max-w-[16rem] rounded-[14px] bg-[#232326] py-1 shadow-[0_16px_40px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.4)] ${
+          className={`absolute ${align === 'start' ? 'start-0' : 'end-0'} z-30 min-w-[13rem] max-w-[16rem] rounded-[14px] bg-[#262C30] py-1 shadow-[0_16px_40px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.4)] ${
             up ? 'bottom-full mb-1' : 'top-full mt-1'
           }`}
         >

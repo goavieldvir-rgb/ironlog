@@ -5,12 +5,12 @@ export default {
     extend: {
       colors: {
         // One neutral ladder, separated by lightness instead of borders.
-        ink: '#0B0B0C',
-        surface: '#151517',
-        surface2: '#1E1E21',
-        chalk: '#F2F2EF',
-        chalkdim: '#A3A3A8',
-        line: '#26262A',
+        ink: '#0A0B0C',
+        surface: '#1A1F22',
+        surface2: '#252B2F',
+        chalk: '#EDEAE3',
+        chalkdim: '#A2AAAE',
+        line: '#2F363A',
         // The single accent. It lives in index.css as --accent so the whole
         // app changes colour from one place (src/theme.js mirrors it for charts).
         accent: 'rgb(var(--accent) / <alpha-value>)',
@@ -26,9 +26,9 @@ export default {
         ironbtn: '#C42B31',
         ironsoft: '#3B1719',
         // Categories are told apart by their words, not by colour.
-        cardio: '#8A8A90',
-        cardiotext: '#A3A3A8',
-        cardiosoft: '#1E1E21',
+        cardio: '#8D979B',
+        cardiotext: '#A2AAAE',
+        cardiosoft: '#252B2F',
         good: '#4CAF7D',
         // good is too light for a chalk label (2.3:1); this one is 4.8:1.
         goodbtn: '#287548',

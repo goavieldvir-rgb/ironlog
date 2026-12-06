@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { PageLoader } from './Loading.jsx'
 import PendingSync from './PendingSync.jsx'
-import { Dumbbell, LayoutDashboard, ListChecks, History, Library, LogOut, X, Users, UserCheck, BarChart3, Scale, FileText, HelpCircle, CircleUser, Bell, Apple, Home, Ellipsis, MessageSquare } from 'lucide-react'
+import { LogOut, X, UserCheck } from 'lucide-react'
+import Wordmark from './Wordmark.jsx'
+import { TodayIcon, ProgramsIcon, ExercisesIcon, HistoryIcon, ProgressIcon, WeightIcon, SummaryIcon, PeopleIcon, NutritionIcon, MessagesIcon, NotificationsIcon, AccountIcon, HelpIcon, MoreIcon } from './PageIcons.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -15,19 +17,20 @@ import { useMessagesState } from '../lib/messages.js'
 const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people' }
 
 const links = [
-  { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/routines', labelKey: 'nav.routines', icon: ListChecks },
-  { to: '/exercises', labelKey: 'nav.exercises', icon: Library },
-  { to: '/history', labelKey: 'nav.history', icon: History },
-  { to: '/stats', labelKey: 'nav.stats', icon: BarChart3 },
-  { to: '/weight', labelKey: 'nav.weight', icon: Scale },
-  { to: '/summary', labelKey: 'nav.summary', icon: FileText },
+  { to: '/', labelKey: 'nav.dashboard', icon: TodayIcon, end: true },
+  { to: '/routines', labelKey: 'nav.routines', icon: ProgramsIcon },
+  { to: '/exercises', labelKey: 'nav.exercises', icon: ExercisesIcon },
+  { to: '/history', labelKey: 'nav.history', icon: HistoryIcon },
+  { to: '/stats', labelKey: 'nav.stats', icon: ProgressIcon },
+  { to: '/weight', labelKey: 'nav.weight', icon: WeightIcon },
+  { to: '/summary', labelKey: 'nav.summary', icon: SummaryIcon },
 ]
 
 export default function Layout() {
   const { user, logout } = useAuth()
   const { isAdmin, nutritionAllowed, actingAs, setActingAs, brand } = useAdmin()
-  const logoMark = brand?.logo ? <img src={brand.logo} alt="" className="w-7 h-7 rounded-md object-cover" /> : <Dumbbell className="text-irontext" size={22} strokeWidth={2.5} />
+  // A coach's own logo shows beside the Omes wordmark; without one, the wordmark stands alone.
+  const logoMark = brand?.logo ? <img src={brand.logo} alt="" className="w-7 h-7 rounded-md object-cover" /> : null
   const { t, lang, setLang } = useLanguage()
   const { enabled: messagesOn, unread: unreadMessages } = useMessagesState()
   // Where the unread count shows: People for the coach, Messages (under More
@@ -73,11 +76,11 @@ export default function Layout() {
 
   const navLinks = [
     ...links,
-    ...(isAdmin ? [{ to: '/people', labelKey: 'nav.people', icon: Users }] : []),
-    ...(nutritionAllowed ? [{ to: '/nutrition', labelKey: 'nav.nutrition', icon: Apple }] : []),
+    ...(isAdmin ? [{ to: '/people', labelKey: 'nav.people', icon: PeopleIcon }] : []),
+    ...(nutritionAllowed ? [{ to: '/nutrition', labelKey: 'nav.nutrition', icon: NutritionIcon }] : []),
   ]
   // Desktop only: phones reach Messages from More.
-  const desktopLinks = messagesOn ? [...navLinks, { to: '/messages', labelKey: 'messages.nav', icon: MessageSquare }] : navLinks
+  const desktopLinks = messagesOn ? [...navLinks, { to: '/messages', labelKey: 'messages.nav', icon: MessagesIcon }] : navLinks
 
   // Computer header: when the links don't fit with their words (a coach has
   // ten or more, and Hebrew words are longer), they drop to icons with the
@@ -115,16 +118,16 @@ export default function Layout() {
   // The four destinations used every day, plus More for everything else.
   // Nutrition takes the second slot only for people whose coach turned it on.
   const tabs = [
-    { to: '/', labelKey: 'nav.today', icon: Home, end: true },
+    { to: '/', labelKey: 'nav.today', icon: TodayIcon, end: true },
     // A coach's daily work is their people, so it takes the second slot;
     // their own routines and nutrition move under More.
     isAdmin
-      ? { to: '/people', labelKey: 'nav.people', icon: Users }
+      ? { to: '/people', labelKey: 'nav.people', icon: PeopleIcon }
       : nutritionAllowed
-      ? { to: '/nutrition', labelKey: 'nav.nutritionTab', icon: Apple }
-      : { to: '/routines', labelKey: 'nav.routines', icon: ListChecks },
-    { to: '/history', labelKey: 'nav.history', icon: History },
-    { to: '/stats', labelKey: 'nav.progress', icon: BarChart3 },
+      ? { to: '/nutrition', labelKey: 'nav.nutritionTab', icon: NutritionIcon }
+      : { to: '/routines', labelKey: 'nav.routines', icon: ProgramsIcon },
+    { to: '/history', labelKey: 'nav.history', icon: HistoryIcon },
+    { to: '/stats', labelKey: 'nav.progress', icon: ProgressIcon },
   ]
   const tabPaths = new Set(tabs.map((tab) => tab.to))
   const showTabs = !inWorkout
@@ -170,12 +173,12 @@ export default function Layout() {
           {inWorkout ? (
             <div className="flex items-center gap-2 shrink-0">
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Omes</span>
+              <Wordmark height={15} className="text-chalk" />
             </div>
           ) : (
             <NavLink to="/" className="flex items-center gap-2 shrink-0" aria-label={t('nav.dashboard')}>
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Omes</span>
+              <Wordmark height={15} className="text-chalk" />
             </NavLink>
           )}
 
@@ -191,12 +194,12 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[l.to]}
                 title={compactNav ? t(l.labelKey) : undefined}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 ${compactNav ? 'px-2' : 'px-2.5'} py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
+                  `group flex items-center gap-1.5 ${compactNav ? 'px-2' : 'px-2.5'} py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim hover:text-chalk'
                   }`
                 }
               >
-                <l.icon size={16} className="shrink-0" />
+                <l.icon size={20} className="shrink-0 opacity-[0.55] group-aria-[current=page]:opacity-100" />
                 <span className={compactNav ? 'sr-only' : undefined}>{t(l.labelKey)}</span>
                 {l.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} />}
               </NavLink>
@@ -219,21 +222,21 @@ export default function Layout() {
               className="text-chalkdim hover:text-brass transition-colors p-2 rounded-md hover:bg-surface2"
               title={t('nav.notifications')} aria-label={t('nav.notifications')}
             >
-              <Bell size={18} />
+              <NotificationsIcon size={20} />
             </NavLink>
             <NavLink
               to="/help"
               className="text-chalkdim hover:text-brass transition-colors p-2 rounded-md hover:bg-surface2"
               title={t('layout.howItWorks')} aria-label={t('layout.howItWorks')}
             >
-              <HelpCircle size={18} />
+              <HelpIcon size={20} />
             </NavLink>
             <NavLink
               to="/account"
               className="flex items-center text-chalkdim text-sm hover:text-brass transition-colors p-2 2xl:p-0 rounded-md hover:bg-surface2 2xl:hover:bg-transparent"
               title={t('nav.account')}
             >
-              <CircleUser size={18} className="2xl:hidden" aria-hidden="true" />
+              <AccountIcon size={20} className="2xl:hidden" />
               <span className="sr-only 2xl:hidden">{t('nav.account')}</span>
               <span className="hidden 2xl:block max-w-[10rem] truncate">{user?.displayName || user?.email}</span>
             </NavLink>
@@ -300,12 +303,12 @@ export default function Layout() {
                   end={l.end}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                    `group flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
                       isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                     }`
                   }
                 >
-                  <l.icon size={18} />
+                  <l.icon size={22} className="opacity-[0.55] group-aria-[current=page]:opacity-100" />
                   {t(l.labelKey)}
                 </NavLink>
               ))}
@@ -314,12 +317,12 @@ export default function Layout() {
                   to="/messages"
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                    `group flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
                       isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                     }`
                   }
                 >
-                  <MessageSquare size={16} /> {t('messages.nav')}
+                  <MessagesIcon size={22} className="opacity-[0.55] group-aria-[current=page]:opacity-100" /> {t('messages.nav')}
                   <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} />
                 </NavLink>
               )}
@@ -327,34 +330,34 @@ export default function Layout() {
                 to="/notifications"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `group flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
               >
-                <Bell size={16} /> {t('nav.notifications')}
+                <NotificationsIcon size={22} className="opacity-[0.55] group-aria-[current=page]:opacity-100" /> {t('nav.notifications')}
               </NavLink>
               <NavLink
                 to="/account"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `group flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
               >
-                <CircleUser size={16} /> {t('nav.account')}
+                <AccountIcon size={22} className="opacity-[0.55] group-aria-[current=page]:opacity-100" /> {t('nav.account')}
               </NavLink>
               <NavLink
                 to="/help"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `group flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
               >
-                <HelpCircle size={16} /> {t('nav.help')}
+                <HelpIcon size={22} className="opacity-[0.55] group-aria-[current=page]:opacity-100" /> {t('nav.help')}
               </NavLink>
               <button
                 onClick={toggleLang}
@@ -392,7 +395,7 @@ export default function Layout() {
           <nav
             data-tour="tabs"
             aria-label={t('nav.tabs')}
-            className="md:hidden fixed inset-x-4 z-30 h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-[#242428]/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.5)]"
+            className="md:hidden fixed inset-x-4 z-30 h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-[#262C30]/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.5)]"
             style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
           >
             {tabs.map((tab) => (
@@ -402,13 +405,13 @@ export default function Layout() {
                 end={tab.end}
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
-                  `press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium transition-colors duration-150 ${
-                    isActive ? 'bg-white/[0.08] text-chalk' : 'text-[#8A8A90]'
+                  `group press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium transition-colors duration-150 ${
+                    isActive ? 'bg-white/[0.08] text-chalk' : 'text-[#8D979B]'
                   }`
                 }
               >
                 <span className="relative">
-                  <tab.icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                  <tab.icon size={24} className="opacity-[0.55] group-aria-[current=page]:opacity-100 transition-opacity duration-150" />
                   {tab.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
                 </span>
                 <span className="truncate max-w-full px-1">{t(tab.labelKey)}</span>
@@ -420,10 +423,10 @@ export default function Layout() {
               data-tour="tab-more"
               aria-expanded={open}
               aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-[#8A8A90]"
+              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-[#8D979B]"
             >
               <span className="relative">
-                <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />
+                <MoreIcon size={24} className="opacity-[0.55]" />
                 {!isAdmin && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
               </span>
               <span>{t('nav.more')}</span>
@@ -444,7 +447,7 @@ function CountBadge({ n, label, corner = false }) {
       role="img"
       aria-label={label(n)}
       className={`num inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-onaccent text-[11px] font-bold leading-none ${
-        corner ? 'absolute -top-1.5 -end-2.5 ring-2 ring-[#242428]' : ''
+        corner ? 'absolute -top-1.5 -end-2.5 ring-2 ring-[#262C30]' : ''
       }`}
     >
       {n > 99 ? '99+' : n}

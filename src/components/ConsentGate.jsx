@@ -9,6 +9,7 @@ import { Button, Card, Field } from './ui.jsx'
 import { useMyCoach } from '../lib/myCoach.js'
 import { PrivacySections } from './Privacy.jsx'
 import { ScreenLoader } from './Loading.jsx'
+import Wordmark from './Wordmark.jsx'
 
 const CHECK_TIMEOUT_MS = 8000
 
@@ -175,7 +176,7 @@ export default function ConsentGate({ uid, children }) {
         <div>
           {/* A way out of this screen: the wrong account, or the wrong language. */}
           <div className="flex items-center justify-between gap-3 mb-1">
-            <div className="eyebrow">Omes</div>
+            <Wordmark height={13} className="text-chalkdim" />
             <div className="flex items-center gap-1">
               <button
                 type="button"

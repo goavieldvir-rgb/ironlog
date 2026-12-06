@@ -13,8 +13,8 @@ export function accentNow(name = '--accent', fallback = ACCENT) {
   return '#' + m.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase()
 }
 export const DANGER = '#E5484D'
-export const CHALK = '#F2F2EF'
-export const CHALKDIM = '#A3A3A8'
-export const MUTED = '#3A3A40'
-export const GRID = '#26262A'
-export const SURFACE = '#151517'
+export const CHALK = '#EDEAE3'
+export const CHALKDIM = '#A2AAAE'
+export const MUTED = '#4A5256'
+export const GRID = '#2F363A'
+export const SURFACE = '#1A1F22'

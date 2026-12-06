@@ -43,7 +43,7 @@ export default function UpdateBanner() {
         type="button"
         disabled={busy}
         onClick={() => { setBusy(true); reloadToNewVersion() }}
-        className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#232326] text-chalk ps-3 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+        className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#262C30] text-chalk ps-3 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
       >
         <RefreshCw size={16} strokeWidth={2.5} className={busy ? 'animate-spin motion-reduce:animate-none' : ''} />
         <span>{t('feedback.updateReady')}</span>
