@@ -325,7 +325,7 @@ function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
   const logo = WORDMARK === 'Omes'
   // A long coach name first shrinks (to 70%), then is cut with an ellipsis.
   const base = size
-  const dotW = () => Math.round(size * 0.3) + Math.round(size * 0.24)
+  const dotW = () => (logo ? Math.round((113 * wmCap(size)) / WM.cap) : Math.round(size * 0.3) + Math.round(size * 0.24))
   const nameW = () => (logo ? wmWidth(size) : ctx.measureText(WORDMARK).width)
   setFont(ctx, 600, size, -0.02)
   while (size > Math.round(base * 0.7) && dotW() + nameW() > maxW) {
@@ -334,8 +334,12 @@ function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
   }
   const word = logo ? WORDMARK : fit(ctx, WORDMARK, maxW - dotW())
   const tw = logo ? wmWidth(size) : ctx.measureText(word).width
-  const d = Math.round(size * 0.3) // dot diameter
-  const gap = Math.round(size * 0.24)
+  // The Omes wordmark carries its dot the way the brand does: a full stop on
+  // the baseline after the S (44 of the 420-unit cap in radius, 25 clear of
+  // the S). A coach's name keeps the dot in front of it.
+  const k = wmCap(size) / WM.cap
+  const d = logo ? Math.round(88 * k) : Math.round(size * 0.3) // dot diameter
+  const gap = logo ? Math.round(25 * k) : Math.round(size * 0.24)
   const total = d + gap + tw
   const left = rtl ? x - total : x
   passes(() => {
@@ -344,12 +348,13 @@ function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
       if (FX?.shadow) setShadow(ctx, FX.shadow.color, FX.shadow.blur, FX.shadow.y)
       ctx.fillStyle = C.accent
       ctx.beginPath()
-      ctx.arc(left + d / 2, y - Math.round(size * 0.34), d / 2, 0, Math.PI * 2)
+      if (logo) ctx.arc(left + tw + gap + d / 2, y - d / 2, d / 2, 0, Math.PI * 2)
+      else ctx.arc(left + d / 2, y - Math.round(size * 0.34), d / 2, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
     }
     if (logo) {
-      putWordmark(ctx, left + d + gap, y, size, color)
+      putWordmark(ctx, left, y, size, color)
       return
     }
     // A Hebrew name reads right to left; it still starts after the dot.

@@ -271,7 +271,10 @@
     width: 100%;
     height: 100%;
     border: 1.5px solid rgb(var(--accent));
-    animation: sc-ring calc(620ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+    /* Unseen until the dot lands: only the forwards fill, so the wait before
+       it starts shows nothing. */
+    opacity: 0;
+    animation: sc-ring calc(620ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) forwards;
   }
   .sc-roll {
     display: inline-grid;
