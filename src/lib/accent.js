@@ -15,7 +15,7 @@ export const PALETTE = {
   purple: '124 58 237',
   pink: '244 114 182',
   grey: '142 142 150',
-  mono: '242 242 239',
+  mono: '237 234 227',
 }
 
 const DEFAULT_ACCENT = PALETTE.ember

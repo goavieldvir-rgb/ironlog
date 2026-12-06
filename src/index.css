@@ -184,6 +184,109 @@
     border: 1.5px solid rgb(var(--accent));
     animation: jumpring 420ms ease-out forwards;
   }
+  /* A streak that was just filled (Home, see StreakFx.jsx): a dot drops
+     onto its icon, which turns from dim to accent with a small pop and sends
+     out one soft ring, then the number rolls up. Same fall as the launch
+     screen's dot (il-drop). --sc-delay staggers the second streak;
+     --sc-slow (1 by default) stretches it for a slow-motion look. */
+  @keyframes sc-dot {
+    0% {
+      transform: translateY(-16px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+    }
+    18% {
+      opacity: 1;
+    }
+    84% {
+      transform: none;
+      opacity: 1;
+      animation-timing-function: var(--ease-out);
+    }
+    100% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+  }
+  @keyframes sc-icon {
+    0%,
+    34.9% {
+      color: rgb(162 170 174 / 0.6);
+      transform: scale(1);
+    }
+    35% {
+      color: rgb(var(--accent));
+      transform: scale(1);
+      animation-timing-function: var(--ease-out);
+    }
+    54% {
+      transform: scale(1.25);
+      animation-timing-function: var(--ease-out);
+    }
+    100% {
+      color: rgb(var(--accent));
+      transform: scale(1);
+    }
+  }
+  @keyframes sc-ring {
+    from {
+      transform: scale(0.9);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(2.3);
+      opacity: 0;
+    }
+  }
+  @keyframes sc-out {
+    to {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes sc-in {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+  .sc-icon {
+    animation: sc-icon calc(960ms * var(--sc-slow, 1)) linear var(--sc-delay, 0ms) both;
+  }
+  .sc-dot,
+  .sc-ring {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+  .sc-dot {
+    width: 5px;
+    height: 5px;
+    background: rgb(var(--accent));
+    animation: sc-dot calc(400ms * var(--sc-slow, 1)) linear var(--sc-delay, 0ms) both;
+  }
+  .sc-ring {
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid rgb(var(--accent));
+    animation: sc-ring calc(620ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+  }
+  .sc-roll {
+    display: inline-grid;
+    overflow: hidden;
+  }
+  .sc-out,
+  .sc-in {
+    grid-area: 1 / 1;
+  }
+  .sc-out {
+    animation: sc-out calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+  }
+  .sc-in {
+    animation: sc-in calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+  }
   /* Skeleton blocks (src/components/Loading.jsx): a slow, shallow pulse,
      no shimmer, so a wait reads as calm rather than busy. */
   .skeleton {
@@ -219,9 +322,18 @@
     .jump-pill,
     .jump-glow,
     .jump-leave,
-    .jump-leave::after {
+    .jump-leave::after,
+    .sc-icon,
+    .sc-dot,
+    .sc-ring,
+    .sc-out,
+    .sc-in {
       animation: none;
       transition: none;
+    }
+    .sc-dot,
+    .sc-ring {
+      display: none;
     }
   }
   /* Grows a control's touch area to 44x44 without changing its layout. */

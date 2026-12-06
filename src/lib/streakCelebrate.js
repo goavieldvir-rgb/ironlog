@@ -1,0 +1,112 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+
+// The little celebration on Home when a streak gets filled for the first
+// time in its day (food) or week (workouts). It plays once per fill: what
+// was last seen is kept per account in localStorage under
+// `omes:streak-seen:<uid>`, as
+//   { food: 'YYYY-MM-DD',  foodOpen: 'YYYY-MM-DD',  foodN: <count>,
+//     week: '<week start>', weekOpen: '<week start>', weekN: <count> }
+// `food` / `week`: the day or week already celebrated (or found filled on
+// first sight); `...Open`: the day or week Home last showed the streak not
+// filled yet; `...N`: the streak's number when last seen, to roll from.
+//
+// `localStorage['omes:streak-demo'] === '1'` replays it on every Home
+// visit, for trying it out; it leaves the stored marker alone.
+
+const keyOf = (uid) => `omes:streak-seen:${uid}`
+
+function readMarker(uid) {
+  try {
+    const m = JSON.parse(localStorage.getItem(keyOf(uid)))
+    return m && typeof m === 'object' ? m : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeMarker(uid, m) {
+  try {
+    localStorage.setItem(keyOf(uid), JSON.stringify(m))
+  } catch {
+    // Private mode or full storage: then it just can't be remembered.
+  }
+}
+
+// Pure rule, so it can be tested on its own. `period` is today's date (food)
+// or this week's first day (workouts). Returns the new marker and, when the
+// celebration should play, { from } (the number to roll from, or null).
+export function decideCelebration(marker, kind, { filled, period, count }) {
+  const done = marker[kind]
+  const open = marker[kind + 'Open']
+  const before = marker[kind + 'N']
+  const next = { ...marker, [kind + 'N']: count }
+  if (!filled) {
+    next[kind + 'Open'] = period
+    return { marker: next, play: null }
+  }
+  if (done === period) return { marker: next, play: null }
+  next[kind] = period
+  // Nothing remembered yet: it was filled before we looked. No surprise.
+  if (done === undefined && open === undefined) return { marker: next, play: null }
+  return { marker: next, play: { from: typeof before === 'number' && before < count ? before : null } }
+}
+
+const reducedMotion = () => {
+  try {
+    return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+const demoOn = () => {
+  try {
+    return localStorage.getItem('omes:streak-demo') === '1'
+  } catch {
+    return false
+  }
+}
+
+// kinds: { food, week }, each { ready, filled, period, count }. `ready` is
+// false while the numbers are still loading, so nothing is judged early.
+// Returns { food, week, done }: `food` / `week` are null, or { from, delay } while
+// that streak should play; `done(kind)` is called when it has finished.
+// Layout effect: the decision lands before the first paint, so the icon is
+// never drawn filled just before it animates.
+export function useStreakCelebration({ uid, enabled, food, week }) {
+  const [play, setPlay] = useState({ food: null, week: null })
+  const demoShown = useRef({})
+  const lastUid = useRef(uid)
+  const kinds = { food, week }
+
+  const run = (kind) => {
+    const k = kinds[kind]
+    if (!k.ready) return null
+    if (demoOn()) {
+      if (!k.filled || demoShown.current[kind + uid]) return null
+      demoShown.current[kind + uid] = true
+      return reducedMotion() ? null : { from: k.count > 1 ? k.count - 1 : null }
+    }
+    const marker = readMarker(uid)
+    const res = decideCelebration(marker, kind, k)
+    if (JSON.stringify(res.marker) !== JSON.stringify(marker)) writeMarker(uid, res.marker)
+    return res.play && !reducedMotion() ? res.play : null
+  }
+
+  useLayoutEffect(() => {
+    if (lastUid.current !== uid) {
+      lastUid.current = uid
+      setPlay({ food: null, week: null })
+    }
+    if (!enabled || !uid) return
+    const w = run('week')
+    // Both at once: the food one follows the workout one a beat later.
+    let f = run('food')
+    if (f && w) f = { ...f, delay: 250 }
+    if (f || w) setPlay((p) => ({ food: f || p.food, week: w || p.week }))
+    // run reads the values listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, uid, food.ready, food.filled, food.period, food.count, week.ready, week.filled, week.period, week.count])
+
+  const done = useCallback((kind) => setPlay((p) => (p[kind] ? { ...p, [kind]: null } : p)), [])
+  return enabled ? { food: play.food, week: play.week, done } : { food: null, week: null, done }
+}

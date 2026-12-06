@@ -25,6 +25,7 @@
 import tailwind from '../../tailwind.config.js'
 import { ACCENT, accentNow } from '../theme.js'
 import { accentTokens, hexOf } from './accent.js'
+import { WORDMARK_LETTERS } from './wordmarkPaths.js'
 
 const W = 1080
 const H = 1920
@@ -295,18 +296,44 @@ function drawName(ctx, nm, x, y, { rtl, color }) {
   nm.lines.forEach((ln, i) => put(ctx, ln, x, y + i * nm.lh))
 }
 
-// The wordmark: a small accent dot and the name.
+// The brand wordmark as vector paths (see wordmarkPaths.js): letters span
+// x 55..2571 of its viewBox and stand 420 units tall on the baseline.
+const WM = { x0: 55, w: 2516, cap: 420 }
+const WM_PATHS = WORDMARK_LETTERS.map((d) => new Path2D(d))
+// Cap height of the wordmark for a text size: the height of the capitals
+// the name was drawn with before.
+const wmCap = (size) => Math.round(size * 0.7)
+const wmWidth = (size) => (WM.w * wmCap(size)) / WM.cap
+
+// Fills the wordmark with its left edge at x and its baseline at y, with the
+// same soft shadows the text gets on a photo or a sticker.
+function putWordmark(ctx, x, y, size, color) {
+  const k = wmCap(size) / WM.cap
+  ctx.save()
+  if (FX?.sticker && PASS === 'stroke') setShadow(ctx, 'rgba(0,0,0,0.38)', Math.max(12, size * 0.35), Math.round(size * 0.04))
+  else if (FX?.shadow) setShadow(ctx, FX.shadow.color, FX.shadow.blur, FX.shadow.y)
+  ctx.fillStyle = color
+  ctx.translate(x - WM.x0 * k, y)
+  ctx.scale(k, k)
+  WM_PATHS.forEach((p) => ctx.fill(p))
+  ctx.restore()
+}
+
+// The wordmark: a small accent dot and the name. With no coach name it is
+// the Omes brand wordmark, drawn from its paths; a coach's name stays text.
 function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
+  const logo = WORDMARK === 'Omes'
   // A long coach name first shrinks (to 70%), then is cut with an ellipsis.
   const base = size
   const dotW = () => Math.round(size * 0.3) + Math.round(size * 0.24)
+  const nameW = () => (logo ? wmWidth(size) : ctx.measureText(WORDMARK).width)
   setFont(ctx, 600, size, -0.02)
-  while (size > Math.round(base * 0.7) && dotW() + ctx.measureText(WORDMARK).width > maxW) {
+  while (size > Math.round(base * 0.7) && dotW() + nameW() > maxW) {
     size -= 1
     setFont(ctx, 600, size, -0.02)
   }
-  const word = fit(ctx, WORDMARK, maxW - dotW())
-  const tw = ctx.measureText(word).width
+  const word = logo ? WORDMARK : fit(ctx, WORDMARK, maxW - dotW())
+  const tw = logo ? wmWidth(size) : ctx.measureText(word).width
   const d = Math.round(size * 0.3) // dot diameter
   const gap = Math.round(size * 0.24)
   const total = d + gap + tw
@@ -320,6 +347,10 @@ function drawBrand(ctx, x, y, { rtl, color, size = 44, maxW = W - M * 2 }) {
       ctx.arc(left + d / 2, y - Math.round(size * 0.34), d / 2, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
+    }
+    if (logo) {
+      putWordmark(ctx, left + d + gap, y, size, color)
+      return
     }
     // A Hebrew name reads right to left; it still starts after the dot.
     const he = /[\u0590-\u05FF]/.test(word)
