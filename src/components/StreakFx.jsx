@@ -31,7 +31,7 @@ export function StreakIcon({ Icon, kept, play, onDone }) {
 export function StreakNum({ value, play, className = '' }) {
   if (!play || play.from == null) return <span className={className}>{value}</span>
   return (
-    <span className={`${className} sc-roll`} aria-hidden="true">
+    <span className={`${className} sc-roll`} aria-hidden="true" style={{ '--sc-delay': `${play.delay || 0}ms` }}>
       <span className="sc-out">{play.from}</span>
       <span className="sc-in">{value}</span>
     </span>

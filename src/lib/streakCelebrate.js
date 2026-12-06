@@ -15,10 +15,15 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 const keyOf = (uid) => `omes:streak-seen:${uid}`
 
+// What couldn't be saved (full storage): kept for as long as the app stays
+// open, so a celebration still plays only once.
+const unsaved = new Map()
+
 function readMarker(uid) {
+  if (unsaved.has(uid)) return unsaved.get(uid)
   try {
     const m = JSON.parse(localStorage.getItem(keyOf(uid)))
-    return m && typeof m === 'object' ? m : {}
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : {}
   } catch {
     return {}
   }
@@ -27,8 +32,9 @@ function readMarker(uid) {
 function writeMarker(uid, m) {
   try {
     localStorage.setItem(keyOf(uid), JSON.stringify(m))
+    unsaved.delete(uid)
   } catch {
-    // Private mode or full storage: then it just can't be remembered.
+    unsaved.set(uid, m)
   }
 }
 
@@ -75,7 +81,10 @@ const demoOn = () => {
 export function useStreakCelebration({ uid, enabled, food, week }) {
   const [play, setPlay] = useState({ food: null, week: null })
   const demoShown = useRef({})
-  const lastUid = useRef(uid)
+  // The account the numbers on screen are known to belong to. Right after the
+  // account changes (a coach going back to their own), one render still
+  // carries the previous account's numbers: nothing is judged on that one.
+  const [settledUid, setSettledUid] = useState(uid)
   const kinds = { food, week }
 
   const run = (kind) => {
@@ -93,9 +102,10 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
   }
 
   useLayoutEffect(() => {
-    if (lastUid.current !== uid) {
-      lastUid.current = uid
+    if (settledUid !== uid) {
+      setSettledUid(uid)
       setPlay({ food: null, week: null })
+      return
     }
     if (!enabled || !uid) return
     const w = run('week')
@@ -105,7 +115,7 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
     if (f || w) setPlay((p) => ({ food: f || p.food, week: w || p.week }))
     // run reads the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, uid, food.ready, food.filled, food.period, food.count, week.ready, week.filled, week.period, week.count])
+  }, [enabled, uid, settledUid, food.ready, food.filled, food.period, food.count, week.ready, week.filled, week.period, week.count])
 
   const done = useCallback((kind) => setPlay((p) => (p[kind] ? { ...p, [kind]: null } : p)), [])
   return enabled ? { food: play.food, week: play.week, done } : { food: null, week: null, done }

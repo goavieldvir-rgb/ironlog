@@ -95,7 +95,7 @@ export default function Dashboard() {
     getFoodStreak(effectiveUid)
       .then((res) => {
         // asOf: which day it was read, so a cached one from yesterday isn't taken for today's.
-        const read = { ...res, asOf: toLocalISODate(new Date()) }
+        const read = { ...res, asOf: toLocalISODate(new Date()), uid: effectiveUid }
         foodStreakCache.set(effectiveUid, read)
         if (!off) setFoodStreak(read)
       })
@@ -191,7 +191,7 @@ export default function Dashboard() {
   const celebrate = useStreakCelebration({
     uid: effectiveUid,
     enabled: !actingAs,
-    food: { ready: nutritionAllowed && !!foodStreak && foodStreak.asOf === todayIso, filled: !!foodStreak?.loggedToday, period: todayIso, count: foodStreak?.count || 0 },
+    food: { ready: nutritionAllowed && !!foodStreak && foodStreak.asOf === todayIso && foodStreak.uid === effectiveUid, filled: !!foodStreak?.loggedToday, period: todayIso, count: foodStreak?.count || 0 },
     week: { ready: !sessionsLoading && !sessionsError, filled: weekKept, period: weekStartOf(todayIso), count: weekStreak },
   })
   // What the share picture shows: only streaks that are running (not a 0).

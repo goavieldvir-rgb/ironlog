@@ -251,7 +251,7 @@
     }
   }
   .sc-icon {
-    animation: sc-icon calc(960ms * var(--sc-slow, 1)) linear var(--sc-delay, 0ms) both;
+    animation: sc-icon calc(960ms * var(--sc-slow, 1)) linear calc(var(--sc-delay, 0ms) * var(--sc-slow, 1)) both;
   }
   .sc-dot,
   .sc-ring {
@@ -265,7 +265,7 @@
     width: 5px;
     height: 5px;
     background: rgb(var(--accent));
-    animation: sc-dot calc(400ms * var(--sc-slow, 1)) linear var(--sc-delay, 0ms) both;
+    animation: sc-dot calc(400ms * var(--sc-slow, 1)) linear calc(var(--sc-delay, 0ms) * var(--sc-slow, 1)) both;
   }
   .sc-ring {
     width: 100%;
@@ -274,7 +274,7 @@
     /* Unseen until the dot lands: only the forwards fill, so the wait before
        it starts shows nothing. */
     opacity: 0;
-    animation: sc-ring calc(620ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) forwards;
+    animation: sc-ring calc(620ms * var(--sc-slow, 1)) var(--ease-out) calc(calc(var(--sc-delay, 0ms) * var(--sc-slow, 1)) + 336ms * var(--sc-slow, 1)) forwards;
   }
   .sc-roll {
     display: inline-grid;
@@ -285,10 +285,10 @@
     grid-area: 1 / 1;
   }
   .sc-out {
-    animation: sc-out calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+    animation: sc-out calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(calc(var(--sc-delay, 0ms) * var(--sc-slow, 1)) + 336ms * var(--sc-slow, 1)) both;
   }
   .sc-in {
-    animation: sc-in calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(var(--sc-delay, 0ms) + 336ms * var(--sc-slow, 1)) both;
+    animation: sc-in calc(360ms * var(--sc-slow, 1)) var(--ease-out) calc(calc(var(--sc-delay, 0ms) * var(--sc-slow, 1)) + 336ms * var(--sc-slow, 1)) both;
   }
   /* Skeleton blocks (src/components/Loading.jsx): a slow, shallow pulse,
      no shimmer, so a wait reads as calm rather than busy. */
@@ -335,7 +335,8 @@
       transition: none;
     }
     .sc-dot,
-    .sc-ring {
+    .sc-ring,
+    .sc-out {
       display: none;
     }
   }
