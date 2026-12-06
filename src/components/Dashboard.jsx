@@ -192,7 +192,7 @@ export default function Dashboard() {
     uid: effectiveUid,
     enabled: !actingAs,
     food: { ready: nutritionAllowed && !!foodStreak && foodStreak.asOf === todayIso && foodStreak.uid === effectiveUid, filled: !!foodStreak?.loggedToday, period: todayIso, count: foodStreak?.count || 0 },
-    week: { ready: !sessionsLoading && !sessionsError, filled: weekKept, period: weekStartOf(todayIso), count: weekStreak },
+    week: { ready: !sessionsLoading && !sessionsError && sessions.every((s) => !s.user_id || s.user_id === effectiveUid), filled: weekKept, period: weekStartOf(todayIso), count: weekStreak },
   })
   // What the share picture shows: only streaks that are running (not a 0).
   const [shareStreaks, setShareStreaks] = useState(false)

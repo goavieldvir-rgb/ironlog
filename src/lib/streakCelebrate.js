@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // The little celebration on Home when a streak gets filled for the first
 // time in its day (food) or week (workouts). It plays once per fill: what
@@ -82,9 +82,17 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
   const [play, setPlay] = useState({ food: null, week: null })
   const demoShown = useRef({})
   // The account the numbers on screen are known to belong to. Right after the
-  // account changes (a coach going back to their own), one render still
-  // carries the previous account's numbers: nothing is judged on that one.
+  // account changes (a coach going back to their own), the render still
+  // carries the previous account's numbers: nothing is judged until the
+  // effects that swap those numbers have run. This effect comes after them
+  // (the page's data hooks are called first), and its update lands in the
+  // same render as theirs.
   const [settledUid, setSettledUid] = useState(uid)
+  useEffect(() => {
+    setSettledUid(uid)
+  }, [uid])
+  // When each streak last started playing, to keep a beat between the two.
+  const startedAt = useRef({})
   const kinds = { food, week }
 
   const run = (kind) => {
@@ -103,15 +111,22 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
 
   useLayoutEffect(() => {
     if (settledUid !== uid) {
-      setSettledUid(uid)
-      setPlay({ food: null, week: null })
+      setPlay((p) => (p.food || p.week ? { food: null, week: null } : p))
       return
     }
     if (!enabled || !uid) return
-    const w = run('week')
-    // Both at once: the food one follows the workout one a beat later.
+    let w = run('week')
     let f = run('food')
-    if (f && w) f = { ...f, delay: 250 }
+    // The second one follows the first a beat (250 ms) later, whether both
+    // were ready together or one arrived a moment after the other.
+    const now = Date.now()
+    const BEAT = 250
+    const since = (kind) => now - (startedAt.current[kind] ?? -Infinity)
+    if (f && w) f = { ...f, delay: BEAT }
+    else if (f && since('week') < BEAT) f = { ...f, delay: Math.round(BEAT - since('week')) }
+    else if (w && since('food') < BEAT) w = { ...w, delay: Math.round(BEAT - since('food')) }
+    if (w) startedAt.current.week = now + (w.delay || 0)
+    if (f) startedAt.current.food = now + (f.delay || 0)
     if (f || w) setPlay((p) => ({ food: f || p.food, week: w || p.week }))
     // run reads the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
