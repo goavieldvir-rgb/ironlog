@@ -662,7 +662,7 @@ function Diary() {
                         ]}
                       />
                     )}
-                    <button type="button" onClick={() => openAdd(m)} aria-label={t('nutrition.addToMealLabel', { meal: mealLabel(t, m) })} className="hit w-9 h-9 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-white/10 press">
+                    <button type="button" onClick={() => openAdd(m)} aria-label={t('nutrition.addToMealLabel', { meal: mealLabel(t, m) })} className="hit w-9 h-9 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-overlay/10 press">
                       <Plus size={16} strokeWidth={2} />
                     </button>
                   </div>
@@ -885,7 +885,7 @@ function RepeatMeal({ rows, day, meal, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={t('nutrition.repeatMealLabel', { meal, day: dayIn })}
-      className="w-full flex items-center gap-3 px-4 min-h-[56px] py-2 rounded-[18px] border border-dashed border-white/[0.14] text-start hover:bg-surface press-row"
+      className="w-full flex items-center gap-3 px-4 min-h-[56px] py-2 rounded-[18px] border border-dashed border-overlay/[0.14] text-start hover:bg-surface press-row"
     >
       <Repeat size={18} className="text-chalkdim shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
@@ -1008,7 +1008,7 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
         {targets?.kcal > 0 && <Track value={totals.kcal} max={targets.kcal} tone="kcal" />}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 pt-3.5 border-t border-white/[0.07] text-sm">
+      <div className="grid grid-cols-2 gap-3 pt-3.5 border-t border-overlay/[0.07] text-sm">
         {[
           [t('nutrition.carbs'), totals.carbs, targets?.carbs],
           [t('nutrition.fat'), totals.fat, targets?.fat],

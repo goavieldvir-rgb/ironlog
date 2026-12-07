@@ -674,7 +674,7 @@ function AttentionSwitch({ p, t, disabled, onToggle }) {
       }}
       className={`relative shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2 ring-1 ring-inset ring-line'}`}
     >
-      <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-chalk transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
+      <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-knob transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
     </button>
   )
 }
@@ -961,7 +961,7 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
                 onClick={() => (editing ? canEdit && onToggle(p.id) : navigate(`/people/${p.id}`))}
                 className="group border-b border-line last:border-0 hover:bg-surface2/60 cursor-pointer align-middle"
               >
-                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-[#1A1A1D]`}>
+                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-rowhover`}>
                   <Link to={`/people/${p.id}`} onClick={(e) => (editing ? e.preventDefault() : e.stopPropagation())} className="flex items-center gap-2.5 min-w-0">
                     {editing ? (
                       <>

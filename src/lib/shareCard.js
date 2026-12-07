@@ -742,9 +742,10 @@ export function renderShareCard(summary, { rtl, labels, variant = 'plain', photo
     C.accentFg = hexOf(tk.fg)
     C.accentText = hexOf(tk.text)
   } else {
-    C.accent = accentNow()
-    C.accentFg = accentNow('--accent-fg', C.ink)
-    C.accentText = accentNow('--accent-text', C.accent)
+    // The share pictures are always dark, so they take the dark theme's shades.
+    C.accent = accentNow('--accent-d')
+    C.accentFg = accentNow('--accent-fg-d', C.ink)
+    C.accentText = accentNow('--accent-text-d', C.accent)
   }
   WORDMARK = (brandName || '').trim().slice(0, 40) || 'Omes'
   // On a photo or a see-through sticker the card can land on anything, light

@@ -454,7 +454,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
               </Button>
             </form>
           )}
-          <div className="flex mx-4 mt-3 border-b border-white/[0.06] shrink-0" role="tablist">
+          <div className="flex mx-4 mt-3 border-b border-overlay/[0.06] shrink-0" role="tablist">
             {tabs.map(([k, label]) => (
               <button
                 key={k}

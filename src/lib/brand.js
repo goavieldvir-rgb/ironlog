@@ -5,6 +5,7 @@ import { supabase } from '../supabase.js'
 // one of these names or the coach's own '#rrggbb'.
 export { PALETTE, accentTokens, contrast, hexOf } from './accent.js'
 import { accentTokens } from './accent.js'
+import { currentTheme } from './themeMode.js'
 
 const chan = (rgb) => rgb.join(' ')
 
@@ -14,20 +15,28 @@ export async function fetchMyBrand() {
   return data || {}
 }
 
-// Sets the app-wide accent (index.css --accent, --accent-fg, --accent-text).
-// Null brings back the usual.
+// Sets the app-wide accent (index.css --accent, --accent-fg, --accent-text)
+// for the theme on screen, plus the dark theme's set (-d) that the share
+// pictures and dark full-screen surfaces use. Null brings back the usual.
+let applied = null
 export function applyBrandColor(color) {
+  applied = color || null
   if (typeof document === 'undefined') return
-  const { accent, fg, text } = accentTokens(color || 'ember')
   const st = document.documentElement.style
-  st.setProperty('--accent', chan(accent))
-  st.setProperty('--accent-fg', chan(fg))
-  st.setProperty('--accent-text', chan(text))
+  const set = (suffix, { accent, fg, text }) => {
+    st.setProperty('--accent' + suffix, chan(accent))
+    st.setProperty('--accent-fg' + suffix, chan(fg))
+    st.setProperty('--accent-text' + suffix, chan(text))
+  }
+  set('', accentTokens(applied || 'ember', currentTheme()))
+  set('-d', accentTokens(applied || 'ember', 'dark'))
 }
+// The shades differ per theme, so they are worked out again on a switch.
+if (typeof window !== 'undefined') window.addEventListener('omes:theme', () => applyBrandColor(applied))
 
 // For the picker: the swatch as the app will show it, and its check mark.
-export const rgbOf = (color) => `rgb(${accentTokens(color).accent.join(',')})`
-export const fgOf = (color) => `rgb(${accentTokens(color).fg.join(',')})`
+export const rgbOf = (color) => `rgb(${accentTokens(color, currentTheme()).accent.join(',')})`
+export const fgOf = (color) => `rgb(${accentTokens(color, currentTheme()).fg.join(',')})`
 export const isCustomColor = (color) => /^#[0-9a-fA-F]{6}$/.test(color || '')
 
 // A picked image as a 160px square (centre crop) data URL, small enough to

@@ -62,7 +62,7 @@ export default function OverflowMenu({ label, items, trigger, triggerClassName, 
         <div
           ref={menuRef}
           role="menu"
-          className={`absolute ${align === 'start' ? 'start-0' : 'end-0'} z-30 min-w-[13rem] max-w-[16rem] rounded-[14px] bg-[#232326] py-1 shadow-[0_16px_40px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.4)] ${
+          className={`absolute ${align === 'start' ? 'start-0' : 'end-0'} z-30 min-w-[13rem] max-w-[16rem] rounded-[14px] bg-raised py-1 shadow-pop ${
             up ? 'bottom-full mb-1' : 'top-full mt-1'
           }`}
         >
@@ -76,7 +76,7 @@ export default function OverflowMenu({ label, items, trigger, triggerClassName, 
                 setOpen(false)
                 it.onClick()
               }}
-              className={`flex w-full items-center gap-2.5 px-3 min-h-[44px] text-start text-sm hover:bg-white/[0.06] disabled:opacity-40 disabled:pointer-events-none ${
+              className={`flex w-full items-center gap-2.5 px-3 min-h-[44px] text-start text-sm hover:bg-overlay/[0.06] disabled:opacity-40 disabled:pointer-events-none ${
                 it.danger ? 'text-irontext' : 'text-chalk'
               }`}
             >

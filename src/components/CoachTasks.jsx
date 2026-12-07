@@ -103,7 +103,7 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
           aria-pressed={isDone}
           aria-label={isDone ? t('tasks.markOpen') : t('tasks.markDone')}
           className={`press hit shrink-0 mt-0.5 w-6 h-6 rounded-full border flex items-center justify-center ${
-            isDone ? 'bg-goodbtn border-goodbtn text-chalk' : 'border-chalkdim/60'
+            isDone ? 'bg-goodbtn border-goodbtn text-onfill' : 'border-chalkdim/60'
           }`}
         >
           {isDone && <Check size={14} strokeWidth={3} />}

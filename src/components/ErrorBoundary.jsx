@@ -77,7 +77,7 @@ class ErrorBoundaryInner extends React.Component {
             <p className="text-chalkdim text-sm">{t(chunk ? 'errorBoundary.offlineBody' : 'errorBoundary.body')}</p>
             <button
               onClick={() => window.location.reload()}
-              className="bg-ironbtn text-chalk rounded-md px-4 py-2 text-sm font-medium hover:bg-ironbtn/90 mx-auto"
+              className="bg-ironbtn text-onfill rounded-md px-4 py-2 text-sm font-medium hover:bg-ironbtn/90 mx-auto"
             >
               {t(chunk ? 'errorBoundary.offlineRetry' : 'errorBoundary.reload')}
             </button>

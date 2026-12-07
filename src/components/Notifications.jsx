@@ -216,7 +216,7 @@ export default function Notifications() {
               onClick={toggle}
               className={`relative shrink-0 w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2'}`}
             >
-              <span className={`absolute top-0.5 start-0.5 w-6 h-6 rounded-full bg-chalk transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
+              <span className={`absolute top-0.5 start-0.5 w-6 h-6 rounded-full bg-knob transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
             </button>
           </div>
           <label className="flex items-center justify-between gap-3 border-t border-line pt-4">
@@ -247,7 +247,7 @@ export default function Notifications() {
                       aria-pressed={pressed}
                       aria-label={n.long}
                       onClick={() => toggleDay(d)}
-                      className={`min-h-[44px] rounded-md text-sm font-medium transition-colors ${pressed ? 'bg-ironbtn text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                      className={`min-h-[44px] rounded-md text-sm font-medium transition-colors ${pressed ? 'bg-ironbtn text-onfill' : 'bg-surface2 text-chalkdim'}`}
                     >
                       {n.short}
                     </button>

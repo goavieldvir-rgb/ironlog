@@ -80,17 +80,17 @@ export function UsdaAttribution({ className = '' }) {
 // Protein is the one measure in the accent; every other bar is neutral grey.
 export const TONE = {
   protein: { bar: 'bg-accent' },
-  kcal: { bar: 'bg-[#8A8A90]' },
-  carbs: { bar: 'bg-[#8A8A90]' },
-  fat: { bar: 'bg-[#8A8A90]' },
-  water: { bar: 'bg-[#8A8A90]' },
+  kcal: { bar: 'bg-muted' },
+  carbs: { bar: 'bg-muted' },
+  fat: { bar: 'bg-muted' },
+  water: { bar: 'bg-muted' },
 }
 
 export function Track({ value, max, size = 'md', tone = 'fat' }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
   const h = size === 'sm' ? 'h-1' : tone === 'kcal' ? 'h-1' : 'h-1.5'
   return (
-    <div className={`${h} rounded-full bg-[#232326] overflow-hidden`} aria-hidden="true">
+    <div className={`${h} rounded-full bg-track overflow-hidden`} aria-hidden="true">
       <div
         className={`${(TONE[tone] || TONE.fat).bar} h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none`}
         style={{ width: `${pct}%` }}
@@ -422,7 +422,7 @@ export function Sheet({ onClose, children, label }) {
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-lg h-full sm:h-[min(44rem,calc(100dvh-2rem))] bg-surface rounded-t-[28px] rounded-b-none sm:rounded-b-[28px] flex flex-col overflow-hidden animate-sheet motion-reduce:animate-none"
       >
-        <div className="mx-auto mt-2.5 mb-1 h-1 w-9 rounded-full bg-white/20 shrink-0" aria-hidden="true" />
+        <div className="mx-auto mt-2.5 mb-1 h-1 w-9 rounded-full bg-overlay/20 shrink-0" aria-hidden="true" />
         {children}
       </div>
     </div>,
@@ -466,7 +466,7 @@ export function UndoToast({ toast, onUndo }) {
         <CheckCircle2 size={20} className="shrink-0 text-chalkdim" />
         <span className="flex-1 min-w-0 truncate">{toast.message}</span>
         {toast.ids?.length > 0 && (
-          <button type="button" onClick={onUndo} className="min-h-[44px] px-3 rounded-full font-semibold text-chalk hover:bg-white/10 shrink-0">
+          <button type="button" onClick={onUndo} className="min-h-[44px] px-3 rounded-full font-semibold text-chalk hover:bg-overlay/10 shrink-0">
             {t('nutrition.undo')}
           </button>
         )}

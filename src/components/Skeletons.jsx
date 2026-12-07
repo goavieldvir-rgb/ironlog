@@ -6,7 +6,7 @@ import { Skeleton, SkeletonGroup } from './Loading.jsx'
 // inside each. No stand-ins for buttons, inputs or charts: a quiet outline
 // of the page, not a grey copy of it.
 
-const ROW_LINE = 'border-t border-white/[0.06] first:border-t-0'
+const ROW_LINE = 'border-t border-overlay/[0.06] first:border-t-0'
 
 // Title, a meta line and a category tag: the top of a routine or a workout.
 // Row heights follow the real header, whose title row holds 44px buttons.
@@ -78,7 +78,7 @@ export function SessionDetailSkeleton() {
             </div>
           </div>
           {[0, 1, 2].map((j) => (
-            <div key={j} className="h-11 flex items-center px-4 border-t border-white/[0.06]">
+            <div key={j} className="h-11 flex items-center px-4 border-t border-overlay/[0.06]">
               <Skeleton className="h-2.5 w-20 ms-7" />
             </div>
           ))}
@@ -103,7 +103,7 @@ export function StatsSkeleton() {
             <Skeleton className="h-3 w-2/5" />
           </div>
           <div className="h-[150px] pb-6 flex">
-            <div className="flex-1 border-b border-white/[0.06]" />
+            <div className="flex-1 border-b border-overlay/[0.06]" />
           </div>
         </div>
       ))}

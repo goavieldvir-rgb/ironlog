@@ -1,16 +1,39 @@
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
+        // Every color is a CSS variable (index.css), so the light and dark
+        // themes change the whole app from one place. Dark is the original.
         // One neutral ladder, separated by lightness instead of borders.
-        ink: '#0A0B0C',
-        surface: '#151517',
-        surface2: '#1E1E21',
-        chalk: '#EDEAE3',
-        chalkdim: '#A3A3A8',
-        line: '#26262A',
+        ink: v('ink'),
+        surface: v('surface'),
+        surface2: v('surface2'),
+        chalk: v('chalk'),
+        chalkdim: v('chalkdim'),
+        line: v('line'),
+        // Floating things (menus, toasts, the rest timer), a picked segment,
+        // a button on a floating thing, and the blurred tab bar.
+        raised: v('raised'),
+        raised2: v('raised2'),
+        raised3: v('raised3'),
+        bar: v('bar'),
+        track: v('track'),
+        rowhover: v('rowhover'),
+        // Quiet greys: labels, chevrons, resting chart bars.
+        muted: v('muted'),
+        muted2: v('muted2'),
+        faint: v('faint'),
+        mutedbar: v('mutedbar'),
+        // A wash over whatever is underneath: white in dark, ink in light
+        // (a little stronger there, where the same share reads fainter).
+        overlay: 'rgb(var(--overlay) / calc(<alpha-value> * var(--overlay-k)))',
+        // Text on a green or red fill, and a switch's knob: light in both.
+        onfill: v('onfill'),
+        knob: v('knob'),
         // The single accent. It lives in index.css as --accent so the whole
         // app changes colour from one place (src/theme.js mirrors it for charts).
         accent: 'rgb(var(--accent) / <alpha-value>)',
@@ -21,19 +44,19 @@ export default {
         // Text on an accent fill: dark, or white on a dark coach color.
         onaccent: 'rgb(var(--accent-fg) / <alpha-value>)',
         // iron is now strictly "danger": errors, delete, discard.
-        iron: '#E5484D',
-        irontext: '#FF6369',
-        ironbtn: '#C42B31',
-        ironsoft: '#3B1719',
+        iron: v('iron'),
+        irontext: v('irontext'),
+        ironbtn: v('ironbtn'),
+        ironsoft: v('ironsoft'),
         // Categories are told apart by their words, not by colour.
-        cardio: '#8A8A90',
-        cardiotext: '#A3A3A8',
-        cardiosoft: '#1E1E21',
-        good: '#4CAF7D',
-        // good is too light for a chalk label (2.3:1); this one is 4.8:1.
-        goodbtn: '#287548',
+        cardio: v('muted'),
+        cardiotext: v('chalkdim'),
+        cardiosoft: v('surface2'),
+        good: v('good'),
+        // good is too light for a light label (2.3:1); this one is 4.8:1.
+        goodbtn: v('goodbtn'),
       },
-      // Accent-colored words sit on the dark background, so they use a shade
+      // Accent-colored words sit on the page background, so they use a shade
       // lifted to 4.5:1 (the same as the fill for the usual orange).
       textColor: {
         accent: 'rgb(var(--accent-text) / <alpha-value>)',

@@ -72,7 +72,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                 const tot = sumLogs(items)
                 const shareName = o.name || mealLabel(t, m)
                 return (
-                  <div key={o.id} className="bg-surface rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-white/[0.06]">
+                  <div key={o.id} className="bg-surface rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-overlay/[0.06]">
                     <div className="flex items-baseline justify-between gap-3">
                       <span dir="auto" className="text-[14px] font-medium truncate text-start">
                         {opts.length > 1 ? t('nutrition.planOption', { n: n + 1 }) : ''}
@@ -401,7 +401,7 @@ export function ImportPlanView({ uid, authUid, existing, onBack, onClose, onSave
                     </button>
                   </div>
                   {m.items.map((it) => (
-                    <div key={it.key} className="flex flex-col gap-1.5 border-t border-white/[0.06] pt-2">
+                    <div key={it.key} className="flex flex-col gap-1.5 border-t border-overlay/[0.06] pt-2">
                       {it.choices.map((c, ci) => (
                         <ChoiceRow key={c.key} c={c} first={ci === 0} uid={authUid} onChange={(next) => setChoice(m.key, it.key, c.key, next)} onRemove={() => removeChoice(m.key, it.key, c.key)} />
                       ))}

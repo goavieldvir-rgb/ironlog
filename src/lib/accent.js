@@ -62,26 +62,35 @@ const fromHsl = ([h, sat, l]) => {
   }
   return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => Math.round(v * 255))
 }
-const liftTo = (rgb, min) => {
-  if (contrast(rgb, BG) >= min) return rgb
+const BGS = { dark: BG, light: WHITE }
+const LIGHT_PAGE = [244, 242, 237] // the light theme's page (index.css --c-ink)
+// Moves the lightness away from the background, a step at a time: up on
+// dark, down on light.
+const liftTo = (rgb, min, bg = BG, dir = 1) => {
+  if (contrast(rgb, bg) >= min) return rgb
   const [h, sat, l0] = toHsl(rgb)
-  for (let l = l0; l <= 1.0001; l += 0.01) {
-    const c = fromHsl([h, sat, Math.min(l, 1)])
-    if (contrast(c, BG) >= min) return c
+  for (let l = l0; l >= -0.0001 && l <= 1.0001; l += 0.01 * dir) {
+    const c = fromHsl([h, sat, Math.min(Math.max(l, 0), 1)])
+    if (contrast(c, bg) >= min) return c
   }
-  return [255, 255, 255]
+  return dir > 0 ? [255, 255, 255] : INK
 }
 
 // The three shades the app needs from one coach color:
-// - accent: buttons, dots, bars, chart lines. At least 3:1 on the dark
-//   background, so navy or a dark custom color is lifted just enough to show.
+// - accent: buttons, dots, bars, chart lines. At least 3:1 on the
+//   background, so navy on dark (or gold on light) is shifted just enough
+//   to show.
 // - fg: text on an accent button, dark or white, whichever reads better.
-// - text: accent-colored words on the dark background (links, "Records"),
-//   lifted further to 4.5:1.
-export function accentTokens(color) {
-  const accent = liftTo(toRgb(color), 3)
+// - text: accent-colored words on the page (links, "Records"), shifted
+//   further to 4.5:1.
+// theme: 'dark' (the default, and what the share pictures use) or 'light'.
+export function accentTokens(color, theme = 'dark') {
+  const light = theme === 'light'
+  // "mono" means the text color: bone on dark, ink on light.
+  const base = light && color === 'mono' ? INK : toRgb(color)
+  const accent = liftTo(base, 3, BGS[light ? 'light' : 'dark'], light ? -1 : 1)
   const fg = contrast(accent, INK) >= contrast(accent, WHITE) ? INK : WHITE
-  const text = liftTo(accent, 4.5)
+  const text = liftTo(accent, 4.5, light ? LIGHT_PAGE : BG, light ? -1 : 1)
   return { accent, fg, text }
 }
 export const hexOf = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()

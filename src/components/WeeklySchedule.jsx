@@ -285,7 +285,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
                 )}
 
                 {loggedOnDay(openDay).length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-col gap-1.5">
+                  <div className="mt-4 pt-4 border-t border-overlay/[0.06] flex flex-col gap-1.5">
                     <p className="eyebrow">{t('dashboard.alreadyLogged')}</p>
                     {loggedOnDay(openDay).map((s) => (
                       <Link
@@ -305,7 +305,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
                     can train anything today without touching the plan,
                     which stays as it is for next week. */}
                 {isTodayOpen && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.06]">
+                  <div className="mt-4 pt-4 border-t border-overlay/[0.06]">
                     {showOther ? (
                       <div className="flex flex-col gap-2">
                         <p className="text-chalkdim text-xs">{t('dashboard.startAnythingHint')}</p>

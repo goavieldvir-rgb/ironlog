@@ -276,7 +276,7 @@ export default function Scanner({ uid, meal, setMeal, onClose, onNotFound, onAdd
   const scanning = !result && cam === 'live'
 
   return createPortal(
-    <div className="nutrition-page fixed inset-0 z-50 bg-black flex flex-col" role="dialog" aria-modal="true" aria-label={t('nutrition.scanTitle')}>
+    <div className="theme-dark nutrition-page fixed inset-0 z-50 bg-black flex flex-col" role="dialog" aria-modal="true" aria-label={t('nutrition.scanTitle')}>
       <video
         ref={videoRef}
         playsInline
@@ -288,7 +288,7 @@ export default function Scanner({ uid, meal, setMeal, onClose, onNotFound, onAdd
 
       <div className="relative z-10 flex items-center justify-between px-3 pb-2" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
         <button
-          className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/60 border border-white/15 text-chalk"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-black/60 border border-overlay/15 text-chalk"
           aria-label={t('nutrition.closeScanner')}
           onClick={onClose}
         >
@@ -313,7 +313,7 @@ export default function Scanner({ uid, meal, setMeal, onClose, onNotFound, onAdd
                   type="button"
                   aria-pressed={torch.on}
                   onClick={toggleTorch}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-medium bg-black/60 border ${torch.on ? 'border-chalk text-chalk' : 'border-white/15 text-chalk'}`}
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-medium bg-black/60 border ${torch.on ? 'border-chalk text-chalk' : 'border-overlay/15 text-chalk'}`}
                 >
                   <Flashlight size={18} /> {t('nutrition.torch')}
                 </button>
@@ -322,7 +322,7 @@ export default function Scanner({ uid, meal, setMeal, onClose, onNotFound, onAdd
                 type="button"
                 onClick={() => setShowManual((v) => !v)}
                 aria-expanded={showManual}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-medium bg-black/60 border border-white/15 text-chalk"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md text-sm font-medium bg-black/60 border border-overlay/15 text-chalk"
               >
                 <Keyboard size={18} /> {t('nutrition.typeBarcode')}
               </button>
@@ -347,7 +347,7 @@ export default function Scanner({ uid, meal, setMeal, onClose, onNotFound, onAdd
           </div>
         )}
         {showManual && !result && (
-          <form onSubmit={submitManual} className="w-full max-w-sm flex gap-2 items-end bg-black/70 border border-white/15 rounded-lg p-3">
+          <form onSubmit={submitManual} className="w-full max-w-sm flex gap-2 items-end bg-black/70 border border-overlay/15 rounded-lg p-3">
             <div className="flex-1 min-w-0">
               <label htmlFor="scan-manual" className="eyebrow block mb-1">
                 {t('nutrition.manualLabel')}

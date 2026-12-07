@@ -81,7 +81,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
   // The +/- buttons only appear on wider screens; on a phone the row is too
   // tight for them and the number is typed instead.
   const btn =
-    'max-[559px]:hidden px-1.5 min-w-[30px] min-h-[44px] shrink-0 bg-surface2 text-chalkdim hover:text-chalk active:bg-white/10 ' +
+    'max-[559px]:hidden px-1.5 min-w-[30px] min-h-[44px] shrink-0 bg-surface2 text-chalkdim hover:text-chalk active:bg-overlay/10 ' +
     'transition-colors select-none touch-none flex items-center justify-center'
 
   // Bumping happens on press for immediacy; the click handler only fires
@@ -123,7 +123,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         aria-label={label}
         // Suggestions (placeholders) are lighter than typed values so a
         // number that is only a suggestion never reads as logged.
-        className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-[#8E8E94] placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
+        className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
           adorn ? '!pe-6' : ''
         } ${done ? '!bg-transparent' : ''}`}
       />
@@ -499,7 +499,7 @@ export default function SessionEntryCard({
       label={`${t('sessionCard.moreSetActions')} ${setLabels[j]}`}
       align="start"
       triggerClassName={`hit press num text-[15px] leading-none font-medium min-h-[44px] w-7 inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] hover:text-chalk ${
-        isWarmup(entry.sets[j]) ? 'text-[#8E8E94]' : 'text-chalkdim'
+        isWarmup(entry.sets[j]) ? 'text-muted2' : 'text-chalkdim'
       }`}
       trigger={
         <>
@@ -564,7 +564,7 @@ export default function SessionEntryCard({
         aria-pressed={done}
         aria-label={doneLabel}
         className={`press justify-self-center w-11 h-11 rounded-[11px] border-[1.5px] flex items-center justify-center transition-[background-color,border-color] duration-150 ${
-          done ? 'bg-accent border-transparent' : 'border-[#3A3A40]'
+          done ? 'bg-accent border-transparent' : 'border-mutedbar'
         }`}
       >
         <Check size={18} strokeWidth={2.6} className={`text-onaccent transition-[opacity,transform] duration-150 ${done ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`} />
@@ -760,7 +760,7 @@ export default function SessionEntryCard({
               onChange={(e) => setBwDraft(e.target.value)}
               aria-label={`${t('sessionCard.bwBase')} (${entry.unit === 'lb' ? 'lb' : 'kg'})`}
               placeholder={entry.unit === 'lb' ? 'lb' : 'kg'}
-              className="num w-20 h-9 text-center !bg-surface border border-white/10 rounded-lg"
+              className="num w-20 h-9 text-center !bg-surface border border-overlay/10 rounded-lg"
             />
             <button type="submit" disabled={!(Number(bwDraft) > 0) || bwSaving} className="press h-9 px-3 rounded-full bg-accentsoft text-accent font-semibold disabled:opacity-50">
               {t('common.save')}
@@ -931,7 +931,7 @@ export default function SessionEntryCard({
         })}
       </div>
 
-      <div className="flex border-t border-white/[0.06]">
+      <div className="flex border-t border-overlay/[0.06]">
         <button
           type="button"
           onClick={onAddSet}

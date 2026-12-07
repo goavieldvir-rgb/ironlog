@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Download, FileSpreadsheet, ShieldCheck, Trash2, KeyRound, LogOut } from 'lucide-react'
+import { Download, FileSpreadsheet, ShieldCheck, Trash2, KeyRound, LogOut, Smartphone, Sun, Moon } from 'lucide-react'
+import { useThemePref } from '../lib/themeMode.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { applyCurrentTimed } from '../lib/timed.js'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -286,6 +287,8 @@ export default function Account({ removed = false }) {
         </div>
       )}
 
+      <AppearanceCard />
+
       {!removed && <GymSettings uid={effectiveUid} />}
 
       <Card className="flex flex-col gap-3">
@@ -351,6 +354,40 @@ export default function Account({ removed = false }) {
 
 // Change the password while signed in, without the logged-out "forgot
 // password" email round trip.
+// Light or dark, for this device (src/lib/themeMode.js).
+function AppearanceCard() {
+  const { t } = useLanguage()
+  const [pref, setPref] = useThemePref()
+  const options = [
+    { id: 'system', label: t('account.themeSystem'), Icon: Smartphone },
+    { id: 'light', label: t('account.themeLight'), Icon: Sun },
+    { id: 'dark', label: t('account.themeDark'), Icon: Moon },
+  ]
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="eyebrow">{t('account.themeTitle')}</h2>
+      <div role="radiogroup" aria-label={t('account.themeTitle')} className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-surface2">
+        {options.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={pref === id}
+            onClick={() => setPref(id)}
+            className={`press min-h-[44px] px-1 rounded-[11px] text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+              pref === id ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'
+            }`}
+          >
+            <Icon size={16} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{label}</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-chalkdim text-sm">{t('account.themeBody')}</p>
+    </Card>
+  )
+}
+
 function PasswordCard() {
   const { t } = useLanguage()
   const { toast } = useFeedback()

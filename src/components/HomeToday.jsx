@@ -107,13 +107,13 @@ export default function HomeToday({ uid, weight }) {
       )}
       {failed && !totals && <p className="px-5 pt-5 text-[14px] text-chalkdim">{t('nutrition.loadFailed')}</p>}
       <div className="px-5 pb-5 pt-1">
-        <Link to="/nutrition" className="press h-[44px] rounded-[14px] bg-white/[0.09] text-chalk hover:bg-white/[0.14] text-[15px] font-semibold flex items-center justify-center gap-2">
+        <Link to="/nutrition" className="press h-[44px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] text-[15px] font-semibold flex items-center justify-center gap-2">
           <Plus size={18} aria-hidden="true" />
           {t('nutrition.addFood')}
         </Link>
       </div>
       {(hasWater || hasWeight) && (
-        <div className={`grid border-t border-white/[0.07] ${hasWater && hasWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <div className={`grid border-t border-overlay/[0.07] ${hasWater && hasWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {hasWater && (
             <Link to="/nutrition" className="press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors">
               <Droplet size={18} className="text-accent shrink-0" aria-hidden="true" />
@@ -126,7 +126,7 @@ export default function HomeToday({ uid, weight }) {
             </Link>
           )}
           {hasWeight && (
-            <Link to="/weight" className={`press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors ${hasWater ? 'border-s border-white/[0.07]' : ''}`}>
+            <Link to="/weight" className={`press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors ${hasWater ? 'border-s border-overlay/[0.07]' : ''}`}>
               <Scale size={18} className="text-chalkdim/70 shrink-0" aria-hidden="true" />
               <N mono className="text-[20px] font-semibold">{weight.weight}</N>
               <span className="text-[13px] text-chalkdim">{weight.unit === 'kg' ? t('dashboard.unitKg') : weight.unit}</span>

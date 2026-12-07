@@ -293,7 +293,7 @@ export default function SessionDetail() {
               {(entry.sets || []).map((s, j) => (
                 <div
                   key={j}
-                  className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-white/[0.06] text-[15px] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
+                  className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-overlay/[0.06] text-[15px] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
                 >
                   {/* Warm-ups read "W" and sit muted; working sets count from 1. */}
                   <span className="w-6 shrink-0 text-chalkdim text-[13px]">{isWarmup(s) ? t('sessionCard.warmupShort') : ++n}</span>
@@ -307,12 +307,12 @@ export default function SessionDetail() {
               ))}
             </div>
             {entry.category === 'cardio' && (entry.sets || []).length > 0 && (
-              <p className="num text-sm px-4 py-3 border-t border-white/[0.06]">
+              <p className="num text-sm px-4 py-3 border-t border-overlay/[0.06]">
                 <span className="text-chalkdim">{t('sessionDetail.cardioTotal')}: </span>
                 <CardioTotals sets={entry.sets} unit={entry.unit} minLabel={t('sessionCard.minUnit')} />
               </p>
             )}
-            {entry.notes && <p className="text-chalkdim text-sm px-4 py-3 border-t border-white/[0.06]">{entry.notes}</p>}
+            {entry.notes && <p className="text-chalkdim text-sm px-4 py-3 border-t border-overlay/[0.06]">{entry.notes}</p>}
             {compared.length > 0 && <PreviousRows entry={entry} compared={compared} lang={lang} t={t} />}
           </section>
         )
@@ -457,7 +457,7 @@ function TrendMark({ dir, t }) {
 function PreviousRows({ entry, compared, lang, t }) {
   const now = entryStats(entry)
   return (
-    <div className="border-t border-white/[0.06] px-4 py-2 bg-white/[0.02]">
+    <div className="border-t border-overlay/[0.06] px-4 py-2 bg-overlay/[0.02]">
       <div className="eyebrow mb-1">{t('sessionDetail.previously')}</div>
       <ul className="flex flex-col">
         {compared.map((o) => {
