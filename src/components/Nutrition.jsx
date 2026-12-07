@@ -533,7 +533,7 @@ function Diary() {
             <span className="rtl:hidden"><ChevronLeft size={20} /></span>
             <span className="ltr:hidden"><ChevronRight size={20} /></span>
           </button>
-          <button type="button" disabled={date >= lastDay} onClick={() => setDate(shiftDay(date, 1))} aria-label={t('nutrition.nextDay')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface hover:bg-surface2 press disabled:text-[#4A5256] disabled:pointer-events-none">
+          <button type="button" disabled={date >= lastDay} onClick={() => setDate(shiftDay(date, 1))} aria-label={t('nutrition.nextDay')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface hover:bg-surface2 press disabled:text-[#4A4A50] disabled:pointer-events-none">
             <span className="rtl:hidden"><ChevronRight size={20} /></span>
             <span className="ltr:hidden"><ChevronLeft size={20} /></span>
           </button>

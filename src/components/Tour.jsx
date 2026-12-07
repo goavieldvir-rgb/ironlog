@@ -263,7 +263,7 @@ export default function Tour({ steps, onClose }) {
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="outline-none absolute inset-x-4 mx-auto max-w-[380px] rounded-[22px] bg-[#252B2F] p-5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12),0_18px_48px_rgba(0,0,0,0.55)]"
+        className="outline-none absolute inset-x-4 mx-auto max-w-[380px] rounded-[22px] bg-[#1E1E21] p-5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12),0_18px_48px_rgba(0,0,0,0.55)]"
         style={{ top: cardTop, transition: reduce ? 'none' : 'top 320ms cubic-bezier(.2,.8,.2,1)' }}
       >
         <div className="flex items-start justify-between gap-3">

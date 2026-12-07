@@ -14,7 +14,7 @@ import { accentNow, CHALK, CHALKDIM, MUTED, GRID, SURFACE } from '../../theme.js
 // Week and month averages against the targets, as a view in the diary's
 // sheet. Only finished days count (see nutritionStats.js).
 
-const COLORS = { protein: '#8D979B', kcal: '#8D979B', get hit() { return accentNow() }, chalkdim: CHALKDIM, grid: GRID }
+const COLORS = { protein: '#8A8A90', kcal: '#8A8A90', get hit() { return accentNow() }, chalkdim: CHALKDIM, grid: GRID }
 
 export default function Trends({ uid, today, targets, onBack, onClose, onPickDay }) {
   const { t, lang } = useLanguage()

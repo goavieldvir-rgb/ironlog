@@ -961,7 +961,7 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
                 onClick={() => (editing ? canEdit && onToggle(p.id) : navigate(`/people/${p.id}`))}
                 className="group border-b border-line last:border-0 hover:bg-surface2/60 cursor-pointer align-middle"
               >
-                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-[#1A1F22]`}>
+                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-[#1A1A1D]`}>
                   <Link to={`/people/${p.id}`} onClick={(e) => (editing ? e.preventDefault() : e.stopPropagation())} className="flex items-center gap-2.5 min-w-0">
                     {editing ? (
                       <>

@@ -441,7 +441,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setCardioMetric(k)}
                     aria-pressed={metric === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${metric === k ? 'bg-[#2F363A] text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${metric === k ? 'bg-[#2A2A2E] text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {metricLabel[k]}
                   </button>
@@ -457,7 +457,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setLiftMetric(k)}
                     aria-pressed={lift === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${lift === k ? 'bg-[#2F363A] text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${lift === k ? 'bg-[#2A2A2E] text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {liftLabel[k]}
                   </button>
@@ -601,7 +601,7 @@ const AXIS = {
   tickMargin: 8,
 }
 const TOOLTIP = {
-  contentStyle: { background: '#252B2F', border: 0, borderRadius: 12, fontSize: 13 },
+  contentStyle: { background: '#1E1E21', border: 0, borderRadius: 12, fontSize: 13 },
   labelStyle: { color: CHALK },
   itemStyle: { color: CHALK },
 }

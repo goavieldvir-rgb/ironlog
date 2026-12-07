@@ -80,17 +80,17 @@ export function UsdaAttribution({ className = '' }) {
 // Protein is the one measure in the accent; every other bar is neutral grey.
 export const TONE = {
   protein: { bar: 'bg-accent' },
-  kcal: { bar: 'bg-[#8D979B]' },
-  carbs: { bar: 'bg-[#8D979B]' },
-  fat: { bar: 'bg-[#8D979B]' },
-  water: { bar: 'bg-[#8D979B]' },
+  kcal: { bar: 'bg-[#8A8A90]' },
+  carbs: { bar: 'bg-[#8A8A90]' },
+  fat: { bar: 'bg-[#8A8A90]' },
+  water: { bar: 'bg-[#8A8A90]' },
 }
 
 export function Track({ value, max, size = 'md', tone = 'fat' }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
   const h = size === 'sm' ? 'h-1' : tone === 'kcal' ? 'h-1' : 'h-1.5'
   return (
-    <div className={`${h} rounded-full bg-[#262C30] overflow-hidden`} aria-hidden="true">
+    <div className={`${h} rounded-full bg-[#232326] overflow-hidden`} aria-hidden="true">
       <div
         className={`${(TONE[tone] || TONE.fat).bar} h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none`}
         style={{ width: `${pct}%` }}

@@ -393,7 +393,7 @@ export default function Layout() {
           <nav
             data-tour="tabs"
             aria-label={t('nav.tabs')}
-            className="md:hidden fixed inset-x-4 z-30 h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-[#262C30]/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.5)]"
+            className="md:hidden fixed inset-x-4 z-30 h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-[#242428]/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgba(0,0,0,0.5)]"
             style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
           >
             {tabs.map((tab) => (
@@ -404,7 +404,7 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
                   `press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium transition-colors duration-150 ${
-                    isActive ? 'bg-white/[0.08] text-chalk' : 'text-[#8D979B]'
+                    isActive ? 'bg-white/[0.08] text-chalk' : 'text-[#8A8A90]'
                   }`
                 }
               >
@@ -421,7 +421,7 @@ export default function Layout() {
               data-tour="tab-more"
               aria-expanded={open}
               aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-[#8D979B]"
+              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-[#8A8A90]"
             >
               <span className="relative">
                 <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -445,7 +445,7 @@ function CountBadge({ n, label, corner = false }) {
       role="img"
       aria-label={label(n)}
       className={`num inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-onaccent text-[11px] font-bold leading-none ${
-        corner ? 'absolute -top-1.5 -end-2.5 ring-2 ring-[#262C30]' : ''
+        corner ? 'absolute -top-1.5 -end-2.5 ring-2 ring-[#242428]' : ''
       }`}
     >
       {n > 99 ? '99+' : n}

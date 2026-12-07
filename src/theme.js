@@ -14,7 +14,7 @@ export function accentNow(name = '--accent', fallback = ACCENT) {
 }
 export const DANGER = '#E5484D'
 export const CHALK = '#EDEAE3'
-export const CHALKDIM = '#A2AAAE'
-export const MUTED = '#4A5256'
-export const GRID = '#2F363A'
-export const SURFACE = '#1A1F22'
+export const CHALKDIM = '#A3A3A8'
+export const MUTED = '#3A3A40'
+export const GRID = '#26262A'
+export const SURFACE = '#151517'
