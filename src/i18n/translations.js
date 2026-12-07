@@ -1215,7 +1215,7 @@ Tap a day to see what's planned, then tap the play button next to a routine to s
 
 Plans changed? On a day's panel, tap "Start a different workout today" (or "Train anyway today" on a rest day) and pick any routine.
 
-Tap the pencil icon next to the week to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio. Your routines are under Routines (under More if Nutrition has its own tab) and your past workouts are under History.
+Tap the pencil icon above the week to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio. Your routines are under Routines (under More if Nutrition has its own tab) and your past workouts are under History.
 
 If you leave a workout half-finished (your phone locks, or you switch apps), you'll see an "In progress" card at the top when you come back. Tap "Resume" and you pick up exactly where you left off. Nothing is lost. If you don't want that workout any more, tap "Discard" on the card and confirm.`,
       s3title: 'Exercises — your personal list of movements',
@@ -3441,7 +3441,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
 
 התוכניות השתנו? בחלון של יום הקישו "התחלת אימון אחר היום" (או "להתאמן בכל זאת היום" ביום מנוחה) ובחרו כל תוכנית.
 
-הקישו על העיפרון ליד השבוע כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו. התוכניות שלכם נמצאות ב"תוכניות" (תחת עוד, אם לתזונה יש לשונית משלה), והאימונים שעשיתם ב"היסטוריה".
+הקישו על העיפרון מעל השבוע כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו. התוכניות שלכם נמצאות ב"תוכניות" (תחת עוד, אם לתזונה יש לשונית משלה), והאימונים שעשיתם ב"היסטוריה".
 
 אם תעזבו אימון באמצע (הטלפון ננעל או עברתם לאפליקציה אחרת), תראו כרטיס "אימון בעיצומו" למעלה כשתחזרו. הקישו "המשך" ותמשיכו בדיוק מהמקום שעצרתם. שום דבר לא הולך לאיבוד. אם אתם לא רוצים את האימון הזה יותר, הקישו "מחיקה" על הכרטיס ואשרו.`,
       s3title: 'תרגילים — הרשימה האישית שלכם',
