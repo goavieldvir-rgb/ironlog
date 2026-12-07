@@ -403,11 +403,12 @@ export const translations = {
       replay: 'Take the tour again',
       replayBody: 'A quick look at the home screen and how to get around.',
       start: { eyebrow: 'Today', title: "Today's workout", body: "This is what's planned for today. Tap Start workout when you're ready, and we'll show you how logging works." },
-      week: { eyebrow: 'Your week', title: 'Your week at a glance', body: 'Tap any day to see its workout or start it. Tap Edit week to choose which routine goes on which day.' },
+      week: { eyebrow: 'Your week', title: 'Your week at a glance', body: 'Tap any day to see its workout or start it. Tap the pencil above the week to choose which routine goes on which day.' },
+      streaks: { eyebrow: 'Streaks', title: 'Keep your streaks going', body: 'Weeks in a row with at least one workout, and days in a row with food logged if Nutrition is on for you. Tap a running streak to share it as a picture.' },
       weight: { eyebrow: 'Body weight', title: 'Weigh in each morning', body: "Type today's weight here. Over the weeks it becomes a trend, so daily ups and downs don't throw you." },
-      tabs: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Routines lists your workout plans, History keeps every workout you save, and Progress shows your charts and records. The first one always brings you back here.' },
-      tabsNutrition: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Nutrition is where you log food and water, History keeps every workout you save, and Progress shows your charts and records. The first one always brings you back here.' },
-      more: { eyebrow: 'More', title: 'Everything else', body: 'Messages from your coach, body weight, reminders, Help and language are all under More.' },
+      tabs: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Routines lists your workout plans, History keeps every workout you save, and Progress shows your charts and records. The Today tab always brings you back here.' },
+      tabsNutrition: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Nutrition is where you log food and water, History keeps every workout you save, and Progress shows your charts and records. The Today tab always brings you back here.' },
+      more: { eyebrow: 'More', title: 'Everything else', body: 'Messages from your coach, body weight, reminders, Account (where you pick Light or Dark), Help and language are all under More.' },
       coach: {
         homeTitle: "You're a coach now",
         homeBody: 'A short tour of your People page: your trainees, your settings and look, invites, trainee places, and what {owner} can do.',
@@ -420,7 +421,7 @@ export const translations = {
         invite: { eyebrow: 'Adding trainees', title: 'Invite someone', body: 'Send the invite link. Whoever signs up with it becomes your trainee. {owner} can also move a trainee to you, and a To do item tells you when that happens.' },
         places: { eyebrow: 'Trainee places', title: 'How many you can have', body: "{owner} sets how many trainees you can have. When every place is taken, you can't invite anyone and nobody can be moved to you. People you remove from the app don't take a place." },
         trainee: { eyebrow: 'Trainee page', title: 'Tap a trainee', body: 'Tap a person under Needs you today, or find them in Clients. You see their workouts, food, weight and messages, in tabs. Notes and goals you write there are yours alone: if the trainee moves to another coach, they stay with you.' },
-        settings: { eyebrow: 'Coach settings', title: 'Make it yours', body: 'The Settings tab, next to Today and Clients, opens Coach settings: your look (the name, logo and color your trainees see), weekly check-in questions, which To do items and alerts you get, saved feedback lines and your invite message.' },
+        settings: { eyebrow: 'Coach settings', title: 'Make it yours', body: 'The Settings tab, next to Today and Clients, opens Coach settings: your look (the name, logo and color your trainees see), weekly check-in questions, which To do items and alerts you get, saved feedback lines and your invite message. Programs, for giving one plan to several trainees, is there too.' },
         setup: { eyebrow: 'Trainee page', title: 'Set up each trainee', body: "On a trainee's page, the Notes & setup tab has the Tracking card, which sets which body measurements they log (you can add your own), after how many quiet days you hear about it, whether they see messages and the daily weigh-in card, and their reminder time. Their nutrition targets, meal slots and fiber are under Open their account, then Nutrition." },
         newEyebrow: 'New for coaches',
         routines: { eyebrow: 'Routines', title: 'Sending routines', body: "Build a routine in Routines (under More on a phone), then tap its send button to copy it into a trainee's account. Or tap Open their account on a trainee's page to change their plan as they see it." },
@@ -431,13 +432,13 @@ export const translations = {
         build: { eyebrow: 'Routines', title: 'Build a routine', body: 'A routine is a workout you repeat, like Push Day. Tap here to name it and pick its exercises, sets and reps.' },
         start: { eyebrow: 'Routines', title: 'Start it any time', body: "Start a routine straight from here, even on a day it isn't planned." },
         edit: { eyebrow: 'Routines', title: 'Change it later', body: "Tap the pencil to add or swap exercises and change sets and reps. Workouts you've already logged stay as they are." },
-        week: { eyebrow: 'Your week', title: 'Put it on your week', body: 'Go to the home screen and tap Edit week to choose the days for each routine. It then shows up on those days, ready to start.' },
+        week: { eyebrow: 'Your week', title: 'Put it on your week', body: 'Go to the home screen and tap the pencil above your week to choose the days for each routine. It then shows up on those days, ready to start.' },
       },
       b: {
         name: { eyebrow: 'New routine', title: 'Give it a name', body: "Use a name you'll recognise at the gym, like Push Day or Legs A." },
         category: { eyebrow: 'New routine', title: 'Pick the type', body: 'Strength, Mobility or Cardio. One type per routine, so the workout screen shows the right boxes: sets and reps, or time and distance.' },
         catalogue: { eyebrow: 'New routine', title: 'Add exercises', body: 'Add from catalogue opens the exercise library, with demos. Each exercise you add gets its own sets, reps and rest.' },
-        save: { eyebrow: 'New routine', title: 'Save, then plan it', body: 'Save once it has a name and at least one exercise. Then put it on your week with Edit week on the home screen.' },
+        save: { eyebrow: 'New routine', title: 'Save, then plan it', body: 'Save once it has a name and at least one exercise. Then put it on your week with the pencil on the home screen.' },
       },
       w: {
         days: { eyebrow: 'Edit week', title: 'Pick a day', body: "Tap the day you want to plan. A dot means that day has changes you haven't saved yet." },
@@ -1205,16 +1206,16 @@ export const translations = {
       subtitle: 'Tap any question below to open it. Written in plain language — no fitness-app experience assumed.',
       s1title: 'What is Omes?',
       s1body: `A place to write down what you did at the gym — which exercises, how much weight, how many reps — so you can look back and see whether you're actually getting stronger over time, instead of trying to remember it all in your head.`,
-      s2title: 'The Dashboard (your home screen)',
-      s2body: `This is what you see when you open the app. It shows your week, Sunday to Saturday, with the routine planned for each day. A tick means you already logged a workout that day.
+      s2title: 'Today (your home screen)',
+      s2body: `This is what you see when you open the app. At the top, the Streaks row shows your streaks (see "Streaks and sharing"). Under it is your week, Sunday to Saturday. A dot under a day means you logged a workout that day.
+
+Below the week is today's workout: tap the arrow to see its exercises, then tap "Start workout". If Nutrition is on for you, the card under it shows today's protein and calories with an "Add food" button, plus your water and latest weight. Your coach's weekly check-in and a "Log today's weight" box also show up here when they apply.
 
 Tap a day to see what's planned, then tap the play button next to a routine to start it. If you pick a different day's workout, Omes asks you to confirm first and saves it as today's workout. Your weekly plan doesn't change.
 
-Plans changed? On today's panel, tap "Start a different workout today" (or "Train anyway today" on a rest day) and pick any routine.
+Plans changed? On a day's panel, tap "Start a different workout today" (or "Train anyway today" on a rest day) and pick any routine.
 
-Tap "Edit week" to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio.
-
-The Routines and History cards at the bottom take you to your plans and your past workouts.
+Tap the pencil icon next to the week to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio. Your routines are under Routines (under More if Nutrition has its own tab) and your past workouts are under History.
 
 If you leave a workout half-finished (your phone locks, or you switch apps), you'll see an "In progress" card at the top when you come back. Tap "Resume" and you pick up exactly where you left off. Nothing is lost. If you don't want that workout any more, tap "Discard" on the card and confirm.`,
       s3title: 'Exercises — your personal list of movements',
@@ -1240,7 +1241,7 @@ Tap "Save routine" and you'll see a green "Routine saved" message.
 
 Didn't find the exercise you wanted? "Can't find it? Create a custom exercise" lets you add a new one without losing the routine you're building.`,
       s5title: 'Logging a workout — the actual training screen',
-      s5body: `Start a workout from the Dashboard (tap a day, then a routine), with "Start session" on a routine, or choose "Or log a freestyle session without a routine".
+      s5body: `Start a workout from Today (tap "Start workout", or tap a day and then a routine), with "Start session" on a routine, or choose "Or log a freestyle session without a routine".
 
 Tap a number to type your weight and reps (or seconds, for timed holds). With RIR off, − and + buttons sit beside each number too; with RIR on, they only show on wider screens.
 
@@ -1258,15 +1259,17 @@ The rest timer at the bottom counts down between sets: tap 60, 90, 120 or 180. I
       s6title: "History — everything you've logged",
       s6body: `Every finished workout lives here, most recent first. Tap one to see the full breakdown, set by set. If your coach left a comment on a workout, you'll see it there under "Trainer feedback". Only your coach can write it. Made a mistake typing a number? Open that session and tap "Edit" to fix it — no need to delete and redo the whole thing.
 
-You can search by exercise name, routine name, or anything you wrote in your notes, and filter by date range or category (Strength / Mobility / Cardio) using the tabs.
+You can search by exercise name, routine name, or anything you wrote in your notes, and filter by category (Strength / Mobility / Cardio) using the tabs. The calendar icon at the top filters by date range.
 
-To remove a workout, tap the bin icon on its row and confirm "Delete". It can't be undone.`,
-      s7title: "Stats — how you're progressing",
-      s7body: `This page turns your history into a picture of your progress: personal records (your best weight or reps on each exercise, the longest hold for timed exercises, and your farthest distance and best pace for cardio), a progress chart you can pick per exercise, how many weeks in a row you've trained, and your total volume.
+The share icon on a row makes a picture of that workout you can share or save.
+
+To remove a workout, open it, tap "Delete" and confirm. It can't be undone.`,
+      s7title: 'Progress — how you\'re progressing',
+      s7body: `This page turns your history into a picture of your progress: your streak of weeks in a row with a workout (a week counts once you log at least one), your total volume, sessions per week, personal records (your best weight or reps on each exercise, the longest hold for timed exercises, and your farthest distance and best pace for cardio) and a progress chart you can pick per exercise.
 
 The progress chart follows your top set from each workout. For cardio you can switch the chart between time, distance, speed and pace. Speed and pace only count intervals where you logged a distance.`,
       s8title: 'Weight — tracking your body weight',
-      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional.`,
+      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional. Find it under More. On Today, the "Log today's weight" box adds it in one step, and "Not today" hides the box.`,
       s9title: 'Summary — exporting your training',
       s9body: `If you (or your trainer) want a written report of a week, month, year or custom date range, this page builds one you can copy or download.
 
@@ -1289,10 +1292,28 @@ Tap "Send a test notification" to check it works.
 On iPhone, reminders only work for apps on your Home Screen (iOS 16.4 or newer): in Safari tap Share, choose "Add to Home Screen", open Omes from the new icon and sign in once there, then turn reminders on from this page.
 
 Rest timer alerts are separate and only work while Omes is open.`,
-      s13title: 'Language, privacy and terms',
+      s13title: 'Language, appearance, privacy and terms',
       s13body: `To switch between English and Hebrew, use the Language switch (EN / עב) in the menu, or at the top of the page on a computer. It's also on the log in screen, and Omes remembers your choice.
 
+To change how Omes looks, open "Account" and pick "Phone", "Light" or "Dark" under "Appearance". Phone follows your phone's own light or dark setting. Your choice is saved on this device only.
+
 "Privacy & terms" explains how your training data is used and the terms you accepted. You'll find it in "Account", at the bottom of this page, and on the log in screen.`,
+      s14title: 'Nutrition — food, water and meal plans',
+      s14body: `If Nutrition is on for you (your coach can turn it off), it has its own tab in the bar at the bottom.
+
+Tap "Add food" to search for a food or brand, or scan a barcode, and add it to a meal such as Breakfast, Lunch, Dinner or a snack. The top of the page shows your protein first, then calories, against your daily targets. Your coach may set the targets; if they aren't set, tap "Set targets".
+
+"Week and month averages" shows your daily averages. Only finished days with food logged count. Tap the arrow under the macros there to also see fiber, sugar, saturated fat and sodium.
+
+If your coach made you a meal plan, "Meal plan" shows the full day, meal by meal, with options you can swap and log.
+
+Water has its own card, where you can add what you drink and set a daily goal.
+
+The three-dot menu on a meal has "Share meal" and "Save as meal". "Share daily total" at the bottom of the page makes a picture of your day.`,
+      s15title: 'Streaks and sharing',
+      s15body: `The Streaks row on Today shows two streaks. The first counts weeks in a row with at least one workout. The second counts days in a row with food logged (shown only if Nutrition is on for you). Tap a streak that is running to share it as a picture. A short animation plays when a streak grows.
+
+You can also share a picture of a finished workout (from the recap screen, or the share icon in History), of a meal, and of your day's food total. Each opens a preview that you can share or save.`,
     },
     tasks: {
       title: 'To do',
@@ -2610,11 +2631,12 @@ Rest timer alerts are separate and only work while Omes is open.`,
       replay: 'להציג שוב את הסיור',
       replayBody: 'מבט קצר על מסך הבית ואיך מתמצאים באפליקציה.',
       start: { eyebrow: 'היום', title: 'האימון של היום', body: 'זה מה שמתוכנן להיום. הקישו על התחל אימון כשאתם מוכנים, ונראה לכם איך מתעדים.' },
-      week: { eyebrow: 'השבוע שלכם', title: 'השבוע במבט אחד', body: 'הקישו על יום כדי לראות את האימון שלו או להתחיל אותו. בעריכת השבוע בוחרים איזו תוכנית בכל יום.' },
+      week: { eyebrow: 'השבוע שלכם', title: 'השבוע במבט אחד', body: 'הקישו על יום כדי לראות את האימון שלו או להתחיל אותו. העיפרון מעל השבוע מאפשר לבחור איזו תוכנית בכל יום.' },
+      streaks: { eyebrow: 'רצפים', title: 'שומרים על הרצפים', body: 'שבועות ברצף עם אימון אחד לפחות, ואם התזונה פעילה אצלכם, גם ימים ברצף עם אוכל מתועד. הקישו על רצף פעיל כדי לשתף אותו כתמונה.' },
       weight: { eyebrow: 'משקל גוף', title: 'שוקלים כל בוקר', body: 'הקלידו כאן את המשקל של היום. לאורך השבועות הוא הופך למגמה, כך שתנודות יומיות לא יבלבלו אתכם.' },
-      tabs: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתוכניות נמצאות תוכניות האימון שלכם, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון תמיד מחזיר אתכם לכאן.' },
-      tabsNutrition: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתזונה מתעדים אוכל ומים, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון תמיד מחזיר אתכם לכאן.' },
-      more: { eyebrow: 'עוד', title: 'כל השאר', body: 'הודעות מהמאמן, משקל גוף, תזכורות, עזרה ושפה נמצאים תחת עוד.' },
+      tabs: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתוכניות נמצאות תוכניות האימון שלכם, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. לשונית היום תמיד מחזירה אתכם לכאן.' },
+      tabsNutrition: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתזונה מתעדים אוכל ומים, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. לשונית היום תמיד מחזירה אתכם לכאן.' },
+      more: { eyebrow: 'עוד', title: 'כל השאר', body: 'הודעות מהמאמן, משקל גוף, תזכורות, חשבון (שם בוחרים מראה בהיר או כהה), עזרה ושפה נמצאים תחת עוד.' },
       coach: {
         homeTitle: 'אתם מאמנים עכשיו',
         homeBody: 'סיור קצר בעמוד האנשים: המתאמנים שלכם, ההגדרות והמראה שלכם, הזמנות, מקומות למתאמנים, ומה {owner} יכול לעשות.',
@@ -2627,7 +2649,7 @@ Rest timer alerts are separate and only work while Omes is open.`,
         invite: { eyebrow: 'הוספת מתאמנים', title: 'הזמנת מתאמנים', body: 'שלחו את קישור ההזמנה. מי שנרשם דרכו הופך למתאמן שלכם. {owner} יכול גם להעביר אליכם מתאמן, ומשימה חדשה תודיע לכם על כך.' },
         places: { eyebrow: 'מקומות למתאמנים', title: 'כמה מתאמנים אפשר', body: '{owner} קובע כמה מתאמנים יכולים להיות לכם. כשכל המקומות תפוסים, אי אפשר להזמין ואי אפשר להעביר אליכם מתאמנים. מי שהסרתם מהאפליקציה לא תופס מקום.' },
         trainee: { eyebrow: 'עמוד מתאמן', title: 'הקישו על מתאמן', body: 'הקישו על מישהו תחת "דורשים אתכם היום", או מצאו אותו בלשונית מתאמנים. תראו את האימונים, התזונה, המשקל וההודעות שלו, בלשוניות. ההערות והיעדים שאתם כותבים שם שייכים רק לכם: אם המתאמן עובר למאמן אחר, הם נשארים אצלכם.' },
-        settings: { eyebrow: 'הגדרות מאמן', title: 'התאימו לעצמכם', body: 'לשונית ההגדרות, לצד היום ומתאמנים, פותחת את הגדרות המאמן: המראה שלכם (השם, הלוגו והצבע שהמתאמנים רואים), שאלות צ׳ק-אין שבועי, אילו משימות והתראות תקבלו, משוב שמור והודעת ההזמנה שלכם.' },
+        settings: { eyebrow: 'הגדרות מאמן', title: 'התאימו לעצמכם', body: 'לשונית ההגדרות, לצד היום ומתאמנים, פותחת את הגדרות המאמן: המראה שלכם (השם, הלוגו והצבע שהמתאמנים רואים), שאלות צ׳ק-אין שבועי, אילו משימות והתראות תקבלו, משוב שמור והודעת ההזמנה שלכם. שם גם התוכניות, לתת תוכנית אחת לכמה מתאמנים.' },
         setup: { eyebrow: 'עמוד מתאמן', title: 'מגדירים כל מתאמן', body: 'בעמוד של מתאמן, בלשונית הערות והגדרות נמצא כרטיס המעקב, שקובע אילו מדידות גוף הוא מתעד (אפשר להוסיף משלכם), אחרי כמה ימי שקט תקבלו התראה, אם הוא רואה הודעות ואת כרטיס השקילה היומית, ואת שעת התזכורת שלו. יעדי התזונה, הארוחות ביומן והסיבים נמצאים בפתיחת החשבון, ואז תזונה.' },
         newEyebrow: 'חדש למאמנים',
         routines: { eyebrow: 'תוכניות', title: 'שליחת תוכניות', body: 'בנו תוכנית בתוכניות (בטלפון, תחת עוד), והקישו על כפתור השליחה שלה כדי להעתיק אותה לחשבון של מתאמן. אפשר גם להקיש על פתיחת החשבון בעמוד של המתאמן ולשנות את התוכנית שלו כפי שהוא רואה אותה.' },
@@ -2638,13 +2660,13 @@ Rest timer alerts are separate and only work while Omes is open.`,
         build: { eyebrow: 'תוכניות', title: 'בונים תוכנית', body: 'תוכנית היא אימון שחוזרים עליו, כמו אימון דחיפה. הקישו כאן כדי לתת לה שם ולבחור תרגילים, סטים וחזרות.' },
         start: { eyebrow: 'תוכניות', title: 'מתחילים מתי שרוצים', body: 'אפשר להתחיל תוכנית ישר מכאן, גם ביום שהיא לא מתוכננת בו.' },
         edit: { eyebrow: 'תוכניות', title: 'משנים בהמשך', body: 'הקישו על העיפרון כדי להוסיף או להחליף תרגילים ולשנות סטים וחזרות. אימונים שכבר תיעדתם נשארים כמו שהם.' },
-        week: { eyebrow: 'השבוע שלכם', title: 'שמים אותה בשבוע', body: 'חזרו למסך הבית והקישו על עריכת השבוע כדי לבחור באילו ימים כל תוכנית. היא תופיע באותם ימים, מוכנה להתחלה.' },
+        week: { eyebrow: 'השבוע שלכם', title: 'שמים אותה בשבוע', body: 'חזרו למסך הבית והקישו על העיפרון מעל השבוע כדי לבחור באילו ימים כל תוכנית. היא תופיע באותם ימים, מוכנה להתחלה.' },
       },
       b: {
         name: { eyebrow: 'תוכנית חדשה', title: 'נותנים שם', body: 'בחרו שם שתזהו בחדר הכושר, כמו אימון דחיפה או רגליים א.' },
         category: { eyebrow: 'תוכנית חדשה', title: 'בוחרים סוג', body: 'כוח, מוביליטי או קרדיו. סוג אחד לכל תוכנית, כדי שמסך האימון יציג את השדות הנכונים: סטים וחזרות, או זמן ומרחק.' },
         catalogue: { eyebrow: 'תוכנית חדשה', title: 'מוסיפים תרגילים', body: 'הוספה מהקטלוג פותחת את ספריית התרגילים, עם הדגמות. לכל תרגיל שמוסיפים יש סטים, חזרות ומנוחה משלו.' },
-        save: { eyebrow: 'תוכנית חדשה', title: 'שומרים ומתכננים', body: 'שמרו ברגע שיש שם ולפחות תרגיל אחד. אחר כך שימו אותה בשבוע דרך עריכת השבוע במסך הבית.' },
+        save: { eyebrow: 'תוכנית חדשה', title: 'שומרים ומתכננים', body: 'שמרו ברגע שיש שם ולפחות תרגיל אחד. אחר כך שימו אותה בשבוע עם העיפרון במסך הבית.' },
       },
       w: {
         days: { eyebrow: 'עריכת השבוע', title: 'בוחרים יום', body: 'הקישו על היום שרוצים לתכנן. נקודה מסמנת יום עם שינויים שעוד לא נשמרו.' },
@@ -3410,16 +3432,16 @@ Rest timer alerts are separate and only work while Omes is open.`,
       subtitle: 'הקישו על כל שאלה למטה כדי לפתוח אותה. כתוב בשפה פשוטה — לא נדרש ניסיון קודם עם אפליקציות כושר.',
       s1title: 'מה זה Omes?',
       s1body: `מקום לתעד בו מה עשיתם בחדר הכושר — אילו תרגילים, כמה משקל, כמה חזרות — כדי שתוכלו להסתכל אחורה ולראות אם אתם באמת מתחזקים עם הזמן, במקום לנסות לזכור הכל בראש.`,
-      s2title: 'לוח הבקרה (מסך הבית שלכם)',
-      s2body: `זה מה שאתם רואים כשפותחים את האפליקציה. מוצג השבוע שלכם, מיום ראשון עד שבת, עם התוכנית שמתוכננת לכל יום. סימן וי אומר שכבר תיעדתם אימון באותו יום.
+      s2title: 'היום (מסך הבית שלכם)',
+      s2body: `זה מה שאתם רואים כשפותחים את האפליקציה. למעלה שורת הרצפים מציגה את הרצפים שלכם (ראו "רצפים ושיתוף"). מתחתיה השבוע שלכם, מיום ראשון עד שבת. נקודה מתחת ליום אומרת שתיעדתם אימון באותו יום.
+
+מתחת לשבוע מופיע האימון של היום: הקישו על החץ כדי לראות את התרגילים, ואז על "התחל אימון". אם התזונה פעילה אצלכם, הכרטיס שמתחתיו מציג את החלבון והקלוריות של היום עם כפתור "הוספת אוכל", וגם מים והמשקל האחרון. הצ׳ק-אין השבועי מהמאמן וגם תיבת "תיעוד המשקל של היום" מופיעים כאן כשהם רלוונטיים.
 
 הקישו על יום כדי לראות מה מתוכנן, ואז על כפתור ה-▶ ליד תוכנית כדי להתחיל אותה. אם תבחרו אימון של יום אחר, Omes יבקש אישור לפני, והאימון יישמר כאימון של היום. התוכנית השבועית לא משתנה.
 
-התוכניות השתנו? בחלון של היום הקישו "התחלת אימון אחר היום" (או "להתאמן בכל זאת היום" ביום מנוחה) ובחרו כל תוכנית.
+התוכניות השתנו? בחלון של יום הקישו "התחלת אימון אחר היום" (או "להתאמן בכל זאת היום" ביום מנוחה) ובחרו כל תוכנית.
 
-הקישו "עריכת השבוע" כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו.
-
-הכרטיסים "תוכניות" ו"היסטוריה" בתחתית מובילים לתוכניות שלכם ולאימונים שעשיתם.
+הקישו על העיפרון ליד השבוע כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו. התוכניות שלכם נמצאות ב"תוכניות" (תחת עוד, אם לתזונה יש לשונית משלה), והאימונים שעשיתם ב"היסטוריה".
 
 אם תעזבו אימון באמצע (הטלפון ננעל או עברתם לאפליקציה אחרת), תראו כרטיס "אימון בעיצומו" למעלה כשתחזרו. הקישו "המשך" ותמשיכו בדיוק מהמקום שעצרתם. שום דבר לא הולך לאיבוד. אם אתם לא רוצים את האימון הזה יותר, הקישו "מחיקה" על הכרטיס ואשרו.`,
       s3title: 'תרגילים — הרשימה האישית שלכם',
@@ -3445,7 +3467,7 @@ Rest timer alerts are separate and only work while Omes is open.`,
 
 לא מצאתם את התרגיל שרציתם? "לא מוצאים? יצירת תרגיל מותאם אישית" מאפשר להוסיף תרגיל חדש בלי לאבד את התוכנית שאתם באמצע בנייתה.`,
       s5title: 'תיעוד אימון — מסך האימון עצמו',
-      s5body: `התחילו אימון מלוח הבקרה (הקישו על יום ואז על תוכנית), דרך "התחלת אימון" על תוכנית, או בחרו "או תיעוד אימון חופשי בלי תוכנית". לכל תרגיל תראו שורה לכל סט.
+      s5body: `התחילו אימון ממסך היום (הקישו "התחל אימון", או על יום ואז על תוכנית), דרך "התחלת אימון" על תוכנית, או בחרו "או תיעוד אימון חופשי בלי תוכנית". לכל תרגיל תראו שורה לכל סט.
 
 הקישו על מספר כדי להקליד משקל וחזרות (או שניות, בהחזקות בזמן). כשמעקב RIR כבוי יש גם כפתורי − ו-+ ליד כל מספר; כשהוא פועל הם מופיעים רק במסכים רחבים.
 
@@ -3463,15 +3485,17 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       s6title: 'היסטוריה — כל מה שתועד',
       s6body: `כל אימון שהושלם נמצא כאן, מהאחרון לראשון. הקישו על אחד כדי לראות את הפירוט המלא, סט אחר סט. אם המאמן השאיר הערה על אימון, תראו אותה שם תחת "משוב מהמאמן". רק המאמן יכול לכתוב אותה. טעיתם בהקלדת מספר? פתחו את האימון והקישו "עריכה" כדי לתקן — אין צורך למחוק ולתעד הכל מחדש.
 
-אפשר לחפש לפי שם תרגיל, שם תוכנית, או כל דבר שכתבתם בהערות, ולסנן לפי טווח תאריכים או קטגוריה (כוח / מוביליטי / קרדיו) באמצעות הלשוניות.
+אפשר לחפש לפי שם תרגיל, שם תוכנית, או כל דבר שכתבתם בהערות, ולסנן לפי קטגוריה (כוח / מוביליטי / קרדיו) באמצעות הלשוניות. סמל לוח השנה למעלה מסנן לפי טווח תאריכים.
 
-כדי להסיר אימון, הקישו על סמל הפח בשורה שלו ואשרו "מחיקה". אי אפשר לבטל את הפעולה.`,
-      s7title: 'סטטיסטיקה — איך אתם מתקדמים',
-      s7body: `הדף הזה הופך את ההיסטוריה שלכם לתמונת התקדמות: שיאים אישיים (המשקל או החזרות הכי גבוהים בכל תרגיל, ההחזקה הארוכה ביותר בתרגילי זמן, והמרחק הרחוק ביותר והקצב הטוב ביותר בקרדיו), גרף התקדמות שאפשר לבחור לפי תרגיל, כמה שבועות ברצף התאמנתם, והנפח הכולל שלכם.
+סמל השיתוף בשורה של אימון יוצר תמונה של האימון, לשיתוף או לשמירה.
+
+כדי להסיר אימון, פתחו אותו, הקישו "מחיקה" ואשרו. אי אפשר לבטל את הפעולה.`,
+      s7title: 'התקדמות — איך אתם מתקדמים',
+      s7body: `הדף הזה הופך את ההיסטוריה שלכם לתמונת התקדמות: הרצף של שבועות רצופים עם אימון (שבוע נספר ברגע שתיעדתם בו לפחות אימון אחד), הנפח הכולל שלכם, אימונים בשבוע, שיאים אישיים (המשקל או החזרות הכי גבוהים בכל תרגיל, ההחזקה הארוכה ביותר בתרגילי זמן, והמרחק הרחוק ביותר והקצב הטוב ביותר בקרדיו) וגרף התקדמות שאפשר לבחור לפי תרגיל.
 
 גרף ההתקדמות מתבסס על הסט הכבד ביותר מכל אימון. בקרדיו אפשר להחליף בין זמן, מרחק, מהירות וקצב. מהירות וקצב נספרים רק באינטרוולים שתועד בהם מרחק.`,
       s8title: 'משקל — מעקב משקל הגוף שלכם',
-      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי.`,
+      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי. תמצאו אותו תחת עוד. במסך היום, התיבה "תיעוד המשקל של היום" מוסיפה אותו בצעד אחד, ו"לא היום" מסתירה אותה.`,
       s9title: 'סיכום — ייצוא האימונים שלכם',
       s9body: `אם אתם (או המאמן שלכם) רוצים דוח כתוב של שבוע, חודש, שנה או טווח תאריכים מותאם אישית, הדף הזה בונה אחד שאפשר להעתיק או להוריד.
 
@@ -3494,10 +3518,28 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 באייפון תזכורות עובדות רק לאפליקציות שנמצאות במסך הבית (iOS 16.4 ומעלה): ב-Safari לחצו על שיתוף, בחרו "הוסף למסך הבית", פתחו את Omes מהסמל החדש, התחברו שם פעם אחת, ואז הפעילו תזכורות מהעמוד הזה.
 
 התראות טיימר המנוחה נפרדות ועובדות רק כשהאפליקציה פתוחה.`,
-      s13title: 'שפה, פרטיות ותנאים',
+      s13title: 'שפה, מראה, פרטיות ותנאים',
       s13body: `כדי לעבור בין עברית לאנגלית, השתמשו במתג השפה (EN / עב) בתפריט, או בראש הדף במחשב. הוא גם במסך ההתחברות, ו-Omes זוכר את הבחירה שלכם.
 
+כדי לשנות את המראה של Omes, פתחו את "חשבון" ובחרו "טלפון", "בהיר" או "כהה" תחת "מראה". "טלפון" עוקב אחרי ההגדרה של הטלפון עצמו, בהיר או כהה. הבחירה נשמרת במכשיר הזה בלבד.
+
 "פרטיות ותנאים" מסביר איך נעשה שימוש בנתוני האימונים שלכם ואת התנאים שאישרתם. תמצאו אותו ב"חשבון", בתחתית הדף הזה ובמסך ההתחברות.`,
+      s14title: 'תזונה — אוכל, מים ותפריטים',
+      s14body: `אם התזונה פעילה אצלכם (המאמן יכול לכבות אותה), יש לה לשונית משלה בשורה התחתונה.
+
+הקישו "הוספת אוכל" כדי לחפש מזון או מותג, או לסרוק ברקוד, ולהוסיף אותו לארוחה כמו ארוחת בוקר, צהריים, ערב או חטיף. בראש הדף מוצג קודם החלבון שלכם ואחריו הקלוריות, מול היעדים היומיים. ייתכן שהמאמן קבע את היעדים; אם הם לא נקבעו, הקישו "קביעת יעדים".
+
+"ממוצעים שבועיים וחודשיים" מציג את הממוצעים היומיים שלכם. רק ימים שהסתיימו ויש בהם אוכל מתועד נספרים. הקישו על החץ מתחת לפחמימות ולשומן כדי לראות גם סיבים, סוכר, שומן רווי ונתרן.
+
+אם המאמן בנה לכם תפריט, "תפריט" מציג את היום המלא, ארוחה אחר ארוחה, עם אפשרויות שאפשר להחליף ולתעד.
+
+למים יש כרטיס משלהם, שבו מוסיפים מה ששתיתם וקובעים יעד יומי.
+
+בתפריט שלוש הנקודות של ארוחה יש "שיתוף ארוחה" ו"שמירה כארוחה". "שיתוף הסיכום היומי" בתחתית הדף יוצר תמונה של היום שלכם.`,
+      s15title: 'רצפים ושיתוף',
+      s15body: `שורת הרצפים במסך היום מציגה שני רצפים. הראשון סופר שבועות ברצף עם אימון אחד לפחות. השני סופר ימים ברצף עם אוכל מתועד (מוצג רק אם התזונה פעילה אצלכם). הקישו על רצף פעיל כדי לשתף אותו כתמונה. כשרצף גדל, מופיעה אנימציה קצרה.
+
+אפשר לשתף גם תמונה של אימון שהסתיים (ממסך הסיכום, או מסמל השיתוף בהיסטוריה), של ארוחה ושל סיכום האוכל של היום. כל אחד נפתח בתצוגה מקדימה שאפשר לשתף או לשמור.`,
     },
     tasks: {
       title: 'משימות',

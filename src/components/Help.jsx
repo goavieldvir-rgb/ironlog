@@ -13,9 +13,10 @@ export default function Help() {
   const navigate = useNavigate()
   const { isAdmin, isCoach, isOwner, actingAs } = useAdmin()
 
-  // Finishing (11) follows logging, and reminders (12) and language/privacy
+  // Finishing (11) follows logging, streaks (15) follow progress and nutrition
+  // (14) comes next, and reminders (12) and language/appearance/privacy
   // (13) sit before the troubleshooting section so that stays last.
-  const sections = [1, 2, 3, 4, 5, 11, 6, 7, 8, 9, 12, 13, 10].map((n) => ({
+  const sections = [1, 2, 3, 4, 5, 11, 6, 7, 15, 14, 8, 9, 12, 13, 10].map((n) => ({
     title: t(`help.s${n}title`),
     body: t(`help.s${n}body`),
   }))
