@@ -266,6 +266,7 @@ export default function Dashboard() {
   // taught on the workout screen itself, the first time it opens.
   const tourSteps = [
     { target: 'start', ...t('tour.start') },
+    { target: 'streaks', ...t('tour.streaks') },
     { target: 'week', ...t('tour.week') },
     { target: 'weight', ...t('tour.weight') },
     { target: 'tabs', ...t(nutritionAllowed ? 'tour.tabsNutrition' : 'tour.tabs') },
@@ -376,7 +377,7 @@ export default function Dashboard() {
       {/* Keeps the 44px row the week editor's pencil sits in, even with no streaks yet. */}
       {!(showWeekStreak || showFoodStreak) && <div className="h-11" aria-hidden="true" />}
       {(showWeekStreak || showFoodStreak) && (
-        <div className="flex items-center gap-2">
+        <div data-tour="streaks" className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-[13px] font-medium text-chalkdim pe-1 shrink-0">
             <Flame size={15} aria-hidden="true" className="text-accent" />
             {t('dashboard.streaksLabel')}
