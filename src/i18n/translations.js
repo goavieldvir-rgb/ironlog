@@ -406,8 +406,8 @@ export const translations = {
       week: { eyebrow: 'Your week', title: 'Your week at a glance', body: 'Tap any day to see its workout or start it. Tap the pencil above the week to choose which routine goes on which day.' },
       streaks: { eyebrow: 'Streaks', title: 'Keep your streaks going', body: 'Weeks in a row with at least one workout, and days in a row with food logged if Nutrition is on for you. Tap a running streak to share it as a picture.' },
       weight: { eyebrow: 'Body weight', title: 'Weigh in each morning', body: "Type today's weight here. Over the weeks it becomes a trend, so daily ups and downs don't throw you." },
-      tabs: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Routines lists your workout plans, History keeps every workout you save, and Progress shows your charts and records. The Today tab always brings you back here.' },
-      tabsNutrition: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Nutrition is where you log food and water, History keeps every workout you save, and Progress shows your charts and records. The Today tab always brings you back here.' },
+      tabs: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Routines lists your workout plans, History keeps every workout you save, and Progress shows your charts and records. The first one (Today) always brings you back here.' },
+      tabsNutrition: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Nutrition is where you log food and water, History keeps every workout you save, and Progress shows your charts and records. The first one (Today) always brings you back here.' },
       more: { eyebrow: 'More', title: 'Everything else', body: 'Messages from your coach, body weight, reminders, Account (where you pick Light or Dark), Help and language are all under More.' },
       coach: {
         homeTitle: "You're a coach now",
@@ -1264,12 +1264,12 @@ You can search by exercise name, routine name, or anything you wrote in your not
 The share icon on a row makes a picture of that workout you can share or save.
 
 To remove a workout, open it, tap "Delete" and confirm. It can't be undone.`,
-      s7title: 'Progress — how you\'re progressing',
+      s7title: "Progress — how you're doing",
       s7body: `This page turns your history into a picture of your progress: your streak of weeks in a row with a workout (a week counts once you log at least one), your total volume, sessions per week, personal records (your best weight or reps on each exercise, the longest hold for timed exercises, and your farthest distance and best pace for cardio) and a progress chart you can pick per exercise.
 
 The progress chart follows your top set from each workout. For cardio you can switch the chart between time, distance, speed and pace. Speed and pace only count intervals where you logged a distance.`,
       s8title: 'Weight — tracking your body weight',
-      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional. Find it under More. On Today, the "Log today's weight" box adds it in one step, and "Not today" hides the box.`,
+      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional. Find it under More. On Today, the "Log today's weight" box adds it in one step, and "Not today" hides the box until tomorrow.`,
       s9title: 'Summary — exporting your training',
       s9body: `If you (or your trainer) want a written report of a week, month, year or custom date range, this page builds one you can copy or download.
 
@@ -1301,17 +1301,17 @@ To change how Omes looks, open "Account" and pick "Phone", "Light" or "Dark" und
       s14title: 'Nutrition — food, water and meal plans',
       s14body: `If Nutrition is on for you (your coach can turn it off), it has its own tab in the bar at the bottom.
 
-Tap "Add food" to search for a food or brand, or scan a barcode, and add it to a meal such as Breakfast, Lunch, Dinner or a snack. The top of the page shows your protein first, then calories, against your daily targets. Your coach may set the targets; if they aren't set, tap "Set targets".
+Tap "Add food" to search for a food or brand, or scan a barcode, and add it to a meal such as Breakfast, Lunch, Dinner or a snack. The top of the page shows your protein first, then calories, against your daily targets. Your coach may set the targets. If your coach hasn't set them yet, tap "Set my targets" to set your own.
 
 "Week and month averages" shows your daily averages. Only finished days with food logged count. Tap the arrow under the macros there to also see fiber, sugar, saturated fat and sodium.
 
-If your coach made you a meal plan, "Meal plan" shows the full day, meal by meal, with options you can swap and log.
+If your coach made you a meal plan, "Meal plan" shows the full day, meal by meal, with the options and alternatives. To log one, open the option under its meal on the Nutrition page, and tap Swap there to switch a food.
 
 Water has its own card, where you can add what you drink and set a daily goal.
 
-The three-dot menu on a meal has "Share meal" and "Save as meal". "Share daily total" at the bottom of the page makes a picture of your day.`,
+The three-dot menu on a meal has "Share meal" and "Save as meal". Tap the protein and calories card at the top of the page to share a picture of your day (once you've logged some food).`,
       s15title: 'Streaks and sharing',
-      s15body: `The Streaks row on Today shows two streaks. The first counts weeks in a row with at least one workout. The second counts days in a row with food logged (shown only if Nutrition is on for you). Tap a streak that is running to share it as a picture. A short animation plays when a streak grows.
+      s15body: `The Streaks row on Today shows two streaks. The first counts weeks in a row with at least one workout. The second counts days in a row with food logged (shown only if Nutrition is on for you). Tap a streak that is running to share it as a picture. A short animation plays when your first workout of the week, or first food of the day, adds to a streak.
 
 You can also share a picture of a finished workout (from the recap screen, or the share icon in History), of a meal, and of your day's food total. Each opens a preview that you can share or save.`,
     },
@@ -2634,8 +2634,8 @@ You can also share a picture of a finished workout (from the recap screen, or th
       week: { eyebrow: 'השבוע שלכם', title: 'השבוע במבט אחד', body: 'הקישו על יום כדי לראות את האימון שלו או להתחיל אותו. העיפרון מעל השבוע מאפשר לבחור איזו תוכנית בכל יום.' },
       streaks: { eyebrow: 'רצפים', title: 'שומרים על הרצפים', body: 'שבועות ברצף עם אימון אחד לפחות, ואם התזונה פעילה אצלכם, גם ימים ברצף עם אוכל מתועד. הקישו על רצף פעיל כדי לשתף אותו כתמונה.' },
       weight: { eyebrow: 'משקל גוף', title: 'שוקלים כל בוקר', body: 'הקלידו כאן את המשקל של היום. לאורך השבועות הוא הופך למגמה, כך שתנודות יומיות לא יבלבלו אתכם.' },
-      tabs: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתוכניות נמצאות תוכניות האימון שלכם, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. לשונית היום תמיד מחזירה אתכם לכאן.' },
-      tabsNutrition: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתזונה מתעדים אוכל ומים, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. לשונית היום תמיד מחזירה אתכם לכאן.' },
+      tabs: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתוכניות נמצאות תוכניות האימון שלכם, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון (היום) תמיד מחזיר אתכם לכאן.' },
+      tabsNutrition: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתזונה מתעדים אוכל ומים, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון (היום) תמיד מחזיר אתכם לכאן.' },
       more: { eyebrow: 'עוד', title: 'כל השאר', body: 'הודעות מהמאמן, משקל גוף, תזכורות, חשבון (שם בוחרים מראה בהיר או כהה), עזרה ושפה נמצאים תחת עוד.' },
       coach: {
         homeTitle: 'אתם מאמנים עכשיו',
@@ -2649,7 +2649,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
         invite: { eyebrow: 'הוספת מתאמנים', title: 'הזמנת מתאמנים', body: 'שלחו את קישור ההזמנה. מי שנרשם דרכו הופך למתאמן שלכם. {owner} יכול גם להעביר אליכם מתאמן, ומשימה חדשה תודיע לכם על כך.' },
         places: { eyebrow: 'מקומות למתאמנים', title: 'כמה מתאמנים אפשר', body: '{owner} קובע כמה מתאמנים יכולים להיות לכם. כשכל המקומות תפוסים, אי אפשר להזמין ואי אפשר להעביר אליכם מתאמנים. מי שהסרתם מהאפליקציה לא תופס מקום.' },
         trainee: { eyebrow: 'עמוד מתאמן', title: 'הקישו על מתאמן', body: 'הקישו על מישהו תחת "דורשים אתכם היום", או מצאו אותו בלשונית מתאמנים. תראו את האימונים, התזונה, המשקל וההודעות שלו, בלשוניות. ההערות והיעדים שאתם כותבים שם שייכים רק לכם: אם המתאמן עובר למאמן אחר, הם נשארים אצלכם.' },
-        settings: { eyebrow: 'הגדרות מאמן', title: 'התאימו לעצמכם', body: 'לשונית ההגדרות, לצד היום ומתאמנים, פותחת את הגדרות המאמן: המראה שלכם (השם, הלוגו והצבע שהמתאמנים רואים), שאלות צ׳ק-אין שבועי, אילו משימות והתראות תקבלו, משוב שמור והודעת ההזמנה שלכם. שם גם התוכניות, לתת תוכנית אחת לכמה מתאמנים.' },
+        settings: { eyebrow: 'הגדרות מאמן', title: 'התאימו לעצמכם', body: 'לשונית ההגדרות, לצד היום ומתאמנים, פותחת את הגדרות המאמן: המראה שלכם (השם, הלוגו והצבע שהמתאמנים רואים), שאלות צ׳ק-אין שבועי, אילו משימות והתראות תקבלו, משוב שמור והודעת ההזמנה שלכם. גם התוכניות (לתת תוכנית אחת לכמה מתאמנים בבת אחת) נמצאות שם.' },
         setup: { eyebrow: 'עמוד מתאמן', title: 'מגדירים כל מתאמן', body: 'בעמוד של מתאמן, בלשונית הערות והגדרות נמצא כרטיס המעקב, שקובע אילו מדידות גוף הוא מתעד (אפשר להוסיף משלכם), אחרי כמה ימי שקט תקבלו התראה, אם הוא רואה הודעות ואת כרטיס השקילה היומית, ואת שעת התזכורת שלו. יעדי התזונה, הארוחות ביומן והסיבים נמצאים בפתיחת החשבון, ואז תזונה.' },
         newEyebrow: 'חדש למאמנים',
         routines: { eyebrow: 'תוכניות', title: 'שליחת תוכניות', body: 'בנו תוכנית בתוכניות (בטלפון, תחת עוד), והקישו על כפתור השליחה שלה כדי להעתיק אותה לחשבון של מתאמן. אפשר גם להקיש על פתיחת החשבון בעמוד של המתאמן ולשנות את התוכנית שלו כפי שהוא רואה אותה.' },
@@ -3495,7 +3495,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 
 גרף ההתקדמות מתבסס על הסט הכבד ביותר מכל אימון. בקרדיו אפשר להחליף בין זמן, מרחק, מהירות וקצב. מהירות וקצב נספרים רק באינטרוולים שתועד בהם מרחק.`,
       s8title: 'משקל — מעקב משקל הגוף שלכם',
-      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי. תמצאו אותו תחת עוד. במסך היום, התיבה "תיעוד המשקל של היום" מוסיפה אותו בצעד אחד, ו"לא היום" מסתירה אותה.`,
+      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי. תמצאו אותו תחת עוד. במסך היום, התיבה "תיעוד המשקל של היום" מוסיפה אותו בצעד אחד, ו"לא היום" מסתירה אותה עד מחר.`,
       s9title: 'סיכום — ייצוא האימונים שלכם',
       s9body: `אם אתם (או המאמן שלכם) רוצים דוח כתוב של שבוע, חודש, שנה או טווח תאריכים מותאם אישית, הדף הזה בונה אחד שאפשר להעתיק או להוריד.
 
@@ -3527,17 +3527,17 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       s14title: 'תזונה — אוכל, מים ותפריטים',
       s14body: `אם התזונה פעילה אצלכם (המאמן יכול לכבות אותה), יש לה לשונית משלה בשורה התחתונה.
 
-הקישו "הוספת אוכל" כדי לחפש מזון או מותג, או לסרוק ברקוד, ולהוסיף אותו לארוחה כמו ארוחת בוקר, צהריים, ערב או חטיף. בראש הדף מוצג קודם החלבון שלכם ואחריו הקלוריות, מול היעדים היומיים. ייתכן שהמאמן קבע את היעדים; אם הם לא נקבעו, הקישו "קביעת יעדים".
+הקישו "הוספת אוכל" כדי לחפש מזון או מותג, או לסרוק ברקוד, ולהוסיף אותו לארוחה כמו ארוחת בוקר, צהריים, ערב או חטיף. בראש הדף מוצג קודם החלבון שלכם ואחריו הקלוריות, מול היעדים היומיים. ייתכן שהמאמן קבע את היעדים. אם המאמן עוד לא קבע אותם, הקישו "הגדרת היעדים שלי" כדי להגדיר יעדים משלכם.
 
 "ממוצעים שבועיים וחודשיים" מציג את הממוצעים היומיים שלכם. רק ימים שהסתיימו ויש בהם אוכל מתועד נספרים. הקישו על החץ מתחת לפחמימות ולשומן כדי לראות גם סיבים, סוכר, שומן רווי ונתרן.
 
-אם המאמן בנה לכם תפריט, "תפריט" מציג את היום המלא, ארוחה אחר ארוחה, עם אפשרויות שאפשר להחליף ולתעד.
+אם המאמן בנה לכם תפריט, "תפריט" מציג את היום המלא, ארוחה אחר ארוחה, עם האפשרויות והחלופות. כדי לתעד אפשרות, פתחו אותה תחת הארוחה בדף התזונה, ובכרטיס שלה אפשר להחליף מזון.
 
 למים יש כרטיס משלהם, שבו מוסיפים מה ששתיתם וקובעים יעד יומי.
 
-בתפריט שלוש הנקודות של ארוחה יש "שיתוף ארוחה" ו"שמירה כארוחה". "שיתוף הסיכום היומי" בתחתית הדף יוצר תמונה של היום שלכם.`,
+בתפריט שלוש הנקודות של ארוחה יש "שיתוף ארוחה" ו"שמירה כארוחה". הקישו על כרטיס החלבון והקלוריות בראש הדף כדי לשתף תמונה של היום שלכם (אחרי שתיעדתם אוכל).`,
       s15title: 'רצפים ושיתוף',
-      s15body: `שורת הרצפים במסך היום מציגה שני רצפים. הראשון סופר שבועות ברצף עם אימון אחד לפחות. השני סופר ימים ברצף עם אוכל מתועד (מוצג רק אם התזונה פעילה אצלכם). הקישו על רצף פעיל כדי לשתף אותו כתמונה. כשרצף גדל, מופיעה אנימציה קצרה.
+      s15body: `שורת הרצפים במסך היום מציגה שני רצפים. הראשון סופר שבועות ברצף עם אימון אחד לפחות. השני סופר ימים ברצף עם אוכל מתועד (מוצג רק אם התזונה פעילה אצלכם). הקישו על רצף פעיל כדי לשתף אותו כתמונה. כשהאימון הראשון של השבוע, או האוכל הראשון של היום, מוסיף לרצף, מופיעה אנימציה קצרה.
 
 אפשר לשתף גם תמונה של אימון שהסתיים (ממסך הסיכום, או מסמל השיתוף בהיסטוריה), של ארוחה ושל סיכום האוכל של היום. כל אחד נפתח בתצוגה מקדימה שאפשר לשתף או לשמור.`,
     },

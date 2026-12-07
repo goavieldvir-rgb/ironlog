@@ -266,8 +266,8 @@ export default function Dashboard() {
   // taught on the workout screen itself, the first time it opens.
   const tourSteps = [
     { target: 'start', ...t('tour.start') },
-    { target: 'week', ...t('tour.week') },
     { target: 'streaks', ...t('tour.streaks') },
+    { target: 'week', ...t('tour.week') },
     { target: 'weight', ...t('tour.weight') },
     { target: 'tabs', ...t(nutritionAllowed ? 'tour.tabsNutrition' : 'tour.tabs') },
     { target: 'tab-more', ...t('tour.more') },
