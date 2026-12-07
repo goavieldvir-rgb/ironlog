@@ -53,7 +53,8 @@
          down once the app has something real to show. The same classes draw
          the in-app loaders (src/components/Loading.jsx).
 
-         The OMES wordmark fades in letter by letter, then an accent dot drops
+         At launch the brand sting plays (see il-sting below). In-app waits:
+         the OMES wordmark fades in letter by letter, then an accent dot drops
          in and lands as the full stop after the S, and keeps bouncing gently
          for as long as the wait goes on. Plain CSS on purpose: it has to run
          before any JavaScript has downloaded. The letter shapes are the brand
@@ -90,6 +91,31 @@
           il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1000ms backwards,
           il-bounce 1100ms linear 1420ms infinite;
       }
+      /* Launch only (il-sting): the brand's logo sting. A large accent dot
+         falls in and becomes the O; M, E and S slide out from behind it as
+         the word opens up to its full spacing; then the small dot drops in
+         as the full stop and rests. Waits inside the app use the plain
+         version above (letters fade in, dot bounces). Units are the
+         wordmark's own. */
+      .il-sting .il-l, .il-sting .il-o, .il-sting .il-seed { transform-box: fill-box; transform-origin: center; }
+      .il-sting .il-seed {
+        fill: rgb(var(--accent, 255 91 58));
+        animation:
+          il-seed-fall 220ms cubic-bezier(0.55, 0, 0.9, 0.5) 300ms backwards,
+          il-seed-in 300ms cubic-bezier(0.23, 1, 0.32, 1) 520ms forwards;
+      }
+      .il-sting .il-o { animation: il-o-in 220ms cubic-bezier(0.23, 1, 0.32, 1) 500ms backwards; }
+      .il-sting .il-l { animation: il-open 560ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+      .il-sting .il-l1 { --il-x: 563px; animation-delay: 640ms; }
+      .il-sting .il-l2 { --il-x: -195px; animation-name: il-open-in; animation-delay: 640ms; }
+      .il-sting .il-l3 { --il-x: -907px; animation-name: il-open-in; animation-delay: 670ms; }
+      .il-sting .il-l4 { --il-x: -1537px; animation-name: il-open-in; animation-delay: 700ms; }
+      .il-sting .il-dot { animation: il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1380ms backwards; }
+      @keyframes il-seed-fall { from { transform: translateY(-2400px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+      @keyframes il-seed-in { to { transform: scale(0); } }
+      @keyframes il-o-in { from { transform: scale(0.72); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes il-open { from { transform: translateX(var(--il-x)); } to { transform: none; } }
+      @keyframes il-open-in { from { transform: translateX(var(--il-x)); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
       @keyframes il-fade { from { opacity: 0; } to { opacity: 1; } }
       /* Units are the wordmark's own (a letter is 420 tall): from a little above
          to the baseline, then up to about cap height and back. */
@@ -116,7 +142,8 @@
       @keyframes il-breathe { from { opacity: 0.45; } to { opacity: 1; } }
       /* Reduced motion: the finished wordmark with its full stop, fading in once. */
       @media (prefers-reduced-motion: reduce) {
-        .il-l, .il-dot { animation: none; }
+        .il-l, .il-dot, .il-sting .il-l, .il-sting .il-o, .il-sting .il-dot { animation: none; }
+        .il-sting .il-seed { display: none; }
         .il-wm { animation: il-fade 400ms ease-out 300ms both; }
         .il-track::after { width: 100%; animation: il-breathe 1200ms ease-in-out infinite alternate; }
         .il-splash.is-out .il-loader { transform: none; filter: none; }
@@ -127,8 +154,8 @@
     <div id="splash" class="il-splash" aria-hidden="true">
       <div class="il-loader">
         <div class="il-logo">
-          <svg class="il-wm" viewBox="35 -447 2665 473" fill="currentColor" dir="ltr">
-            <path class="il-l il-l1" d="M290 6Q239 6 196-11Q153-27 122-56Q90-86 73-125Q55-165 55-210Q55-256 73-295Q90-335 122-364Q153-394 196-410Q239-427 290-427Q341-427 384-410Q427-394 458-365Q490-335 507-295Q525-256 525-210Q525-165 507-125Q490-86 458-56Q427-26 384-10Q341 6 290 6ZM290-63Q326-63 355-74Q385-85 406-105Q428-125 440-152Q452-179 452-210Q452-242 440-268Q428-295 406-315Q385-335 355-347Q325-358 290-358Q255-358 225-347Q195-335 173-316Q151-296 140-269Q128-242 128-210Q128-179 140-152Q151-125 173-105Q195-85 225-74Q255-63 290-63Z" />
+          <svg class="il-wm il-sting" viewBox="35 -447 2665 473" fill="currentColor" dir="ltr">
+            <g class="il-l il-l1"><path class="il-o" d="M290 6Q239 6 196-11Q153-27 122-56Q90-86 73-125Q55-165 55-210Q55-256 73-295Q90-335 122-364Q153-394 196-410Q239-427 290-427Q341-427 384-410Q427-394 458-365Q490-335 507-295Q525-256 525-210Q525-165 507-125Q490-86 458-56Q427-26 384-10Q341 6 290 6ZM290-63Q326-63 355-74Q385-85 406-105Q428-125 440-152Q452-179 452-210Q452-242 440-268Q428-295 406-315Q385-335 355-347Q325-358 290-358Q255-358 225-347Q195-335 173-316Q151-296 140-269Q128-242 128-210Q128-179 140-152Q151-125 173-105Q195-85 225-74Q255-63 290-63Z" /><circle class="il-seed" cx="290" cy="-210" r="215" /></g>
             <path class="il-l il-l2" d="M822 0V-420H890L1048-200L1207-420H1275V0H1204V-169Q1204-220 1206-264Q1207-285 1210-308L1067-117H1027L887-307Q889-286 890-265Q892-222 892-169V0H822Z" />
             <path class="il-l il-l3" d="M1602 0V-420H1919V-353H1673V-248H1887V-182H1673V-67H1920V0H1602Z" />
             <path class="il-l il-l4" d="M2392 6Q2351 6 2316-3Q2281-12 2252-30Q2223-48 2201-75L2245-132Q2280-91 2316-74Q2352-57 2395-57Q2421-57 2445-64Q2468-71 2482-84Q2497-97 2497-116Q2497-129 2490-138Q2483-147 2471-154Q2459-160 2443-165Q2428-169 2411-172Q2395-176 2378-178Q2341-184 2312-194Q2283-204 2263-219Q2243-235 2232-256Q2222-276 2222-304Q2222-332 2235-355Q2248-377 2271-394Q2294-410 2326-418Q2357-427 2393-427Q2432-427 2463-418Q2495-410 2520-394Q2544-377 2561-354L2514-305Q2500-323 2480-337Q2461-350 2439-357Q2416-363 2391-363Q2364-363 2343-357Q2321-350 2309-338Q2297-326 2297-309Q2297-295 2304-284Q2312-274 2326-267Q2340-259 2359-254Q2379-249 2404-245Q2439-240 2469-232Q2500-223 2523-210Q2546-196 2559-177Q2571-157 2571-128Q2571-87 2549-57Q2527-27 2487-11Q2447 6 2392 6Z" />
