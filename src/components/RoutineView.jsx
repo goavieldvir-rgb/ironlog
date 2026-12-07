@@ -106,7 +106,7 @@ export function RoutineExercises({ routine, nameOf, exerciseOf = () => null, t, 
         return (
           <li
             key={i}
-            className={`flex flex-col gap-0.5 ${compact ? 'py-2 border-t border-white/[0.06] first:border-t-0' : 'px-4 py-3 border-t border-white/[0.06] first:border-t-0'}`}
+            className={`flex flex-col gap-0.5 ${compact ? 'py-2 border-t border-overlay/[0.06] first:border-t-0' : 'px-4 py-3 border-t border-overlay/[0.06] first:border-t-0'}`}
           >
             <div className="flex items-center gap-3">
               <span className="w-5 shrink-0 text-chalkdim text-[13px] tabular-nums">{i + 1}</span>

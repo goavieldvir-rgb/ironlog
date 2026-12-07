@@ -245,7 +245,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
       {/* Rendered at the top level of the page so nothing it sits inside
           (a card, a pressed row) can shift or clip the panel. */}
       {openDay != null && createPortal(
-        <div className="fixed inset-0 bg-ink/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={backdropClose}>
+        <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={backdropClose}>
           <div className="card p-6 w-full max-w-sm max-h-[85dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-xl inline-flex items-center gap-2">
@@ -285,7 +285,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
                 )}
 
                 {loggedOnDay(openDay).length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.06] flex flex-col gap-1.5">
+                  <div className="mt-4 pt-4 border-t border-overlay/[0.06] flex flex-col gap-1.5">
                     <p className="eyebrow">{t('dashboard.alreadyLogged')}</p>
                     {loggedOnDay(openDay).map((s) => (
                       <Link
@@ -305,7 +305,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
                     can train anything today without touching the plan,
                     which stays as it is for next week. */}
                 {isTodayOpen && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.06]">
+                  <div className="mt-4 pt-4 border-t border-overlay/[0.06]">
                     {showOther ? (
                       <div className="flex flex-col gap-2">
                         <p className="text-chalkdim text-xs">{t('dashboard.startAnythingHint')}</p>

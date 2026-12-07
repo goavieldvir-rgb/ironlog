@@ -26,10 +26,10 @@ import { workingSets } from '../lib/warmup.js'
 import { formatSeconds, applyCurrentTimed } from '../lib/timed.js'
 import { currentStreak } from '../lib/streak.js'
 import { cardioSummary, formatPace, formatSpeed, formatDistance, toKm } from '../lib/cardio.js'
-import { accentNow, CHALK, CHALKDIM, MUTED, GRID, SURFACE } from '../theme.js'
+import { ACCENT_FILL, CHALK, CHALKDIM, MUTED, GRID, SURFACE } from '../theme.js'
 import { setVolume } from '../lib/bodyweight.js'
 
-const COLORS = { get iron() { return accentNow() }, get brass() { return accentNow() }, cardio: MUTED, chalk: CHALK, chalkdim: CHALKDIM, grid: GRID }
+const COLORS = { get iron() { return ACCENT_FILL }, get brass() { return ACCENT_FILL }, cardio: MUTED, chalk: CHALK, chalkdim: CHALKDIM, grid: GRID }
 
 
 function shortDate(lang, iso) {
@@ -441,7 +441,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setCardioMetric(k)}
                     aria-pressed={metric === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${metric === k ? 'bg-[#2A2A2E] text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${metric === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {metricLabel[k]}
                   </button>
@@ -457,7 +457,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setLiftMetric(k)}
                     aria-pressed={lift === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${lift === k ? 'bg-[#2A2A2E] text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${lift === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {liftLabel[k]}
                   </button>
@@ -515,7 +515,7 @@ export default function Stats() {
                       strokeWidth={2}
                       dot={(p) =>
                         p.index === selectedProgress.points.length - 1 ? (
-                          <circle key={p.key} cx={p.cx} cy={p.cy} r={5} fill={accentNow()} />
+                          <circle key={p.key} cx={p.cx} cy={p.cy} r={5} fill={ACCENT_FILL} />
                         ) : (
                           <circle key={p.key} cx={p.cx} cy={p.cy} r={2.5} fill={COLORS.chalkdim} />
                         )
@@ -549,7 +549,7 @@ export default function Stats() {
             ) : (
               <div className="flex flex-col">
                 {records.map((r, i) => (
-                  <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[58px] py-2.5 border-b border-white/[0.07] last:border-b-0">
+                  <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[58px] py-2.5 border-b border-overlay/[0.07] last:border-b-0">
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                       <p className="text-[15px] leading-5 font-medium truncate">{recordLabels[i]}</p>
                       <p className="text-chalkdim text-[13px] leading-[18px]">{shortDate(lang, r.date)}</p>
@@ -601,7 +601,7 @@ const AXIS = {
   tickMargin: 8,
 }
 const TOOLTIP = {
-  contentStyle: { background: '#1E1E21', border: 0, borderRadius: 12, fontSize: 13 },
+  contentStyle: { background: 'rgb(var(--c-surface2))', border: 0, borderRadius: 12, fontSize: 13 },
   labelStyle: { color: CHALK },
   itemStyle: { color: CHALK },
 }
@@ -636,10 +636,10 @@ function WeeklyChart({ title, caption, data, dataKey, yWidth, allowDecimals = tr
           <BarChart data={data} margin={{ left: 0, right: 0, top: 4, bottom: 0 }} barCategoryGap="22%">
             <XAxis dataKey="label" {...AXIS} ticks={[data[0].label, data[last].label]} interval={0} padding={{ left: 0, right: 0 }} tick={<EdgeTick first={data[0].label} />} />
             <YAxis {...AXIS} allowDecimals={allowDecimals} tickCount={3} width={axisWidth} />
-            <Tooltip {...TOOLTIP} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={tooltipFormatter} />
+            <Tooltip {...TOOLTIP} cursor={{ fill: 'rgb(var(--overlay) / 0.04)' }} formatter={tooltipFormatter} />
             <Bar dataKey={dataKey} radius={[6, 6, 2, 2]} minPointSize={2}>
               {data.map((d, i) => (
-                <Cell key={d.week} fill={i === last ? accentNow() : MUTED} />
+                <Cell key={d.week} fill={i === last ? ACCENT_FILL : MUTED} />
               ))}
             </Bar>
           </BarChart>

@@ -16,6 +16,18 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#0A0B0C" />
+    <script>
+      // Light or dark, before the first paint (src/lib/themeMode.js owns the
+      // setting; keep the key, the default and the page color the same there).
+      try {
+        var p = localStorage.getItem('omes:theme') || 'dark'
+        if (p === 'light' || (p === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'light')
+          document.querySelector('meta[name=theme-color]').content = '#F4F2ED'
+        }
+        if (navigator.standalone) document.documentElement.classList.add('ios-app')
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -67,6 +79,9 @@
         background: #0A0B0C;
         transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
       }
+      html[data-theme='light'], html[data-theme='light'] body, html[data-theme='light'] .il-splash { background: #F4F2ED; }
+      html[data-theme='light'] .il-wm { color: #141517; }
+      html[data-theme='light'] .il-track { background: #E2DFD8; }
       .il-splash.is-out { opacity: 0; pointer-events: none; }
       .il-splash.is-out .il-loader {
         transform: scale(0.97); filter: blur(4px);
@@ -135,7 +150,7 @@
       .il-track::after {
         content: ''; position: absolute; inset: 0;
         width: 40%; border-radius: inherit;
-        background: rgb(255 91 58);
+        background: rgb(var(--accent, 255 91 58));
         animation: il-glide 1400ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
       @keyframes il-glide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }

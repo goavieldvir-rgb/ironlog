@@ -460,7 +460,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
-            className="press h-[54px] rounded-[14px] bg-white/[0.09] text-chalk hover:bg-white/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+            className="press h-[54px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
           >
             <Play size={16} fill="currentColor" aria-hidden="true" />
             {allDoneToday ? t('dashboard.startSomethingElse') : t('dashboard.startAnyway')}
@@ -524,7 +524,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
       {open && items.length > 0 && (
         <div className="flex flex-col -mt-2">
           {items.map((it, i) => (
-            <div key={i} className={`flex items-center justify-between gap-3 border-t border-white/[0.07] ${items.length > 5 ? 'py-2.5' : 'py-3'}`}>
+            <div key={i} className={`flex items-center justify-between gap-3 border-t border-overlay/[0.07] ${items.length > 5 ? 'py-2.5' : 'py-3'}`}>
               <span className="text-[15px] leading-5 truncate">{entryName(it, exById, lang)}</span>
               <bdi dir="ltr" className="num text-[14px] text-chalkdim whitespace-nowrap">
                 {it.targetSets || it.targetDuration ? itemTarget(routine, it, t) : ''}
@@ -565,7 +565,7 @@ function OnboardingChecklist({ steps, t }) {
           {doneCount}/{steps.length}
         </span>
       </div>
-      <div className="flex flex-col divide-y divide-white/[0.06]">
+      <div className="flex flex-col divide-y divide-overlay/[0.06]">
         {steps.map((s, i) => (
           <Link
             key={i}
@@ -639,7 +639,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
           </Button>
         </div>
         {rangeError && (
-          <p role="alert" className="text-[13px] text-red-400">
+          <p role="alert" className="text-[13px] text-irontext">
             {t('dashboard.logWeightRange', { min, max, unit })}
           </p>
         )}

@@ -81,7 +81,7 @@ function CompareFullScreen({ before, after, angleLabel, renderSelect, onClose })
   const zoomed = views.some((v) => v.s > 1)
   return createPortal(
     <div
-      className="fixed inset-0 z-40 bg-black flex flex-col text-chalk"
+      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk"
       role="dialog"
       aria-modal="true"
       aria-label={t('photos.compareTitle')}

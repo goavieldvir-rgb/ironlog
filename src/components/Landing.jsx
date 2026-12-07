@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { forceDark } from '../lib/themeMode.js'
 import { Link } from 'react-router-dom'
 import { Copy, Check } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -20,6 +21,9 @@ export default function Landing() {
   const finalCta = useRef(null)
   const showBar = useStickyBar(heroCta, finalCta)
 
+  // The landing page and its screenshots only exist in dark.
+  useLayoutEffect(() => forceDark(), [])
+
   useEffect(() => {
     const before = document.title
     document.title = c.metaTitle
@@ -39,7 +43,7 @@ export default function Landing() {
           <LangSwitch lang={lang} setLang={setLang} label={c.language} />
           <Link
             to="/login"
-            className="min-h-[36px] px-3.5 inline-flex items-center rounded-[10px] text-sm font-medium text-chalk bg-surface2 hover:bg-[#2A2A2E] transition-colors"
+            className="min-h-[36px] px-3.5 inline-flex items-center rounded-[10px] text-sm font-medium text-chalk bg-surface2 hover:bg-raised2 transition-colors"
           >
             {c.signIn}
           </Link>
@@ -260,7 +264,7 @@ function Pair({ a, b }) {
 
 function Phone({ src, alt, className = '', eager = false, lang }) {
   return (
-    <figure className={`rounded-[34px] sm:rounded-[40px] bg-[#1C1C1F] p-[6px] sm:p-[7px] ring-1 ring-white/[0.07] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] ${className}`}>
+    <figure className={`rounded-[34px] sm:rounded-[40px] bg-[#1C1C1F] p-[6px] sm:p-[7px] ring-1 ring-overlay/[0.07] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] ${className}`}>
       <img
         src={src}
         alt={alt}
@@ -277,7 +281,7 @@ function Phone({ src, alt, className = '', eager = false, lang }) {
 
 function Screen({ src, alt, className = '' }) {
   return (
-    <figure className={`rounded-[12px] sm:rounded-[18px] bg-[#1C1C1F] p-[4px] sm:p-[7px] ring-1 ring-white/[0.07] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] ${className}`}>
+    <figure className={`rounded-[12px] sm:rounded-[18px] bg-[#1C1C1F] p-[4px] sm:p-[7px] ring-1 ring-overlay/[0.07] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] ${className}`}>
       <img
         src={src}
         alt={alt}
@@ -353,7 +357,7 @@ function LangSwitch({ lang, setLang, label }) {
           aria-pressed={lang === code}
           aria-label={name}
           lang={code}
-          className={`min-w-[40px] min-h-[30px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-[#2A2A2E] text-chalk' : 'text-chalkdim'}`}
+          className={`min-w-[40px] min-h-[30px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
         >
           {short}
         </button>

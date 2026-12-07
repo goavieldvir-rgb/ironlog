@@ -674,7 +674,7 @@ function AttentionSwitch({ p, t, disabled, onToggle }) {
       }}
       className={`relative shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2 ring-1 ring-inset ring-line'}`}
     >
-      <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-chalk transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
+      <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-knob transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
     </button>
   )
 }
@@ -836,7 +836,7 @@ function InviteModal({ onClose, t }) {
   const ready = name.trim() && email.trim()
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t('people.inviteModalTitle')} className="fixed inset-0 bg-ink/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={t('people.inviteModalTitle')} className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
       <div className="card p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-2xl mb-1">{t('people.inviteModalTitle')}</h2>
         <p className="text-chalkdim text-sm mb-4">{t('people.inviteModalSubtitle')}</p>
@@ -961,7 +961,7 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
                 onClick={() => (editing ? canEdit && onToggle(p.id) : navigate(`/people/${p.id}`))}
                 className="group border-b border-line last:border-0 hover:bg-surface2/60 cursor-pointer align-middle"
               >
-                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-[#1A1A1D]`}>
+                <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-rowhover`}>
                   <Link to={`/people/${p.id}`} onClick={(e) => (editing ? e.preventDefault() : e.stopPropagation())} className="flex items-center gap-2.5 min-w-0">
                     {editing ? (
                       <>

@@ -332,7 +332,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
           onClick={() => start()}
           title={t('restTimer.start')}
           aria-label={t('restTimer.start')}
-          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full bg-[#232326] text-chalk text-[15px] font-medium shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full bg-raised text-chalk text-[15px] font-medium shadow-float"
           style={{
             bottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
           }}
@@ -347,12 +347,11 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
         aria-label={t('restTimer.rest')}
         aria-hidden={!active}
         inert={!active ? '' : undefined}
-        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[20px] bg-[#232326] overflow-hidden transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[20px] bg-raised shadow-pop overflow-hidden transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
           active ? 'translate-y-0 opacity-100' : 'translate-y-[calc(100%+64px)] opacity-0 pointer-events-none'
         }`}
         style={{
           bottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
-          boxShadow: '0 16px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4)',
         }}
       >
         <div className="flex items-center gap-1 h-16 ps-[18px] pe-2">
@@ -372,13 +371,13 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
           <button type="button" onClick={() => adjust(15)} className={dockBtn}>
             <bdi dir="ltr">+15</bdi>
           </button>
-          <button type="button" onClick={skip} className={`${dockBtn} px-3.5 bg-[#34343A]`}>
+          <button type="button" onClick={skip} className={`${dockBtn} px-3.5 bg-raised3`}>
             {overtime ? t('restTimer.next') : t('restTimer.skip')}
           </button>
         </div>
 
         {expanded && (
-          <div className="flex items-center gap-1 ps-3 pe-2 pb-2 pt-0.5 border-t border-white/[0.06] flex-wrap">
+          <div className="flex items-center gap-1 ps-3 pe-2 pb-2 pt-0.5 border-t border-overlay/[0.06] flex-wrap">
             <div className="flex gap-1">
               {PRESETS.map((p) => (
                 <button
@@ -401,9 +400,9 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
               onClick={toggleAuto}
               className="press inline-flex items-center gap-2 min-h-[44px] px-2 text-[13px] text-chalkdim"
             >
-              <span className={`relative inline-block h-5 w-9 rounded-full transition-colors ${auto ? 'bg-accent' : 'bg-white/15'}`}>
+              <span className={`relative inline-block h-5 w-9 rounded-full transition-colors ${auto ? 'bg-accent' : 'bg-overlay/15'}`}>
                 <span
-                  className={`absolute top-0.5 start-0.5 h-4 w-4 rounded-full bg-chalk transition-transform ${auto ? 'ltr:translate-x-4 rtl:-translate-x-4' : ''}`}
+                  className={`absolute top-0.5 start-0.5 h-4 w-4 rounded-full bg-knob transition-transform ${auto ? 'ltr:translate-x-4 rtl:-translate-x-4' : ''}`}
                 />
               </span>
               {t('restTimer.autoStart')}

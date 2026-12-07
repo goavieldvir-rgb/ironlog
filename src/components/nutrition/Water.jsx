@@ -158,11 +158,11 @@ export default function Water({ uid, date, today, onPickDate, onToast }) {
 
       <div className="grid grid-cols-4 gap-2">
         {QUICK_ML.map((v) => (
-          <button key={v} type="button" onClick={() => add(v)} aria-label={t('water.addMl', { ml: v })} className="h-11 rounded-xl bg-surface2 hover:bg-white/10 press text-sm font-medium whitespace-nowrap">
+          <button key={v} type="button" onClick={() => add(v)} aria-label={t('water.addMl', { ml: v })} className="h-11 rounded-xl bg-surface2 hover:bg-overlay/10 press text-sm font-medium whitespace-nowrap">
             <N mono>+{v}</N>
           </button>
         ))}
-        <button type="button" onClick={() => setSheet('custom')} className="h-11 rounded-xl bg-surface2 hover:bg-white/10 press text-sm text-chalkdim whitespace-nowrap">
+        <button type="button" onClick={() => setSheet('custom')} className="h-11 rounded-xl bg-surface2 hover:bg-overlay/10 press text-sm text-chalkdim whitespace-nowrap">
           {t('water.other')}
         </button>
       </div>
@@ -257,7 +257,7 @@ function GoalView({ goal, onClose, onSave }) {
           <Stepper value={v} unit={t('water.ml')} onChange={(s) => setV(s.replace(/[^\d]/g, ''))} onStep={step} />
           <div className="grid grid-cols-4 gap-2">
             {GOAL_PRESETS.map((p) => (
-              <button key={p} type="button" onClick={() => setV(String(p))} aria-pressed={toInt(v) === p} className={`min-h-[44px] rounded-xl text-sm press ${toInt(v) === p ? 'bg-chalk text-ink font-medium' : 'bg-surface2 hover:bg-white/10'}`}>
+              <button key={p} type="button" onClick={() => setV(String(p))} aria-pressed={toInt(v) === p} className={`min-h-[44px] rounded-xl text-sm press ${toInt(v) === p ? 'bg-chalk text-ink font-medium' : 'bg-surface2 hover:bg-overlay/10'}`}>
                 <N mono>{litres(p)}</N> {t('water.litres')}
               </button>
             ))}
@@ -290,7 +290,7 @@ function EntriesView({ rows, isToday, onClose, onDelete }) {
         {rows.length === 0 ? (
           <p className="text-chalkdim text-sm">{t('water.noEntries')}</p>
         ) : (
-          <ul className="bg-surface2 rounded-[18px] divide-y divide-white/[0.06] overflow-hidden">
+          <ul className="bg-surface2 rounded-[18px] divide-y divide-overlay/[0.06] overflow-hidden">
             {[...rows].reverse().map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 ps-4 pe-1 min-h-[56px]">
                 <span className="whitespace-nowrap">
@@ -300,7 +300,7 @@ function EntriesView({ rows, isToday, onClose, onDelete }) {
                   <span className="text-chalkdim text-sm">
                     <N>{time(r.created_at)}</N>
                   </span>
-                  <button type="button" onClick={() => onDelete(r.id)} aria-label={t('water.deleteEntry', { ml: r.ml })} className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-irontext hover:bg-white/10">
+                  <button type="button" onClick={() => onDelete(r.id)} aria-label={t('water.deleteEntry', { ml: r.ml })} className="w-11 h-11 inline-flex items-center justify-center rounded-full text-chalkdim hover:text-irontext hover:bg-overlay/10">
                     <Trash2 size={18} />
                   </button>
                 </span>

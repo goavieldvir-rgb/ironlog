@@ -587,7 +587,7 @@ export function MyMealsView({ uid, date, meal, setMeal, onBack, onClose, onLog, 
                 )}
                 <p className="text-chalkdim text-xs mt-0.5">{items.length === 1 ? t('nutrition.itemsOne') : t('nutrition.itemsMany', { n: items.length })}</p>
               </div>
-              <ul className="divide-y divide-white/[0.06]">
+              <ul className="divide-y divide-overlay/[0.06]">
                 {scaled.map((it, i) => (
                   <li key={i} className="flex flex-col ps-4 pe-1 py-1">
                   <div className="flex items-center justify-between gap-2">
@@ -653,7 +653,7 @@ export function MyMealsView({ uid, date, meal, setMeal, onBack, onClose, onLog, 
                   </li>
                 ))}
               </ul>
-              <dl className="grid grid-cols-4 bg-surface2 divide-x divide-white/[0.06] rtl:divide-x-reverse text-center">
+              <dl className="grid grid-cols-4 bg-surface2 divide-x divide-overlay/[0.06] rtl:divide-x-reverse text-center">
                 {[
                   [t('nutrition.protein'), tot.protein],
                   [t('nutrition.calories'), tot.kcal, 0],

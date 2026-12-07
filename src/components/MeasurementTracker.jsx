@@ -18,7 +18,7 @@ import {
 } from '../lib/measurements.js'
 import { Button, Card, EmptyState, Field, LoadError } from './ui.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
-import { accentNow, CHALK, CHALKDIM, GRID, SURFACE } from '../theme.js'
+import { ACCENT_FILL, CHALK, CHALKDIM, GRID, SURFACE } from '../theme.js'
 
 function shortDate(lang, iso) {
   return fmtDate(lang, new Date(iso + 'T00:00:00'), { month: 'short', day: 'numeric' })
@@ -181,7 +181,7 @@ export default function MeasurementTracker({ uid }) {
                   labelStyle={{ color: CHALK }}
                   formatter={(value) => [fmt(value, displayUnit), label(kind)]}
                 />
-                <Line type="monotone" dataKey="shown" stroke={accentNow()} strokeWidth={2.5} dot={{ fill: accentNow(), r: 3 }} />
+                <Line type="monotone" dataKey="shown" stroke={ACCENT_FILL} strokeWidth={2.5} dot={{ fill: ACCENT_FILL, r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -280,7 +280,7 @@ function Sheet({ label, onClose, children, footer, wide = false }) {
   const dialogProps = useDialog(true, onClose, ref)
   return createPortal(
     <div
-      className="fixed inset-0 bg-ink/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center sm:p-4"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))' }}
       onClick={onClose}
     >
@@ -599,8 +599,8 @@ function AssignSheet({ program, routines, trainees, onProgramIds, t, onClose }) 
           onClick={() => !running && setReplacePlan((v) => !v)}
           className="press-row flex items-start gap-3 text-start rounded-[14px] bg-surface2 px-4 py-3"
         >
-          <span className={`mt-0.5 shrink-0 w-9 h-5 rounded-full relative transition-colors ${replacePlan ? 'bg-accent' : 'bg-line'}`} aria-hidden="true">
-            <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-chalk transition-all ${replacePlan ? 'end-0.5' : 'start-0.5'}`} />
+          <span className={`mt-0.5 shrink-0 w-9 h-5 rounded-full relative transition-colors ${replacePlan ? 'bg-accent' : 'bg-switchoff'}`} aria-hidden="true">
+            <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-knob transition-all ${replacePlan ? 'end-0.5' : 'start-0.5'}`} />
           </span>
           <span className="min-w-0">
             <span className="block text-sm text-chalk inline-flex items-center gap-1.5">

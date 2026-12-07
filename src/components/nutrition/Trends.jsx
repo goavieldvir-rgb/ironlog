@@ -9,12 +9,12 @@ import { getWaterGoal, getWaterLogs, litres } from '../../lib/water.js'
 import { LoadError } from '../ui.jsx'
 import { Backward, Forward, N, SheetHeader, ToneLabel, Track } from './parts.jsx'
 import { useAdmin } from '../../context/AdminContext.jsx'
-import { accentNow, CHALK, CHALKDIM, MUTED, GRID, SURFACE } from '../../theme.js'
+import { ACCENT_FILL, CHALK, CHALKDIM, MUTED, GRID, SURFACE } from '../../theme.js'
 
 // Week and month averages against the targets, as a view in the diary's
 // sheet. Only finished days count (see nutritionStats.js).
 
-const COLORS = { protein: '#8A8A90', kcal: '#8A8A90', get hit() { return accentNow() }, chalkdim: CHALKDIM, grid: GRID }
+const COLORS = { protein: 'rgb(var(--c-muted))', kcal: 'rgb(var(--c-muted))', get hit() { return ACCENT_FILL }, chalkdim: CHALKDIM, grid: GRID }
 
 export default function Trends({ uid, today, targets, onBack, onClose, onPickDay }) {
   const { t, lang } = useLanguage()
@@ -85,7 +85,7 @@ export default function Trends({ uid, today, targets, onBack, onClose, onPickDay
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={() => setAnchor(shiftPeriod(kind, from, -1))} aria-label={t('nutrition.prevPeriod')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-white/10 press shrink-0">
+          <button type="button" onClick={() => setAnchor(shiftPeriod(kind, from, -1))} aria-label={t('nutrition.prevPeriod')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-overlay/10 press shrink-0">
             <Backward size={22} />
           </button>
           <div className="text-center min-w-0">
@@ -94,7 +94,7 @@ export default function Trends({ uid, today, targets, onBack, onClose, onPickDay
               <bdi>{rangeLabel}</bdi>
             </div>
           </div>
-          <button type="button" disabled={current} onClick={() => setAnchor(shiftPeriod(kind, from, 1))} aria-label={t('nutrition.nextPeriod')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-white/10 press shrink-0 disabled:opacity-30 disabled:pointer-events-none">
+          <button type="button" disabled={current} onClick={() => setAnchor(shiftPeriod(kind, from, 1))} aria-label={t('nutrition.nextPeriod')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface2 hover:bg-overlay/10 press shrink-0 disabled:opacity-30 disabled:pointer-events-none">
             <Forward size={22} />
           </button>
         </div>
@@ -158,7 +158,7 @@ function Averages({ stats, targets, waterGoal }) {
           setOpen((o) => !o)
         }}
         aria-expanded={open}
-        className="relative grid grid-cols-2 gap-4 border-t border-white/[0.06] pt-4 pb-5 cursor-pointer press"
+        className="relative grid grid-cols-2 gap-4 border-t border-overlay/[0.06] pt-4 pb-5 cursor-pointer press"
       >
         {[
           ['carbs', t('nutrition.carbs'), avg.carbs, targets?.carbs],
@@ -226,7 +226,7 @@ function Averages({ stats, targets, waterGoal }) {
 function AvgRow({ tone, label, value, target, unit, big = false, digits = 0, targetDigits = digits }) {
   const { t } = useLanguage()
   return (
-    <div className={big ? '' : 'border-t border-white/[0.06] pt-4'}>
+    <div className={big ? '' : 'border-t border-overlay/[0.06] pt-4'}>
       <ToneLabel>{label}</ToneLabel>
       <div className="flex items-baseline gap-2 mt-1">
         <N mono className={`${big ? 'text-3xl' : 'text-xl'} leading-none`}>{fmt(value, digits)}</N>
@@ -320,7 +320,7 @@ function DailyChart({ stats, kind, targets, metric, setMetric, onPickDay }) {
             <XAxis dataKey="label" stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} interval={kind === 'week' ? 0 : 'preserveStartEnd'} minTickGap={8} />
             <YAxis stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} width={40} />
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+              cursor={{ fill: 'rgb(var(--overlay) / 0.04)' }}
               contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
               labelStyle={{ color: CHALK }}
               formatter={(v) => [`${v} ${unit}`, metric === 'kcal' ? t('nutrition.calories') : t('nutrition.protein')]}

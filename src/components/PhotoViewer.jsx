@@ -161,7 +161,7 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, onDownloa
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 bg-black flex flex-col text-chalk"
+      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk"
       role="dialog"
       aria-modal="true"
       aria-label={label}

@@ -74,7 +74,7 @@ function ClipPickerModal({ value, auto, onPick, onClose, required = false }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-40 bg-veil/80 backdrop-blur-sm flex items-center justify-center p-4"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       onClick={onClose}
       role="dialog"

@@ -50,7 +50,7 @@ import {
   useOwnerName,
 } from '../lib/coach.js'
 import { sessionTitle } from '../lib/names.js'
-import { accentNow, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
+import { ACCENT_FILL, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
 
 function shortDate(lang, iso) {
   return fmtDate(lang, new Date(iso + 'T00:00:00'), { month: 'short', day: 'numeric' })
@@ -414,7 +414,7 @@ export default function PersonDetail() {
                   {derived.planned && <ReferenceLine y={derived.planned} stroke={CHALKDIM} strokeDasharray="3 3" />}
                   <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={28}>
                     {derived.weeks.map((w, i) => (
-                      <Cell key={w.week} fill={i === derived.weeks.length - 1 ? accentNow() : derived.planned && w.count >= derived.planned ? CHALKDIM : MUTED} />
+                      <Cell key={w.week} fill={i === derived.weeks.length - 1 ? ACCENT_FILL : derived.planned && w.count >= derived.planned ? CHALKDIM : MUTED} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -463,7 +463,7 @@ export default function PersonDetail() {
                     />
                     <Tooltip contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }} labelStyle={{ color: CHALK }} formatter={(v) => [v, t('person.weight')]} />
                     {data.goal?.target_weight && <ReferenceLine y={Number(data.goal.target_weight)} stroke={CHALKDIM} strokeDasharray="3 3" />}
-                    <Line type="monotone" dataKey="weight" stroke={accentNow()} strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="weight" stroke={ACCENT_FILL} strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -645,7 +645,7 @@ function GiveRoutineSheet({ uid, t, busyId, given, onClose, onPick }) {
       role="dialog"
       aria-modal="true"
       aria-label={t('person.giveRoutine')}
-      className="fixed inset-0 bg-ink/80 backdrop-blur-sm z-30 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
@@ -755,7 +755,7 @@ function RoutineListView({ routines, exercises, lang, t, onEdit }) {
       {routines.map((r) => {
         const isOpen = open === r.id
         return (
-          <li key={r.id} className="border-t border-white/[0.06] first:border-t-0">
+          <li key={r.id} className="border-t border-overlay/[0.06] first:border-t-0">
             <button
               onClick={() => setOpen(isOpen ? null : r.id)}
               aria-expanded={isOpen}
@@ -960,7 +960,7 @@ function MeasurementCharts({ entries, types, today, t, lang }) {
               <XAxis dataKey="label" stroke={CHALKDIM} fontSize={10} tickLine={false} axisLine={false} minTickGap={24} reversed={lang === 'he'} />
               <YAxis hide domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]} />
               <Tooltip contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }} labelStyle={{ color: CHALK }} formatter={(v) => [`${v}${unit}`, name]} />
-              <Line type="monotone" dataKey="v" stroke={accentNow()} strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="v" stroke={ACCENT_FILL} strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

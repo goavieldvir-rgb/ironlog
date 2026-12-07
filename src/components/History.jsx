@@ -205,7 +205,7 @@ export default function History() {
             aria-selected={tab === o.id}
             onClick={() => setTab(o.id)}
             className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${
-              tab === o.id ? 'bg-[#2A2A2E] text-chalk' : 'bg-transparent text-chalkdim'
+              tab === o.id ? 'bg-raised2 text-chalk' : 'bg-transparent text-chalkdim'
             }`}
           >
             {o.label}
@@ -239,7 +239,7 @@ export default function History() {
           </div>
           <div className="bg-surface rounded-[18px] overflow-hidden">
             {[0, 1, 2].map((i) => (
-              <SkeletonRow key={i} className={`min-h-[76px] ps-4 pe-3.5 py-2 ${i > 0 ? 'border-t border-white/[0.06]' : ''}`} />
+              <SkeletonRow key={i} className={`min-h-[76px] ps-4 pe-3.5 py-2 ${i > 0 ? 'border-t border-overlay/[0.06]' : ''}`} />
             ))}
           </div>
         </SkeletonGroup>
@@ -274,7 +274,7 @@ export default function History() {
                 <div
                   key={s.id}
                   className={`press-row flex items-center min-h-[64px] pe-1.5 text-chalk hover:bg-surface2/50 transition-colors ${
-                    i > 0 ? 'border-t border-white/[0.06]' : ''
+                    i > 0 ? 'border-t border-overlay/[0.06]' : ''
                   }`}
                 >
                   <Link to={`/history/${s.id}`} className="flex-1 min-w-0 flex items-center gap-3.5 self-stretch ps-4 py-2 text-chalk">
@@ -303,7 +303,7 @@ export default function History() {
                     </Link>
                   )}
                   <Link to={`/history/${s.id}`} tabIndex={-1} aria-hidden="true" className="shrink-0 self-stretch inline-flex items-center pe-2">
-                    <ForwardChevron size={16} strokeWidth={2} className="text-[#5E5E64]" />
+                    <ForwardChevron size={16} strokeWidth={2} className="text-faint" />
                   </Link>
                 </div>
               )

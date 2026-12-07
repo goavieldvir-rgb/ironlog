@@ -1,6 +1,6 @@
 import React from 'react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts'
-import { accentNow, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
+import { ACCENT_FILL, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
 
 // The "compare with earlier sessions" line chart, split out of SessionDetail
 // so the chart library stays out of the main download.
@@ -25,7 +25,7 @@ export default function CompareChart({ points, lang, unit, label, fmtNum }) {
           dot={(props) => {
             const { cx, cy, payload } = props
             if (cx == null || cy == null || payload.value == null) return <g key={payload.id} />
-            return <circle key={payload.id} cx={cx} cy={cy} r={payload.current ? 5 : 3.5} fill={payload.current ? accentNow() : CHALKDIM} />
+            return <circle key={payload.id} cx={cx} cy={cy} r={payload.current ? 5 : 3.5} fill={payload.current ? ACCENT_FILL : CHALKDIM} />
           }}
         />
       </LineChart>

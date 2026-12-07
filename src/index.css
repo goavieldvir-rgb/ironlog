@@ -3,22 +3,126 @@
 @tailwind utilities;
 
 @layer base {
+  /* Dark: the original look. Also a class, so a full-screen dark surface
+     (photo viewer, barcode camera) keeps its colors in the light theme. */
+  :root,
+  .theme-dark {
+    --c-ink: 10 11 12;
+    --c-surface: 21 21 23;
+    --c-surface2: 30 30 33;
+    --c-chalk: 237 234 227;
+    --c-chalkdim: 163 163 168;
+    --c-line: 38 38 42;
+    --c-raised: 35 35 38;
+    --c-raised2: 42 42 46;
+    --c-raised3: 52 52 58;
+    --c-bar: 36 36 40;
+    --c-track: 35 35 38;
+    --c-rowhover: 26 26 29;
+    --c-tip: 21 21 23;
+    --c-muted: 138 138 144;
+    --c-muted2: 142 142 148;
+    --c-faint: 94 94 100;
+    --c-mutedbar: 58 58 64;
+    --c-off: 74 74 80;
+    --c-switchoff: 38 38 42;
+    --c-veil: 10 11 12;
+    --veil-k: 1;
+    --c-onfill: 237 234 227;
+    --c-knob: 237 234 227;
+    --c-iron: 229 72 77;
+    --c-irontext: 255 99 105;
+    --c-ironbtn: 196 43 49;
+    --c-ironsoft: 59 23 25;
+    --c-good: 76 175 125;
+    --c-goodbtn: 40 117 72;
+    --overlay: 255 255 255;
+    --overlay-k: 1;
+    --shadow-k: 1;
+    --scrim: 5 5 6;
+    --form-scheme: dark;
+  }
+  /* Light: warm paper behind white cards, ink text. Set by themeMode.js as
+     data-theme on <html>. */
+  :root[data-theme='light'] {
+    --c-ink: 244 242 237;
+    --c-surface: 255 255 255;
+    --c-surface2: 234 231 224;
+    --c-chalk: 20 21 23;
+    --c-chalkdim: 96 96 103;
+    --c-line: 226 223 216;
+    --c-raised: 255 255 255;
+    --c-raised2: 212 209 201;
+    --c-raised3: 234 231 224;
+    --c-bar: 255 255 255;
+    --c-track: 234 231 224;
+    --c-rowhover: 238 236 230;
+    --c-tip: 234 231 224;
+    --c-muted: 112 112 118;
+    --c-muted2: 112 112 118;
+    --c-faint: 160 160 166;
+    --c-mutedbar: 206 203 196;
+    --c-off: 190 188 182;
+    --c-switchoff: 200 197 190;
+    --c-veil: 20 21 23;
+    --veil-k: 0.55;
+    --c-onfill: 255 255 255;
+    --c-knob: 255 255 255;
+    --c-iron: 214 54 60;
+    --c-irontext: 193 40 46;
+    --c-ironbtn: 196 43 49;
+    --c-ironsoft: 251 228 228;
+    --c-good: 26 127 77;
+    --c-goodbtn: 40 117 72;
+    --overlay: 10 11 12;
+    --overlay-k: 1.6;
+    --shadow-k: 0.3;
+    --scrim: 20 21 23;
+    --form-scheme: light;
+  }
   :root {
     /* The one accent colour, as RGB channels: the fill, the text on it and
-       accent-coloured words on the dark background (brand.js sets all three
-       for a coach's color). */
+       accent-coloured words on the page background (brand.js sets all three
+       for a coach's color, per theme). The -d set is always the dark
+       theme's, for the share pictures and .theme-dark surfaces. */
     --accent: 255 91 58;
     --accent-fg: 10 11 12;
     --accent-text: 255 91 58;
+    --accent-d: 255 91 58;
+    --accent-fg-d: 10 11 12;
+    --accent-text-d: 255 91 58;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   }
+  :root[data-theme='light'] {
+    --accent-text: 211 35 0;
+  }
+  .theme-dark {
+    --accent: var(--accent-d);
+    --accent-fg: var(--accent-fg-d);
+    --accent-text: var(--accent-text-d);
+    color: rgb(var(--c-chalk));
+  }
   html {
-    background-color: #0A0B0C;
+    background-color: rgb(var(--c-ink));
     overscroll-behavior: none;
     touch-action: manipulation;
     overflow-x: clip;
     width: 100%;
+  }
+  /* An iPhone home-screen app always draws white clock and battery icons
+     over the page. On the light page they would vanish, so they get a dark
+     strip to sit on. */
+  html.ios-app[data-theme='light'] body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: #0a0b0c;
+    z-index: 200;
+    pointer-events: none;
   }
   body {
     @apply bg-ink text-chalk font-body antialiased;
@@ -29,13 +133,13 @@
     overflow-x: clip;
     width: 100%;
   }
-  /* The app is dark-only; this makes native control parts (the date
-     field's calendar icon, select arrows) render light-on-dark. Scoped to
+  /* Makes native control parts (the date field's calendar icon, select
+     arrows) match the theme. Scoped to
      form controls so embedded videos don't get a white iframe backdrop. */
   input,
   select,
   textarea {
-    color-scheme: dark;
+    color-scheme: var(--form-scheme);
   }
   #root {
     overflow-x: clip;
@@ -43,7 +147,7 @@
   }
   ::selection {
     background-color: rgb(var(--accent) / 0.35);
-    color: #EDEAE3;
+    color: rgb(var(--c-chalk));
   }
   * {
     @apply border-line;
@@ -211,7 +315,7 @@
   @keyframes sc-icon {
     0%,
     34.9% {
-      color: rgb(163 163 168 / 0.6);
+      color: rgb(var(--c-chalkdim) / 0.6);
       transform: scale(1);
     }
     35% {
@@ -357,6 +461,16 @@
     min-height: 44px;
     transform: translate(-50%, -50%);
   }
+  /* Shadows under floating things. Much softer in the light theme, where a
+     heavy black shadow looks dirty. */
+  .shadow-float {
+    box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.45 * var(--shadow-k)));
+  }
+  .shadow-pop {
+    box-shadow:
+      0 16px 40px rgb(0 0 0 / calc(0.55 * var(--shadow-k))),
+      0 2px 6px rgb(0 0 0 / calc(0.4 * var(--shadow-k)));
+  }
   /* Small secondary label in sentence case. The old tracked, uppercase
      monospace label was the most "2020" thing in the app. */
   .eyebrow {
@@ -393,18 +507,18 @@
     font-weight: 600;
     letter-spacing: -0.03em;
   }
-  /* A thin dark scrollbar. The page isn't color-scheme: dark, so without
-     this a sideways-scrolling box gets the browser's bright white one. */
+  /* A thin quiet scrollbar in the theme's own grey, instead of the
+     browser's default one. */
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #3A3A40 transparent;
+    scrollbar-color: rgb(var(--c-mutedbar)) transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
     height: 6px;
     width: 6px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #3A3A40;
+    background: rgb(var(--c-mutedbar));
     border-radius: 4px;
   }
 }

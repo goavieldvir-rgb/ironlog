@@ -250,10 +250,10 @@ export default function Tour({ steps, onClose }) {
                 width: rect.width,
                 height: rect.height,
                 borderRadius: radius,
-                boxShadow: '0 0 0 2px rgb(var(--accent) / 0.55), 0 0 0 200vmax rgba(5,5,6,0.74)',
+                boxShadow: '0 0 0 2px rgb(var(--accent) / 0.55), 0 0 0 200vmax rgb(var(--scrim) / 0.74)',
                 transition: glide,
               }
-            : { inset: 0, background: 'rgba(5,5,6,0.74)' }
+            : { inset: 0, background: 'rgb(var(--scrim) / 0.74)' }
         }
       />
       <div
@@ -263,7 +263,7 @@ export default function Tour({ steps, onClose }) {
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="outline-none absolute inset-x-4 mx-auto max-w-[380px] rounded-[22px] bg-[#1E1E21] p-5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12),0_18px_48px_rgba(0,0,0,0.55)]"
+        className="outline-none absolute inset-x-4 mx-auto max-w-[380px] rounded-[22px] bg-surface2 p-5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12),0_18px_48px_rgb(0_0_0/calc(0.55*var(--shadow-k)))]"
         style={{ top: cardTop, transition: reduce ? 'none' : 'top 320ms cubic-bezier(.2,.8,.2,1)' }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -288,7 +288,7 @@ export default function Tour({ steps, onClose }) {
             {shown.map((_, n) => (
               <span
                 key={n}
-                className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? 'w-5 bg-accent' : 'w-1.5 bg-white/20'}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? 'w-5 bg-accent' : 'w-1.5 bg-overlay/20'}`}
               />
             ))}
           </div>
