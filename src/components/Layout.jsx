@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { PageLoader } from './Loading.jsx'
 import PendingSync from './PendingSync.jsx'
-import { Dumbbell, LayoutDashboard, ListChecks, History, Library, LogOut, X, Users, UserCheck, BarChart3, Scale, FileText, HelpCircle, CircleUser, Bell, Apple, Home, Ellipsis, MessageSquare } from 'lucide-react'
+import { LayoutDashboard, ListChecks, History, Library, LogOut, X, Users, UserCheck, BarChart3, Scale, FileText, HelpCircle, CircleUser, Bell, Apple, Home, Ellipsis, MessageSquare } from 'lucide-react'
+import Wordmark from './Wordmark.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -27,7 +28,7 @@ const links = [
 export default function Layout() {
   const { user, logout } = useAuth()
   const { isAdmin, nutritionAllowed, actingAs, setActingAs, brand } = useAdmin()
-  const logoMark = brand?.logo ? <img src={brand.logo} alt="" className="w-7 h-7 rounded-md object-cover" /> : <Dumbbell className="text-irontext" size={22} strokeWidth={2.5} />
+  const logoMark = brand?.logo ? <img src={brand.logo} alt="" className="w-7 h-7 rounded-md object-cover" /> : null
   const { t, lang, setLang } = useLanguage()
   const { enabled: messagesOn, unread: unreadMessages } = useMessagesState()
   // Where the unread count shows: People for the coach, Messages (under More
@@ -170,12 +171,12 @@ export default function Layout() {
           {inWorkout ? (
             <div className="flex items-center gap-2 shrink-0">
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Omes</span>
+              <Wordmark height={15} className="text-chalk" />
             </div>
           ) : (
             <NavLink to="/" className="flex items-center gap-2 shrink-0" aria-label={t('nav.dashboard')}>
               {logoMark}
-              <span className="font-display text-2xl tracking-wide">Omes</span>
+              <Wordmark height={15} className="text-chalk" />
             </NavLink>
           )}
 

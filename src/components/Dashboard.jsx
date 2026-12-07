@@ -5,7 +5,7 @@ import { InfoTip } from './InfoTip.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
-import { fmtDate, toLocalISODate } from '../lib/dates.js'
+import { fmtDate, toLocalISODate, weekStartOf } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
@@ -22,6 +22,8 @@ import { itemTarget } from './RoutineView.jsx'
 import { useMessagesState } from '../lib/messages.js'
 import { currentStreak, trainedThisWeek } from '../lib/streak.js'
 import { getFoodStreak } from '../lib/nutritionStats.js'
+import { useStreakCelebration } from '../lib/streakCelebrate.js'
+import { StreakIcon, StreakNum } from './StreakFx.jsx'
 
 // Was hard-coded English ("5m ago") even with the app in Hebrew.
 function timeAgo(ts, t) {
@@ -92,8 +94,10 @@ export default function Dashboard() {
     let off = false
     getFoodStreak(effectiveUid)
       .then((res) => {
-        foodStreakCache.set(effectiveUid, res)
-        if (!off) setFoodStreak(res)
+        // asOf: which day it was read, so a cached one from yesterday isn't taken for today's.
+        const read = { ...res, asOf: toLocalISODate(new Date()), uid: effectiveUid }
+        foodStreakCache.set(effectiveUid, read)
+        if (!off) setFoodStreak(read)
       })
       .catch((err) => console.error(err))
     return () => {
@@ -183,6 +187,13 @@ export default function Dashboard() {
   const weekKept = useMemo(() => trainedThisWeek(sessions, todayIso), [sessions, todayIso])
   const showWeekStreak = !sessionsError && sessions.length > 0
   const showFoodStreak = nutritionAllowed && !!foodStreak && (foodStreak.count > 0 || foodStreak.recent)
+  // The "just filled" celebration (not while a coach looks at a trainee).
+  const celebrate = useStreakCelebration({
+    uid: effectiveUid,
+    enabled: !actingAs,
+    food: { ready: nutritionAllowed && !!foodStreak && foodStreak.asOf === todayIso && foodStreak.uid === effectiveUid, filled: !!foodStreak?.loggedToday, period: todayIso, count: foodStreak?.count || 0 },
+    week: { ready: !sessionsLoading && !sessionsError && sessions.every((s) => !s.user_id || s.user_id === effectiveUid), filled: weekKept, period: weekStartOf(todayIso), count: weekStreak },
+  })
   // What the share picture shows: only streaks that are running (not a 0).
   const [shareStreaks, setShareStreaks] = useState(false)
   const streakList = useMemo(
@@ -374,28 +385,28 @@ export default function Dashboard() {
           {showWeekStreak &&
             (weekStreak > 0 ? (
               <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakWorkouts')} data-testid="streak-workouts" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-                <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-                <span className="num text-[17px] font-semibold">{weekStreak}</span>
+                <StreakIcon Icon={Dumbbell} kept={weekKept} play={celebrate.week} onDone={() => celebrate.done('week')} />
+                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[17px] font-semibold" />
                 <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
               </button>
             ) : (
               <Link to="/stats" aria-label={t('dashboard.streakWorkouts')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-                <Dumbbell size={16} aria-hidden="true" className={weekKept ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-                <span className="num text-[17px] font-semibold">{weekStreak}</span>
+                <StreakIcon Icon={Dumbbell} kept={weekKept} play={celebrate.week} onDone={() => celebrate.done('week')} />
+                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[17px] font-semibold" />
                 <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
               </Link>
             ))}
           {showFoodStreak &&
             (foodStreak.count > 0 ? (
               <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakFood')} data-testid="streak-food" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-                <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-                <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
+                <StreakIcon Icon={Apple} kept={foodStreak.loggedToday} play={celebrate.food} onDone={() => celebrate.done('food')} />
+                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[17px] font-semibold" />
                 <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
               </button>
             ) : (
               <Link to="/nutrition" aria-label={t('dashboard.streakFood')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
-                <Apple size={16} aria-hidden="true" className={foodStreak.loggedToday ? 'text-accent shrink-0' : 'text-chalkdim/60 shrink-0'} />
-                <span className="num text-[17px] font-semibold">{foodStreak.count}</span>
+                <StreakIcon Icon={Apple} kept={foodStreak.loggedToday} play={celebrate.food} onDone={() => celebrate.done('food')} />
+                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[17px] font-semibold" />
                 <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
               </Link>
             ))}

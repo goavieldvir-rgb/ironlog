@@ -1,57 +1,28 @@
 import React, { useEffect, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { splashShowing, holdSplash } from '../lib/splash.js'
+import Wordmark, { WORDMARK_LETTERS, DOT } from './Wordmark.jsx'
 
 // Drawn with the launch screen's own classes (defined in index.html), so a
-// wait after launch looks exactly like the launch itself. Keep the shapes in
-// step with the copy in index.html.
-const PLATES = [
-  ['il-bar', 22, 21.5, 56, 5, 2.5],
-  ['il-plate-in', 15, 7, 9, 34, 3],
-  ['il-plate-in', 76, 7, 9, 34, 3],
-  ['il-plate-out', 7, 13, 6, 22, 3],
-  ['il-plate-out', 87, 13, 6, 22, 3],
-]
-
+// wait after launch looks exactly like the launch itself: the letters fade in
+// one by one, then the accent dot drops in as the full stop and keeps
+// bouncing. Keep the shapes in step with the copy in index.html.
 function Mark() {
-  const shapes = PLATES.map(([cls, x, y, width, height, rx], i) => (
-    <rect key={i} className={cls} x={x} y={y} width={width} height={height} rx={rx} />
-  ))
   return (
     <div className="il-logo" aria-hidden="true">
-      <svg viewBox="0 0 100 48" fill="rgb(255 91 58)">
-        <defs>
-          {/* Its own ids: the launch screen's copy may still be in the page. */}
-          <clipPath id="il-clip-app">{shapes}</clipPath>
-          <linearGradient id="il-light-app" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {shapes}
-        <g clipPath="url(#il-clip-app)">
-          <rect className="il-sheen" x="0" y="0" width="28" height="48" fill="url(#il-light-app)" />
-        </g>
+      <svg className="il-wm" viewBox="35 -447 2665 473" fill="currentColor" dir="ltr">
+        {WORDMARK_LETTERS.map((d, i) => (
+          <path key={i} className={`il-l il-l${i + 1}`} d={d} />
+        ))}
+        <circle className="il-dot" cx={DOT.cx} cy={DOT.cy} r={DOT.r} />
       </svg>
-      <div className="il-word">Omes</div>
     </div>
   )
 }
 
-// The same dumbbell, still and small, beside the name: the sign-in screens'
-// header.
+// The wordmark, still and small: the sign-in screens' header.
 export function BrandMark() {
-  return (
-    <div className="flex items-center gap-2.5" dir="ltr">
-      <svg viewBox="0 0 100 48" width="30" height="15" fill="rgb(255 91 58)" aria-hidden="true">
-        {PLATES.map(([, x, y, width, height, rx], i) => (
-          <rect key={i} x={x} y={y} width={width} height={height} rx={rx} />
-        ))}
-      </svg>
-      <span className="text-[17px] font-semibold tracking-[-0.01em] text-chalk">Omes</span>
-    </div>
-  )
+  return <Wordmark height={17} className="text-chalk" />
 }
 
 export function Loader({ mark = false }) {

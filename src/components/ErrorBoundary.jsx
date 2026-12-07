@@ -2,6 +2,7 @@ import React from 'react'
 import { supabase } from '../supabase.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { hideSplash } from '../lib/splash.js'
+import Wordmark from './Wordmark.jsx'
 
 // Catches any uncaught error anywhere in the app so a single broken page
 // shows a friendly recovery screen instead of a blank white page — and logs
@@ -71,7 +72,7 @@ class ErrorBoundaryInner extends React.Component {
       return (
         <div className="min-h-dvh flex items-center justify-center px-4" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
           <div className="max-w-sm text-center flex flex-col gap-4">
-            <div className="eyebrow">Omes</div>
+            <div className="flex justify-center"><Wordmark height={13} className="text-chalkdim mx-auto" /></div>
             <h1 className="text-3xl">{t(chunk ? 'errorBoundary.offlineTitle' : 'errorBoundary.title')}</h1>
             <p className="text-chalkdim text-sm">{t(chunk ? 'errorBoundary.offlineBody' : 'errorBoundary.body')}</p>
             <button

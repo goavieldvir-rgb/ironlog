@@ -61,13 +61,13 @@ function bannerHtml({ name, rgb, font, neutral = false }) {
   return `<!doctype html><meta charset=utf-8><style>
 ${font}
 *{margin:0;box-sizing:border-box}
-html{background:#0B0B0C}
-body{width:1200px;height:630px;overflow:hidden;position:relative;background:radial-gradient(900px 600px at 20% 40%,rgba(${acc},.14),#0B0B0C);color:#F2F2EF;font-family:Geist,Plex,sans-serif}
+html{background:#0A0B0C}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:radial-gradient(900px 600px at 20% 40%,rgba(${acc},.14),#0A0B0C);color:#EDEAE3;font-family:Geist,Plex,sans-serif}
 .he{font-family:Plex,Geist,sans-serif}
 .t{position:absolute;left:72px;top:${neutral ? 96 : 64}px;width:640px}
 .n{text-align:left;font-size:${size}px;font-weight:800;letter-spacing:-4px;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere}
 .n i{color:rgb(${acc});font-style:normal}
-.p{margin-top:30px;font-size:28px;font-weight:500;color:#A3A3A8}.p b{color:#F2F2EF;font-weight:800}.p span{color:rgb(${acc});font-weight:700;font-family:Plex}
+.p{margin-top:30px;font-size:28px;font-weight:500;color:#A3A3A8}.p b{color:#EDEAE3;font-weight:800}.p span{color:rgb(${acc});font-weight:700;font-family:Plex}
 .tag{font-size:32px;margin-top:30px;line-height:1.35}.tag.he{color:#A3A3A8;margin-top:12px;direction:rtl;text-align:left}
 .phone{position:absolute;right:104px;top:52px;width:282px;height:526px;border-radius:44px;background:#000;border:3px solid #34343a;padding:13px;overflow:hidden;transform:rotate(5deg);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:32px;display:block;filter:${tint}}
@@ -87,7 +87,7 @@ function pageHtml({ link, name, hash }) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(title)}</title>
     <meta name="description" content="Log every set. See your progress." />
-    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="theme-color" content="#0A0B0C" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${SITE}/c/${link}/" />
     <meta property="og:title" content="${esc(title)}" />
@@ -101,7 +101,7 @@ function pageHtml({ link, name, hash }) {
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="Log every set. See your progress." />
     <meta name="twitter:image" content="${img}" />
-    <style>body{margin:0;background:#0B0B0C;color:#F2F2EF;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#FF5B3A}</style>
+    <style>body{margin:0;background:#0A0B0C;color:#EDEAE3;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#FF5B3A}</style>
     <!-- Link previews (WhatsApp) read the tags above and do not run scripts;
          people's browsers run this and go straight into the app. -->
     <script>location.replace('../../' + location.search + (location.hash || '#/login'))</script>

@@ -15,12 +15,12 @@ export const PALETTE = {
   purple: '124 58 237',
   pink: '244 114 182',
   grey: '142 142 150',
-  mono: '242 242 239',
+  mono: '237 234 227',
 }
 
 const DEFAULT_ACCENT = PALETTE.ember
-const BG = [11, 11, 12] // the app's background (ink)
-const INK = [11, 11, 12]
+const BG = [10, 11, 12] // the app's background (ink)
+const INK = [10, 11, 12]
 const WHITE = [255, 255, 255]
 
 const toRgb = (color) => {

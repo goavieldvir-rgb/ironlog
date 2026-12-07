@@ -5,10 +5,10 @@ export default {
     extend: {
       colors: {
         // One neutral ladder, separated by lightness instead of borders.
-        ink: '#0B0B0C',
+        ink: '#0A0B0C',
         surface: '#151517',
         surface2: '#1E1E21',
-        chalk: '#F2F2EF',
+        chalk: '#EDEAE3',
         chalkdim: '#A3A3A8',
         line: '#26262A',
         // The single accent. It lives in index.css as --accent so the whole

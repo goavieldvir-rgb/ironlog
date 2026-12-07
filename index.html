@@ -15,7 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#0B0B0C" />
+    <meta name="theme-color" content="#0A0B0C" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Omes — Training Log</title>
@@ -52,16 +53,18 @@
          down once the app has something real to show. The same classes draw
          the in-app loaders (src/components/Loading.jsx).
 
-         The mark assembles the way a bar is loaded: the bar, then the inner
-         plates, then the outer ones. While the wait goes on a light passes
-         across it, the only thing that moves. Plain CSS on purpose: it has
-         to run before any JavaScript has downloaded. -->
+         At launch the brand sting plays (see il-sting below). In-app waits:
+         the OMES wordmark fades in letter by letter, then an accent dot drops
+         in and lands as the full stop after the S, and keeps bouncing gently
+         for as long as the wait goes on. Plain CSS on purpose: it has to run
+         before any JavaScript has downloaded. The letter shapes are the brand
+         kit's wordmark (also in src/components/Wordmark.jsx). -->
     <style>
-      html, body { margin: 0; background: #0B0B0C; }
+      html, body { margin: 0; background: #0A0B0C; }
       .il-splash {
         position: fixed; inset: 0; z-index: 100;
         display: flex; align-items: center; justify-content: center;
-        background: #0B0B0C;
+        background: #0A0B0C;
         transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
       }
       .il-splash.is-out { opacity: 0; pointer-events: none; }
@@ -72,26 +75,56 @@
       .il-loader {
         display: flex; flex-direction: column; align-items: center; gap: 28px;
       }
-      .il-logo { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-      .il-logo svg { display: block; width: 76px; height: auto; overflow: visible; }
-      .il-logo svg * { transform-box: fill-box; transform-origin: center; }
-      .il-word {
-        color: #F2F2EF; direction: ltr;
-        font: 600 20px/1 Geist, 'IBM Plex Sans Hebrew', system-ui, sans-serif;
-        letter-spacing: -0.01em;
-      }
+      .il-logo { display: flex; align-items: center; justify-content: center; }
+      .il-wm { display: block; width: 216px; height: auto; overflow: visible; color: #EDEAE3; direction: ltr; }
       /* Held back 300 ms: a load faster than that shows nothing at all, and the
-         app never waits for the animation to finish. */
-      .il-bar { animation: il-bar 560ms cubic-bezier(0.23, 1, 0.32, 1) 300ms both; }
-      .il-plate-in { animation: il-plate 460ms cubic-bezier(0.32, 0.72, 0, 1) 500ms both; }
-      .il-plate-out { animation: il-plate 460ms cubic-bezier(0.32, 0.72, 0, 1) 580ms both; }
-      .il-word { animation: il-word 600ms cubic-bezier(0.23, 1, 0.32, 1) 700ms both; }
-      .il-sheen { animation: il-sheen 2400ms cubic-bezier(0.65, 0, 0.35, 1) 1240ms infinite both; }
-      @keyframes il-bar { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
-      @keyframes il-plate { from { transform: scaleY(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
-      @keyframes il-word { from { opacity: 0; filter: blur(6px); transform: translateY(4px); } to { opacity: 1; filter: none; transform: none; } }
-      /* The light crosses in the first half of each cycle, then rests. */
-      @keyframes il-sheen { 0% { transform: translateX(-60px); } 55%, 100% { transform: translateX(120px); } }
+         app never waits for the animation to finish. The letters take about
+         0.8 s; the dot drops in as the last one lands. */
+      .il-l { animation: il-fade 320ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+      .il-l1 { animation-delay: 300ms; }
+      .il-l2 { animation-delay: 460ms; }
+      .il-l3 { animation-delay: 620ms; }
+      .il-l4 { animation-delay: 780ms; }
+      .il-dot {
+        fill: rgb(var(--accent, 255 91 58));
+        animation:
+          il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1000ms backwards,
+          il-bounce 1100ms linear 1420ms infinite;
+      }
+      /* Launch only (il-sting): the brand's logo sting. A large accent dot
+         falls in and becomes the O; M, E and S slide out from behind it as
+         the word opens up to its full spacing; then the small dot drops in
+         as the full stop and rests. Waits inside the app use the plain
+         version above (letters fade in, dot bounces). Units are the
+         wordmark's own. */
+      .il-sting .il-l, .il-sting .il-o, .il-sting .il-seed { transform-box: fill-box; transform-origin: center; }
+      .il-sting .il-seed {
+        fill: rgb(var(--accent, 255 91 58));
+        animation:
+          il-seed-fall 220ms cubic-bezier(0.55, 0, 0.9, 0.5) 300ms backwards,
+          il-seed-in 300ms cubic-bezier(0.23, 1, 0.32, 1) 520ms forwards;
+      }
+      .il-sting .il-o { animation: il-o-in 220ms cubic-bezier(0.23, 1, 0.32, 1) 500ms backwards; }
+      .il-sting .il-l { animation: il-open 560ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+      .il-sting .il-l1 { --il-x: 563px; animation-delay: 640ms; }
+      .il-sting .il-l2 { --il-x: -195px; animation-name: il-open-in; animation-delay: 640ms; }
+      .il-sting .il-l3 { --il-x: -907px; animation-name: il-open-in; animation-delay: 670ms; }
+      .il-sting .il-l4 { --il-x: -1537px; animation-name: il-open-in; animation-delay: 700ms; }
+      .il-sting .il-dot { animation: il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1380ms backwards; }
+      @keyframes il-seed-fall { from { transform: translateY(-2400px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+      @keyframes il-seed-in { to { transform: scale(0); } }
+      @keyframes il-o-in { from { transform: scale(0.72); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes il-open { from { transform: translateX(var(--il-x)); } to { transform: none; } }
+      @keyframes il-open-in { from { transform: translateX(var(--il-x)); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+      @keyframes il-fade { from { opacity: 0; } to { opacity: 1; } }
+      /* Units are the wordmark's own (a letter is 420 tall): from a little above
+         to the baseline, then up to about cap height and back. */
+      @keyframes il-drop { from { transform: translateY(-1100px); opacity: 0; } 15% { opacity: 1; } to { transform: none; opacity: 1; } }
+      @keyframes il-bounce {
+        0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+        50% { transform: translateY(-330px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+        100% { transform: translateY(0); }
+      }
       /* In-page loader: a hairline under the app's own header. */
       .il-track {
         position: relative; overflow: hidden;
@@ -105,13 +138,13 @@
         background: rgb(255 91 58);
         animation: il-glide 1400ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
       }
-      @keyframes il-fade { from { opacity: 0; } to { opacity: 1; } }
       @keyframes il-glide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       @keyframes il-breathe { from { opacity: 0.45; } to { opacity: 1; } }
+      /* Reduced motion: the finished wordmark with its full stop, fading in once. */
       @media (prefers-reduced-motion: reduce) {
-        .il-bar, .il-plate-in, .il-plate-out, .il-word { animation: il-fade 400ms ease-out 300ms both; }
-        .il-sheen { display: none; }
-        .il-logo svg { animation: il-breathe 1400ms ease-in-out 600ms infinite alternate; }
+        .il-l, .il-dot, .il-sting .il-l, .il-sting .il-o, .il-sting .il-dot { animation: none; }
+        .il-sting .il-seed { display: none; }
+        .il-wm { animation: il-fade 400ms ease-out 300ms both; }
         .il-track::after { width: 100%; animation: il-breathe 1200ms ease-in-out infinite alternate; }
         .il-splash.is-out .il-loader { transform: none; filter: none; }
       }
@@ -121,31 +154,13 @@
     <div id="splash" class="il-splash" aria-hidden="true">
       <div class="il-loader">
         <div class="il-logo">
-          <svg viewBox="0 0 100 48" fill="rgb(255 91 58)">
-            <defs>
-              <clipPath id="il-clip">
-                <rect x="22" y="21.5" width="56" height="5" rx="2.5" />
-                <rect x="15" y="7" width="9" height="34" rx="3" />
-                <rect x="76" y="7" width="9" height="34" rx="3" />
-                <rect x="7" y="13" width="6" height="22" rx="3" />
-                <rect x="87" y="13" width="6" height="22" rx="3" />
-              </clipPath>
-              <linearGradient id="il-light" x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0" />
-                <stop offset="0.5" stop-color="#fff" stop-opacity="0.55" />
-                <stop offset="1" stop-color="#fff" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <rect class="il-bar" x="22" y="21.5" width="56" height="5" rx="2.5" />
-            <rect class="il-plate-in" x="15" y="7" width="9" height="34" rx="3" />
-            <rect class="il-plate-in" x="76" y="7" width="9" height="34" rx="3" />
-            <rect class="il-plate-out" x="7" y="13" width="6" height="22" rx="3" />
-            <rect class="il-plate-out" x="87" y="13" width="6" height="22" rx="3" />
-            <g clip-path="url(#il-clip)">
-              <rect class="il-sheen" x="0" y="0" width="28" height="48" fill="url(#il-light)" />
-            </g>
+          <svg class="il-wm il-sting" viewBox="35 -447 2665 473" fill="currentColor" dir="ltr">
+            <g class="il-l il-l1"><path class="il-o" d="M290 6Q239 6 196-11Q153-27 122-56Q90-86 73-125Q55-165 55-210Q55-256 73-295Q90-335 122-364Q153-394 196-410Q239-427 290-427Q341-427 384-410Q427-394 458-365Q490-335 507-295Q525-256 525-210Q525-165 507-125Q490-86 458-56Q427-26 384-10Q341 6 290 6ZM290-63Q326-63 355-74Q385-85 406-105Q428-125 440-152Q452-179 452-210Q452-242 440-268Q428-295 406-315Q385-335 355-347Q325-358 290-358Q255-358 225-347Q195-335 173-316Q151-296 140-269Q128-242 128-210Q128-179 140-152Q151-125 173-105Q195-85 225-74Q255-63 290-63Z" /><circle class="il-seed" cx="290" cy="-210" r="215" /></g>
+            <path class="il-l il-l2" d="M822 0V-420H890L1048-200L1207-420H1275V0H1204V-169Q1204-220 1206-264Q1207-285 1210-308L1067-117H1027L887-307Q889-286 890-265Q892-222 892-169V0H822Z" />
+            <path class="il-l il-l3" d="M1602 0V-420H1919V-353H1673V-248H1887V-182H1673V-67H1920V0H1602Z" />
+            <path class="il-l il-l4" d="M2392 6Q2351 6 2316-3Q2281-12 2252-30Q2223-48 2201-75L2245-132Q2280-91 2316-74Q2352-57 2395-57Q2421-57 2445-64Q2468-71 2482-84Q2497-97 2497-116Q2497-129 2490-138Q2483-147 2471-154Q2459-160 2443-165Q2428-169 2411-172Q2395-176 2378-178Q2341-184 2312-194Q2283-204 2263-219Q2243-235 2232-256Q2222-276 2222-304Q2222-332 2235-355Q2248-377 2271-394Q2294-410 2326-418Q2357-427 2393-427Q2432-427 2463-418Q2495-410 2520-394Q2544-377 2561-354L2514-305Q2500-323 2480-337Q2461-350 2439-357Q2416-363 2391-363Q2364-363 2343-357Q2321-350 2309-338Q2297-326 2297-309Q2297-295 2304-284Q2312-274 2326-267Q2340-259 2359-254Q2379-249 2404-245Q2439-240 2469-232Q2500-223 2523-210Q2546-196 2559-177Q2571-157 2571-128Q2571-87 2549-57Q2527-27 2487-11Q2447 6 2392 6Z" />
+            <circle class="il-dot" cx="2640" cy="-44" r="44" />
           </svg>
-          <div class="il-word">Omes</div>
         </div>
       </div>
     </div>
