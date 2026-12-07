@@ -16,8 +16,11 @@ const listeners = new Set()
 // A page that only exists in dark (the landing page) holds the theme there
 // while it is open.
 let forcedDark = 0
+// The choice made on this page, for when the device won't store it.
+let memPref = null
 
 export function themePref() {
+  if (memPref) return memPref
   try {
     const v = localStorage.getItem(KEY)
     return THEME_PREFS.includes(v) ? v : DEFAULT_PREF
@@ -46,11 +49,13 @@ export function applyTheme() {
 }
 
 export function setThemePref(pref) {
+  memPref = null
   try {
     if (pref === DEFAULT_PREF) localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, pref)
   } catch {
     // Private mode: the choice lasts until the page is closed.
+    memPref = pref
   }
   applyTheme()
 }

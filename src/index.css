@@ -24,6 +24,10 @@
     --c-muted2: 142 142 148;
     --c-faint: 94 94 100;
     --c-mutedbar: 58 58 64;
+    --c-off: 74 74 80;
+    --c-switchoff: 38 38 42;
+    --c-veil: 10 11 12;
+    --veil-k: 1;
     --c-onfill: 237 234 227;
     --c-knob: 237 234 227;
     --c-iron: 229 72 77;
@@ -58,6 +62,10 @@
     --c-muted2: 112 112 118;
     --c-faint: 160 160 166;
     --c-mutedbar: 206 203 196;
+    --c-off: 190 188 182;
+    --c-switchoff: 200 197 190;
+    --c-veil: 20 21 23;
+    --veil-k: 0.55;
     --c-onfill: 255 255 255;
     --c-knob: 255 255 255;
     --c-iron: 214 54 60;
@@ -453,8 +461,6 @@
     min-height: 44px;
     transform: translate(-50%, -50%);
   }
-  /* Small secondary label in sentence case. The old tracked, uppercase
-     monospace label was the most "2020" thing in the app. */
   /* Shadows under floating things. Much softer in the light theme, where a
      heavy black shadow looks dirty. */
   .shadow-float {
@@ -465,6 +471,8 @@
       0 16px 40px rgb(0 0 0 / calc(0.55 * var(--shadow-k))),
       0 2px 6px rgb(0 0 0 / calc(0.4 * var(--shadow-k)));
   }
+  /* Small secondary label in sentence case. The old tracked, uppercase
+     monospace label was the most "2020" thing in the app. */
   .eyebrow {
     @apply font-body text-[13px] font-medium text-chalkdim;
   }

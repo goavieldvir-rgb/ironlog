@@ -533,7 +533,7 @@ function Diary() {
             <span className="rtl:hidden"><ChevronLeft size={20} /></span>
             <span className="ltr:hidden"><ChevronRight size={20} /></span>
           </button>
-          <button type="button" disabled={date >= lastDay} onClick={() => setDate(shiftDay(date, 1))} aria-label={t('nutrition.nextDay')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface hover:bg-surface2 press disabled:text-[#4A4A50] disabled:pointer-events-none">
+          <button type="button" disabled={date >= lastDay} onClick={() => setDate(shiftDay(date, 1))} aria-label={t('nutrition.nextDay')} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-surface hover:bg-surface2 press disabled:text-off disabled:pointer-events-none">
             <span className="rtl:hidden"><ChevronRight size={20} /></span>
             <span className="ltr:hidden"><ChevronLeft size={20} /></span>
           </button>
@@ -678,7 +678,7 @@ function Diary() {
                 ) : rows.length === 0 ? (
                   <p className="text-chalkdim text-sm">{isFuture ? t('nutrition.nothingPlanned') : t('nutrition.nothingLogged')}</p>
                 ) : (
-                  <ul className="bg-surface rounded-[18px] overflow-hidden divide-y divide-white/[0.06]">
+                  <ul className="bg-surface rounded-[18px] overflow-hidden divide-y divide-overlay/[0.06]">
                     {rows.map((r) => (
                       <SwipeRow key={r.id} hint={r === rows[0] && m === mealsFor(logs).find((x) => logs.some((l) => l.meal === x))} deleteLabel={t('nutrition.removeItem', { name: logName(r, lang) })} onDelete={() => onDeleteLog(r)}>
                         <button type="button" onClick={() => push({ type: 'edit', row: r })} className="w-full flex items-center justify-between gap-3 px-4 min-h-[60px] py-2 text-start hover:bg-surface2 press-row">

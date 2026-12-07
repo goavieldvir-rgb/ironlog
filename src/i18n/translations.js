@@ -296,7 +296,7 @@ export const translations = {
       themeSystem: 'Phone',
       themeLight: 'Light',
       themeDark: 'Dark',
-      themeBody: 'Phone follows the light or dark setting of your phone. The choice is kept on this device.',
+      themeBody: 'Phone matches your phone\'s own light or dark setting. Your choice is saved on this device.',
       exportTitle: 'Download your data',
       exportBody: 'Everything you have logged, yours to keep. The spreadsheet has one row per set and opens in Excel or Google Sheets; the full backup includes routines, exercises, body weight and your weekly plan too.',
       exportBodyActing: "Downloads {name}'s data, as you're currently viewing their account.",

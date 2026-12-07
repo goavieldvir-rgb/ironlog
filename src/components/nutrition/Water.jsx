@@ -290,7 +290,7 @@ function EntriesView({ rows, isToday, onClose, onDelete }) {
         {rows.length === 0 ? (
           <p className="text-chalkdim text-sm">{t('water.noEntries')}</p>
         ) : (
-          <ul className="bg-surface2 rounded-[18px] divide-y divide-white/[0.06] overflow-hidden">
+          <ul className="bg-surface2 rounded-[18px] divide-y divide-overlay/[0.06] overflow-hidden">
             {[...rows].reverse().map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 ps-4 pe-1 min-h-[56px]">
                 <span className="whitespace-nowrap">

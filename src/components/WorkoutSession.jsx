@@ -112,7 +112,7 @@ function ModalShell({ onClose, label, sheet, children }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={label}
-      className={`fixed inset-0 bg-ink/80 backdrop-blur-sm z-30 flex justify-center outline-none ${sheet ? 'items-end' : 'items-center p-4'}`}
+      className={`fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex justify-center outline-none ${sheet ? 'items-end' : 'items-center p-4'}`}
       style={sheet ? undefined : { paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       onClick={onClose}
     >

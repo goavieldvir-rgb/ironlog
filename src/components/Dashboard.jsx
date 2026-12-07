@@ -565,7 +565,7 @@ function OnboardingChecklist({ steps, t }) {
           {doneCount}/{steps.length}
         </span>
       </div>
-      <div className="flex flex-col divide-y divide-white/[0.06]">
+      <div className="flex flex-col divide-y divide-overlay/[0.06]">
         {steps.map((s, i) => (
           <Link
             key={i}
@@ -639,7 +639,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
           </Button>
         </div>
         {rangeError && (
-          <p role="alert" className="text-[13px] text-red-400">
+          <p role="alert" className="text-[13px] text-irontext">
             {t('dashboard.logWeightRange', { min, max, unit })}
           </p>
         )}

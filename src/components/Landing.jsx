@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { forceDark } from '../lib/themeMode.js'
 import { Link } from 'react-router-dom'
 import { Copy, Check } from 'lucide-react'
@@ -22,7 +22,7 @@ export default function Landing() {
   const showBar = useStickyBar(heroCta, finalCta)
 
   // The landing page and its screenshots only exist in dark.
-  useEffect(() => forceDark(), [])
+  useLayoutEffect(() => forceDark(), [])
 
   useEffect(() => {
     const before = document.title

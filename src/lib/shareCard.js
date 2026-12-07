@@ -22,7 +22,6 @@
 // a 1080 x 1920 Instagram story; everything stays between y=250 and y=1670
 // because Instagram puts its own buttons at the top and bottom. Photos are
 // only ever drawn on this phone.
-import tailwind from '../../tailwind.config.js'
 import { ACCENT, accentNow } from '../theme.js'
 import { accentTokens, hexOf } from './accent.js'
 import { WORDMARK_LETTERS } from './wordmarkPaths.js'
@@ -30,7 +29,9 @@ import { WORDMARK_LETTERS } from './wordmarkPaths.js'
 const W = 1080
 const H = 1920
 const M = 96 // side margin
-const T = tailwind.theme.extend.colors
+// The share pictures are always dark, whatever the app's theme: these are
+// the dark theme's colors (index.css), as plain values a canvas can use.
+const T = { ink: '#0A0B0C', chalk: '#EDEAE3', chalkdim: '#A3A3A8', line: '#26262A' }
 const C = { ink: T.ink, chalk: T.chalk, dim: T.chalkdim, line: T.line, accent: ACCENT, accentFg: T.ink, accentText: ACCENT }
 // The wordmark on the card. renderShareCard sets both for one drawing: the
 // accent follows the coach's color, and `brandName` (when given) replaces

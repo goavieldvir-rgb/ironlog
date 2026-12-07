@@ -489,7 +489,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
             {logged.length > 0 && (
               <>
                 <h3 className="text-chalkdim text-xs pt-3 pb-1">{t('nutrition.loggedBefore')} · {t('nutrition.atLastAmount')}</h3>
-                <ul className="divide-y divide-white/[0.06] mb-1">
+                <ul className="divide-y divide-overlay/[0.06] mb-1">
                   {logged.map((r) => {
                     const food = r.food_id && catalogFood(authUid, r.food_id)
                     const body = (
@@ -521,7 +521,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
                 {searching ? t('nutrition.searching') : `${shownResults.length === 1 ? t('nutrition.resultsOne') : t('nutrition.resultsCount', { n: shownResults.length })} · ${t('nutrition.valuesPer100')}`}
               </p>
             )}
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-overlay/[0.06]">
               {shownResults.map((r) => (
                 <li key={r.id || `off:${r.source_ref}`} className="flex items-center gap-2">
                   <button type="button" disabled={!r.id && picking} onClick={() => (r.id ? onPick(r) : pickOnline(r))} className="min-w-0 flex-1 flex items-center gap-3 py-2.5 min-h-[56px] text-start press-row">
@@ -581,7 +581,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
               <>
                 {listErr && <p className="text-sm py-2" role="alert">{listErr}</p>}
                 {recent && recent.length === 0 && !listErr && <p className="text-chalkdim text-sm py-2">{t('nutrition.emptyRecent')}</p>}
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-overlay/[0.06]">
                   {(recent || []).map((r) => (
                     <li key={r.id} className="flex items-center gap-3">
                       {/* The row opens the amount first; the plus adds it as it was. */}
@@ -600,7 +600,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
                 {listErr && <p className="text-sm py-2" role="alert">{listErr}</p>}
                 {!past && !listErr && <p className="eyebrow animate-pulse py-2">{t('common.loading')}</p>}
                 {past && past.length === 0 && !listErr && <p className="text-chalkdim text-sm py-2">{t('nutrition.emptyPast')}</p>}
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-overlay/[0.06]">
                   {(past || []).map((p) => {
                     const tot = sumLogs(p.items)
                     const title = `${dayName(p.date)} · ${mealLabel(t, p.meal)}`
@@ -622,7 +622,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
               <>
                 {listErr && <p className="text-sm py-2" role="alert">{listErr}</p>}
                 {favs && favs.length === 0 && !listErr && <p className="text-chalkdim text-sm py-2">{t('nutrition.emptyFavorites')}</p>}
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-overlay/[0.06]">
                   {(favs || []).map((r) => (
                     <li key={r.id} className="flex items-center gap-2">
                       <button type="button" onClick={() => onPick(r)} className="min-w-0 flex-1 flex items-center gap-3 py-2.5 min-h-[56px] text-start press-row">
@@ -640,7 +640,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
             {tab === 'meals' && (
               <>
                 {meals && meals.length === 0 && <p className="text-chalkdim text-sm py-2">{t('nutrition.emptyMeals')}</p>}
-                <ul className="divide-y divide-white/[0.06]">
+                <ul className="divide-y divide-overlay/[0.06]">
                   {(meals || []).map((m) => {
                     const tot = sumLogs(m.items || [])
                     const n = (m.items || []).length

@@ -92,7 +92,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                       )}
                     </div>
                     <Macros tot={tot} g={g} k={k} t={t} />
-                    <ul className="flex flex-col divide-y divide-white/[0.06]">
+                    <ul className="flex flex-col divide-y divide-overlay/[0.06]">
                       {items.map((it, i) => (
                         <li key={i} className="py-1.5 text-[13px] leading-[18px]">
                           <span dir="auto" className="block text-start">

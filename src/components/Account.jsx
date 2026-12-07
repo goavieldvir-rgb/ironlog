@@ -358,6 +358,18 @@ export default function Account({ removed = false }) {
 function AppearanceCard() {
   const { t } = useLanguage()
   const [pref, setPref] = useThemePref()
+  // Arrow keys move the choice, like any group of radio buttons.
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const sideways = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
+    const rtl = sideways && getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1
+    const ids = ['system', 'light', 'dark']
+    const next = ids[(ids.indexOf(pref) + step * rtl + ids.length) % ids.length]
+    setPref(next)
+    e.currentTarget.querySelector(`[data-theme-choice="${next}"]`)?.focus()
+  }
   const options = [
     { id: 'system', label: t('account.themeSystem'), Icon: Smartphone },
     { id: 'light', label: t('account.themeLight'), Icon: Sun },
@@ -366,13 +378,15 @@ function AppearanceCard() {
   return (
     <Card className="flex flex-col gap-3">
       <h2 className="eyebrow">{t('account.themeTitle')}</h2>
-      <div role="radiogroup" aria-label={t('account.themeTitle')} className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-surface2">
+      <div role="radiogroup" aria-label={t('account.themeTitle')} onKeyDown={onKeyDown} className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-surface2">
         {options.map(({ id, label, Icon }) => (
           <button
             key={id}
             type="button"
             role="radio"
             aria-checked={pref === id}
+            tabIndex={pref === id ? 0 : -1}
+            data-theme-choice={id}
             onClick={() => setPref(id)}
             className={`press min-h-[44px] px-1 rounded-[11px] text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
               pref === id ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'

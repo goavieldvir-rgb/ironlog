@@ -28,6 +28,10 @@ export default {
         muted2: v('muted2'),
         faint: v('faint'),
         mutedbar: v('mutedbar'),
+        off: v('off'),
+        switchoff: v('switchoff'),
+        // Behind a dialog: the page dimmed. Lighter in the light theme.
+        veil: 'rgb(var(--c-veil) / calc(<alpha-value> * var(--veil-k)))',
         // A wash over whatever is underneath: white in dark, ink in light
         // (a little stronger there, where the same share reads fainter).
         overlay: 'rgb(var(--overlay) / calc(<alpha-value> * var(--overlay-k)))',
