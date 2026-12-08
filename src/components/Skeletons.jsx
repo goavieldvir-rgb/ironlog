@@ -24,6 +24,52 @@ function DetailHeader({ tagRow = 'h-6' }) {
   )
 }
 
+// Home, before the plan has loaded: the streak row and the card for today's
+// workout, at the sizes the real ones take.
+export function HomeStreaksSkeleton() {
+  return (
+    <SkeletonGroup className="h-11 flex items-center gap-4">
+      <Skeleton className="h-3.5 w-16" />
+      <Skeleton className="h-3.5 w-20" />
+      <Skeleton className="h-3.5 w-16" />
+    </SkeletonGroup>
+  )
+}
+
+export function HomeWorkoutSkeleton() {
+  return (
+    <section className="bg-surface rounded-[22px] p-5 min-h-[164px]">
+      <SkeletonGroup className="flex flex-col gap-1">
+        <div className="h-[30px] flex items-center">
+          <Skeleton className="h-6 w-1/2 rounded-lg" />
+        </div>
+        <div className="h-5 flex items-center">
+          <Skeleton className="h-3 w-2/3" />
+        </div>
+      </SkeletonGroup>
+    </section>
+  )
+}
+
+// Home's food summary before today's numbers arrive: the protein number,
+// its bar, and the calories line.
+export function HomeFoodSkeleton() {
+  return (
+    <div className="p-5 min-h-[142px]">
+      <SkeletonGroup className="flex flex-col gap-2.5">
+        <div className="h-9 flex items-center">
+          <Skeleton className="h-7 w-2/5 rounded-lg" />
+        </div>
+        <Skeleton className="h-1.5 w-full rounded-full" />
+        <div className="h-5 mt-1 flex items-center">
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+        <Skeleton className="h-1 w-full rounded-full" />
+      </SkeletonGroup>
+    </div>
+  )
+}
+
 // Routines list: two cards the size of a three-exercise routine.
 export function RoutineListSkeleton() {
   return (
