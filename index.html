@@ -179,6 +179,11 @@
         </div>
       </div>
     </div>
+    <!-- When the launch screen went up, so src/lib/splash.js can let its
+         animation finish before taking it down. -->
+    <script>
+      window.__splashAt = performance.now()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

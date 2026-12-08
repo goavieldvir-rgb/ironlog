@@ -23,6 +23,7 @@ import DeleteAccountInfo from './components/DeleteAccountInfo.jsx'
 import Reports from './components/Reports.jsx'
 import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
+import { skipSting } from './lib/splash.js'
 import ConnectionWait from './components/ConnectionWait.jsx'
 // Screens that aren't on the way to logging a workout load on demand, so
 // launch only waits for what the first screen needs. Charts (recharts) are
@@ -118,6 +119,12 @@ export default function App() {
       // storage unavailable: they'd just see the landing page again next time
     }
   }, [user])
+
+  // Signed-out screens (landing page, sign-in, public pages) show as soon as
+  // they are ready; only the app itself waits for the opening animation.
+  useEffect(() => {
+    if (!loading && !user) skipSting()
+  }, [loading, user])
 
   if (loading) return unreachable ? <ConnectionWait /> : <ScreenLoader />
 
