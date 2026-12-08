@@ -6,6 +6,7 @@ import { toLocalISODate } from '../lib/dates.js'
 import { getLogs, getTargets, sumLogs, fmt, LOGS_EVENT } from '../lib/nutrition.js'
 import { getWaterLogs, getWaterGoal, sumMl, litres } from '../lib/water.js'
 import { N, Track } from './nutrition/parts.jsx'
+import { HomeFoodSkeleton } from './Skeletons.jsx'
 
 // The food and water half of the home card: the same protein-first summary the
 // Nutrition page opens with, plus today's water and the latest weight. Every
@@ -105,6 +106,7 @@ export default function HomeToday({ uid, weight }) {
           {targets?.kcal > 0 && <Track value={totals.kcal} max={targets.kcal} tone="kcal" />}
         </Link>
       )}
+      {!totals && !failed && <HomeFoodSkeleton />}
       {failed && !totals && <p className="px-5 pt-5 text-[14px] text-chalkdim">{t('nutrition.loadFailed')}</p>}
       <div className="px-5 pb-5 pt-1">
         <Link to="/nutrition" className="press h-[44px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] text-[15px] font-semibold flex items-center justify-center gap-2">

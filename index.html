@@ -109,9 +109,11 @@
       /* Launch only (il-sting): the brand's logo sting. A large accent dot
          falls in and becomes the O; M, E and S slide out from behind it as
          the word opens up to its full spacing; then the small dot drops in
-         as the full stop and rests. Waits inside the app use the plain
-         version above (letters fade in, dot bounces). Units are the
-         wordmark's own. */
+         as the full stop and rests. If the app still isn't ready a moment
+         after that, the dot starts its gentle bounce (as in the plain
+         version), so a slow start doesn't look frozen. Waits inside the app
+         use the plain version above (letters fade in, dot bounces). Units
+         are the wordmark's own. */
       .il-sting .il-l, .il-sting .il-o, .il-sting .il-seed { transform-box: fill-box; transform-origin: center; }
       .il-sting .il-seed {
         fill: rgb(var(--accent, 255 91 58));
@@ -125,7 +127,11 @@
       .il-sting .il-l2 { --il-x: -195px; animation-name: il-open-in; animation-delay: 640ms; }
       .il-sting .il-l3 { --il-x: -907px; animation-name: il-open-in; animation-delay: 670ms; }
       .il-sting .il-l4 { --il-x: -1537px; animation-name: il-open-in; animation-delay: 700ms; }
-      .il-sting .il-dot { animation: il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1380ms backwards; }
+      .il-sting .il-dot {
+        animation:
+          il-drop 420ms cubic-bezier(0.55, 0, 0.9, 0.5) 1380ms backwards,
+          il-bounce 1100ms linear 2500ms infinite;
+      }
       @keyframes il-seed-fall { from { transform: translateY(-2400px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
       @keyframes il-seed-in { to { transform: scale(0); } }
       @keyframes il-o-in { from { transform: scale(0.72); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -179,6 +185,11 @@
         </div>
       </div>
     </div>
+    <!-- When the launch screen went up, so src/lib/splash.js can let its
+         animation finish before taking it down. -->
+    <script>
+      window.__splashAt = performance.now()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

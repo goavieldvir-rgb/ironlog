@@ -24,6 +24,7 @@ import { currentStreak, trainedThisWeek } from '../lib/streak.js'
 import { getFoodStreak } from '../lib/nutritionStats.js'
 import { useStreakCelebration } from '../lib/streakCelebrate.js'
 import { StreakIcon, StreakNum } from './StreakFx.jsx'
+import { HomeStreaksSkeleton, HomeWorkoutSkeleton } from './Skeletons.jsx'
 
 // Was hard-coded English ("5m ago") even with the app in Hebrew.
 function timeAgo(ts, t) {
@@ -375,7 +376,7 @@ export default function Dashboard() {
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
 
       {/* Keeps the 44px row the week editor's pencil sits in, even with no streaks yet. */}
-      {!(showWeekStreak || showFoodStreak) && <div className="h-11" aria-hidden="true" />}
+      {!(showWeekStreak || showFoodStreak) && (sessionsLoading && !sessionsError ? <HomeStreaksSkeleton /> : <div className="h-11" aria-hidden="true" />)}
       {(showWeekStreak || showFoodStreak) && (
         <div data-tour="streaks" className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-[13px] font-medium text-chalkdim pe-1 shrink-0">
@@ -429,6 +430,9 @@ export default function Dashboard() {
       </div>
 
       {showChecklist && <OnboardingChecklist steps={steps} t={t} />}
+
+      {/* Still loading the plan: the outline of today's workout card. */}
+      {!loadedPlan && !loadFailed && !showChecklist && <HomeWorkoutSkeleton />}
 
       {(nutritionAllowed || todayStarts.length > 0 || showRotation || showRest) && (
       <>

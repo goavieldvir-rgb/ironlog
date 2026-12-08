@@ -1,5 +1,5 @@
 import React from 'react'
-import { Skeleton, SkeletonGroup } from './Loading.jsx'
+import { Delayed, Skeleton, SkeletonGroup } from './Loading.jsx'
 
 // Each heavy screen's skeleton. The rule: the real cards at their real
 // sizes, so nothing moves when the content lands, with only a line or two
@@ -20,6 +20,65 @@ function DetailHeader({ tagRow = 'h-6' }) {
         <Skeleton className="h-3 w-2/5" />
       </div>
       <div className={`${tagRow} mt-1`} />
+    </div>
+  )
+}
+
+// Home, before the plan has loaded: the streak row and the card for today's
+// workout, at the sizes the real ones take. The space is held from the
+// start; the outlines themselves wait out the usual 300 ms, so a fast load
+// shows nothing. Only the workout card announces "loading": one status per
+// page.
+export function HomeStreaksSkeleton() {
+  return (
+    <div className="h-11" aria-hidden="true">
+      <Delayed>
+        <div className="skeleton-in h-full flex items-center gap-4">
+          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-3.5 w-16" />
+        </div>
+      </Delayed>
+    </div>
+  )
+}
+
+export function HomeWorkoutSkeleton() {
+  return (
+    <div className="min-h-[164px]">
+      <Delayed>
+        <section className="skeleton-in bg-surface rounded-[22px] p-5 min-h-[164px]">
+          <SkeletonGroup delay={0} className="flex flex-col gap-1">
+            <div className="h-[30px] flex items-center">
+              <Skeleton className="h-6 w-1/2 rounded-lg" />
+            </div>
+            <div className="h-5 flex items-center">
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          </SkeletonGroup>
+        </section>
+      </Delayed>
+    </div>
+  )
+}
+
+// Home's food summary before today's numbers arrive: the protein number,
+// its bar, and the calories line.
+export function HomeFoodSkeleton() {
+  return (
+    <div className="p-5 min-h-[142px]" aria-hidden="true">
+      <Delayed>
+        <div className="skeleton-in flex flex-col gap-2.5">
+          <div className="h-9 flex items-center">
+            <Skeleton className="h-7 w-2/5 rounded-lg" />
+          </div>
+          <Skeleton className="h-1.5 w-full rounded-full" />
+          <div className="h-5 mt-1 flex items-center">
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+          <Skeleton className="h-1 w-full rounded-full" />
+        </div>
+      </Delayed>
     </div>
   )
 }
