@@ -432,7 +432,7 @@ export default function Dashboard() {
       {showChecklist && <OnboardingChecklist steps={steps} t={t} />}
 
       {/* Still loading the plan: the outline of today's workout card. */}
-      {!loadedPlan && !loadFailed && <HomeWorkoutSkeleton />}
+      {!loadedPlan && !loadFailed && !showChecklist && <HomeWorkoutSkeleton />}
 
       {(nutritionAllowed || todayStarts.length > 0 || showRotation || showRest) && (
       <>
