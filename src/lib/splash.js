@@ -34,6 +34,11 @@ function stingLeft() {
 // landing page, sign-in): the launch screen goes as soon as they are ready.
 export function skipSting() {
   noWait = true
+  // Already waiting for the animation with nothing holding it: go now.
+  if (!gone && holds === 0 && pending) {
+    clearTimeout(pending)
+    pending = setTimeout(release, 0)
+  }
 }
 
 export function splashShowing() {
@@ -84,5 +89,11 @@ export function hideSplash() {
   }
   const fns = [...waiting]
   waiting.clear()
-  fns.forEach((fn) => fn())
+  fns.forEach((fn) => {
+    try {
+      fn()
+    } catch {
+      // one listener failing must not stop the others
+    }
+  })
 }

@@ -107,6 +107,27 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
   // When each streak last started playing, to keep a beat between the two.
   const startedAt = useRef({})
   const kinds = { food, week }
+  // A celebration counts as seen only once it starts, not while it waits out
+  // its pause: leaving Home during the pause keeps it for the next visit.
+  // `queued[kind]` is the timer that marks it seen at its start.
+  const queued = useRef({})
+  const kindsNow = useRef(kinds)
+  kindsNow.current = kinds
+  const unqueue = () => {
+    Object.values(queued.current).forEach(clearTimeout)
+    queued.current = {}
+  }
+  useEffect(() => unqueue, [uid])
+  const markSeenAt = (kind, delay) => {
+    queued.current[kind] = setTimeout(() => {
+      delete queued.current[kind]
+      const k = kindsNow.current[kind]
+      if (!k.ready || !k.filled) return
+      const marker = readMarker(uid)
+      const res = decideCelebration(marker, kind, k)
+      if (JSON.stringify(res.marker) !== JSON.stringify(marker)) writeMarker(uid, res.marker)
+    }, delay)
+  }
 
   const run = (kind) => {
     const k = kinds[kind]
@@ -116,10 +137,14 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
       demoShown.current[kind + uid] = true
       return reducedMotion() ? null : { from: k.count > 1 ? k.count - 1 : null }
     }
+    // Already waiting to start: leave it be.
+    if (queued.current[kind]) return null
     const marker = readMarker(uid)
     const res = decideCelebration(marker, kind, k)
+    // About to play: saved when it starts (markSeenAt), not now.
+    if (res.play && !reducedMotion()) return res.play
     if (JSON.stringify(res.marker) !== JSON.stringify(marker)) writeMarker(uid, res.marker)
-    return res.play && !reducedMotion() ? res.play : null
+    return null
   }
 
   useLayoutEffect(() => {
@@ -142,6 +167,10 @@ export function useStreakCelebration({ uid, enabled, food, week }) {
     else if (w) w.delay = Math.max(LAND, Math.round(BEAT - since('food')))
     if (w) startedAt.current.week = now + (w.delay || 0)
     if (f) startedAt.current.food = now + (f.delay || 0)
+    if (!demoOn()) {
+      if (w) markSeenAt('week', w.delay)
+      if (f) markSeenAt('food', f.delay)
+    }
     if (f || w) setPlay((p) => ({ food: f || p.food, week: w || p.week }))
     // run reads the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
