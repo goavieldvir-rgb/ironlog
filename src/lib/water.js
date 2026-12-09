@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 
 // Water tracker (nutrition). Amounts are whole ml. Every data function
 // throws on a Supabase error.
@@ -25,13 +26,15 @@ export function litres(ml) {
 
 export async function getWaterLogs(uid, from, to) {
   return check(
-    await supabase
-      .from('water_logs')
-      .select('id, date, ml, created_at')
-      .eq('user_id', uid)
-      .gte('date', from)
-      .lte('date', to)
-      .order('created_at', { ascending: true }),
+    await readAll(() =>
+      supabase
+        .from('water_logs')
+        .select('id, date, ml, created_at')
+        .eq('user_id', uid)
+        .gte('date', from)
+        .lte('date', to)
+        .order('created_at', { ascending: true }),
+    ),
   )
 }
 

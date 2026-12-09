@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { toLocalISODate, weekStartOf } from './dates.js'
 import { TERMS_VERSION, TERMS_DOC_KEY } from '../legal/terms.js'
 import { fetchMeasurements, fetchMeasurementSetup } from './measurements.js'
@@ -168,13 +169,14 @@ export async function fetchTraineeDetail(uid, today = toLocalISODate()) {
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
       .then(check),
-    supabase
-      .from('body_weight_logs')
-      .select('date, weight, unit')
-      .eq('user_id', uid)
-      .order('date', { ascending: true })
-      .order('created_at', { ascending: true })
-      .then(check),
+    readAll(() =>
+      supabase
+        .from('body_weight_logs')
+        .select('date, weight, unit')
+        .eq('user_id', uid)
+        .order('date', { ascending: true })
+        .order('created_at', { ascending: true }),
+    ).then(check),
     fetchMeasurements(uid),
     supabase
       .from('admin_notifications')
