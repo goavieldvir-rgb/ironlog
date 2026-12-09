@@ -318,3 +318,30 @@ export function useOwnerName(enabled = true) {
   }, [enabled])
   return name
 }
+
+// ---- Pending invites (signup_invites) ----
+
+// The coach's own invites that are still open: not expired, and the person
+// has not joined yet (no one in `rosterEmails` has that email). The table keeps
+// a row after sign-up, so the roster is what tells joined from waiting.
+// Returns [] when the table can't be read, so the list simply hides.
+export async function fetchPendingInvites(rosterEmails = []) {
+  try {
+    const { data, error } = await supabase
+      .from('signup_invites')
+      .select('email, created_at, expires_at')
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false })
+    if (error || !Array.isArray(data)) return []
+    const joined = new Set(rosterEmails.map((e) => String(e || '').trim().toLowerCase()))
+    return data.filter((r) => r.email && !joined.has(String(r.email).trim().toLowerCase()))
+  } catch (e) {
+    console.error(e)
+    return []
+  }
+}
+
+// Withdraws an invite: the email can no longer sign up with it.
+export async function cancelInvite(email) {
+  check(await supabase.from('signup_invites').delete().eq('email', String(email).trim().toLowerCase()))
+}

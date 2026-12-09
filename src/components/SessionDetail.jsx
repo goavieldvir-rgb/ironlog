@@ -32,9 +32,9 @@ function formatDate(lang, iso) {
 }
 
 // Distance unit as the UI language writes it (stored value is 'km' | 'mi').
-const unitLabel = (unit, t) => (unit === 'mi' ? t('sessionCard.miUnit') : unit === 'km' ? t('sessionCard.kmUnit') : unit)
+export const unitLabel = (unit, t) => (unit === 'mi' ? t('sessionCard.miUnit') : unit === 'km' ? t('sessionCard.kmUnit') : unit)
 
-function formatSet(entry, s, t) {
+export function formatSet(entry, s, t) {
   if (entry.category === 'cardio') {
     const intensityLabel = entry.intensityType === 'hr_zone' ? t('exercises.hrZone') : t('exercises.rpe')
     const sd = Number(s.distance), sm = Number(s.duration)
@@ -64,14 +64,14 @@ function formatSet(entry, s, t) {
 }
 
 // Saved before `session`: an earlier day, or earlier the same day.
-function isEarlier(o, session) {
+export function isEarlier(o, session) {
   return o.date < session.date || (o.date === session.date && (o.created_at || '') < (session.created_at || ''))
 }
 
 // Which sets of an entry broke a record, by the same rule as the share card
 // and the workout screen: 'weight' beats everything before it, 'reps' is the
 // most reps at that weight or heavier. Only the best of each kind is marked.
-function prSets(entry, baseline) {
+export function prSets(entry, baseline) {
   const out = {}
   if (!entry.exerciseId) return out
   const best = baseline.personalBests[entry.exerciseId]

@@ -123,9 +123,9 @@ export default function CoachSettings() {
         <>
           <div>
             <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
-            <h1 className="text-3xl">{t('people.title')}</h1>
+            <h1 className="text-3xl">{t('coachSettings.title')}</h1>
           </div>
-          <CoachTabs active="settings" />
+          <CoachTabs />
         </>
       )}
 

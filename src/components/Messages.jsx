@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { SendHorizontal, RotateCw, X, BellRing, Flag } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -39,6 +39,30 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
   const areaRef = useRef(null)
   const stick = useRef(true)
   const seq = useRef(0)
+
+  // A coach arriving from "Message about this" (?draft=...) gets the text in
+  // the composer once: never sent for them, never over what they already
+  // typed, and gone from the URL so a refresh does not put it back.
+  const [search, setSearch] = useSearchParams()
+  const draftParam = search.get('draft')
+  const draftDone = useRef(false)
+  useEffect(() => {
+    if (draftParam == null) {
+      draftDone.current = false
+      return
+    }
+    if (side !== 'coach' || draftDone.current) return
+    draftDone.current = true
+    if (draftParam) setText((cur) => (cur ? cur : draftParam.slice(0, MESSAGE_MAX)))
+    setSearch(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('draft')
+        return next
+      },
+      { replace: true },
+    )
+  }, [side, draftParam, setSearch])
 
   const isOther = useCallback((m) => (side === 'trainee' ? m.sender_id !== traineeId : m.sender_id === traineeId), [side, traineeId])
 
@@ -100,9 +124,12 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     const el = areaRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 144)}px`
+    // scrollHeight leaves out the border: add it so the last line isn't cut off.
+    el.style.height = `${Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, 144)}px`
   }
-  useLayoutEffect(grow, [text])
+  // The composer mounts only once the thread has loaded, so grow again then too.
+  const composerShown = !!rows && !readOnlyNote && !blocked
+  useLayoutEffect(grow, [text, composerShown])
 
   async function deliver(tmp) {
     try {

@@ -1,8 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import CoachTabs from './CoachTabs.jsx'
-import { Settings, Users, UserPlus, Copy, Check, Share, AlertTriangle, Search, Pin, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Pencil, Star, Layers } from 'lucide-react'
-import { ForwardChevron } from './DirectionalIcon.jsx'
+import { Settings, Users, UserPlus, Plus, Copy, Check, Share, Search, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Star, MoreHorizontal, BarChart3 } from 'lucide-react'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { supabase } from '../supabase.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -10,19 +8,25 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { Card, Badge, EmptyState, Button, Field, LoadError } from './ui.jsx'
-import { InfoTip } from './InfoTip.jsx'
 import { PeopleSkeleton } from './Skeletons.jsx'
 import CoachTasks from './CoachTasks.jsx'
+import TraineeActions from './TraineeActions.jsx'
 import { useCoachSettings, saveCoachSettings } from '../lib/coachSettings.js'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useMessagesState, useMessagesAvailable } from '../lib/messages.js'
 import { translations } from '../i18n/translations.js'
-import { fetchRoster, fetchRecentPrs, rosterFlags, attentionScore, adherence, daysSince, recordInvite, fetchMyCoachLimit, fetchOwnerName } from '../lib/coach.js'
+import { fetchRoster, fetchRecentPrs, rosterFlags, attentionScore, adherence, daysSince, recordInvite, fetchMyCoachLimit, fetchOwnerName, fetchPendingInvites, cancelInvite } from '../lib/coach.js'
 
-// The coach's roster: who needs attention first, how each trainee is doing
-// against their plan, and what is waiting for review. Tapping a trainee opens
-// their coach page (PersonDetail).
+// The coach's roster: one list of trainees, grouped by who needs a word
+// first, with each trainee's next step one tap away. Tapping a row opens
+// their coach page (PersonDetail); the three dots open quick actions.
+
+// What the one-tap button says and drafts, by the top warning.
+const ACTION_BY_FLAG = { quiet: 'nudge', behind: 'nudge', food: 'nudge', checkin: 'ask', never: 'welcome' }
+
+const topWarn = (p) => p.flags.filter((f) => f.tone === 'warn').sort((a, b) => b.score - a.score)[0] || null
+
 export default function People() {
   const { user } = useAuth()
   const { setActingAs, isOwner, isCoach, profile } = useAdmin()
@@ -30,16 +34,15 @@ export default function People() {
   const behindPct = coachSettings?.settings.behind_pct ?? 60
   const tasksOff = coachSettings?.settings.tasks_off || []
   const { t } = useLanguage()
-  const { toast } = useFeedback()
-  // Per-trainee settings, kept per coach in coach_settings (Edit trainees):
-  // - attention_off: their warning flags, Deal with first and automatic To do
-  //   items are hidden; sessions to review still show.
-  // - priority: starred, and shown first in every view and in Deal with first.
+  const { toast, confirm } = useFeedback()
+  // Per-trainee settings, kept per coach in coach_settings (three-dot sheet):
+  // - attention_off: their warning flags and automatic To do items are
+  //   hidden; sessions to review still show.
+  // - priority: starred, and shown first in every list.
   const attentionAvailable = !!coachSettings?.attentionAvailable
   const [local, setLocal] = useState({})
   const offIds = useMemo(() => new Set(local.attention_off ?? coachSettings?.settings.attention_off ?? []), [local, coachSettings])
   const priorityIds = useMemo(() => new Set(local.priority ?? coachSettings?.settings.priority ?? []), [local, coachSettings])
-  const [editing, setEditing] = useState(false)
   async function toggleIn(field, id) {
     if (!attentionAvailable) return
     const set = field === 'priority' ? priorityIds : offIds
@@ -70,9 +73,17 @@ export default function People() {
         setLimitLoaded(true)
       })
   }, [isCoach, isOwner, reload])
-  const [inviting, setInviting] = useState(false)
+  // The invite window: null when closed, else the email to start with ('' for a new one).
+  const [inviting, setInviting] = useState(null)
+  const [invites, setInvites] = useState([])
+  const [inviteTick, setInviteTick] = useState(0)
+  // False until the first invites fetch has answered, so a coach with no
+  // trainees doesn't see "no trainees" flash before their invites arrive.
+  const [invitesLoaded, setInvitesLoaded] = useState(false)
   const [query, setQuery] = useState('')
   const [view, setView] = useState('all')
+  const [showRemoved, setShowRemoved] = useState(false)
+  const [sheet, setSheet] = useState(null)
   const [recentPrs, setRecentPrs] = useState([])
   // Unread messages per trainee, kept fresh app-wide (a push or a minute on
   // screen refreshes it); stays empty before the SQL is run.
@@ -104,6 +115,28 @@ export default function People() {
     }
   }, [reload, today])
 
+  // Invites that are still open and whose person has not joined (not in the
+  // roster). Hidden when the table can't be read.
+  useEffect(() => {
+    if (loading) return
+    // Without the roster there is nothing to tell a joined person from an
+    // invited one, so show no invites rather than wrong ones.
+    if (loadError) {
+      setInvites([])
+      setInvitesLoaded(true)
+      return
+    }
+    let live = true
+    fetchPendingInvites(rows.map((r) => r.email)).then((list) => {
+      if (!live) return
+      setInvites(list)
+      setInvitesLoaded(true)
+    })
+    return () => {
+      live = false
+    }
+  }, [rows, loading, loadError, inviteTick])
+
   const trainees = useMemo(
     () =>
       rows
@@ -118,9 +151,9 @@ export default function People() {
   )
   const me = rows.find((p) => p.id === user.uid)
 
+  // KPI numbers are over everyone the roster returns, as they always were.
   const totals = useMemo(
     () => ({
-      attention: trainees.filter((p) => p.score > 0).length,
       review: trainees.reduce((n, p) => n + (p.to_review || 0), 0),
       prs: trainees.reduce((n, p) => n + (p.prs_7d || 0), 0),
       active: trainees.filter((p) => (p.week_counts || []).at(-1) > 0).length,
@@ -128,42 +161,27 @@ export default function People() {
         const planned = trainees.filter((p) => p.adh != null)
         return planned.length ? Math.round(planned.reduce((a, p) => a + p.adh, 0) / planned.length) : null
       })(),
-      sessions: trainees.reduce((n, p) => n + ((p.week_counts || []).at(-1) || 0), 0),
     }),
     [trainees],
   )
 
-  const shown = useMemo(() => {
+  // The list: removed people are kept apart, the rest fall into three groups.
+  const groups = useMemo(() => {
     const q = query.trim().toLowerCase()
-    let list = trainees.filter((p) => !q || `${p.full_name || ''} ${p.email || ''}`.toLowerCase().includes(q))
-    if (view === 'review') list = list.filter((p) => p.to_review > 0)
-    // While editing, a trainee you just switched off must stay in the list so the switch can be undone.
-    if (view === 'attention' && !editing) list = list.filter((p) => p.score > 0)
+    const match = (s) => !q || s.toLowerCase().includes(q)
     const name = (p) => (p.full_name || p.email || '').toLowerCase()
-    return [...list].sort((a, b) => {
-      // Priority trainees come first in every view.
-      if (a.priority !== b.priority) return a.priority ? -1 : 1
-      if (view === 'recent') return (b.last_session || '').localeCompare(a.last_session || '') || name(a).localeCompare(name(b))
-      if (view === 'all' || view === 'attention' || view === 'review') return b.score - a.score || (b.to_review || 0) - (a.to_review || 0) || name(a).localeCompare(name(b))
-      return name(a).localeCompare(name(b))
-    })
-  }, [trainees, query, view, editing])
-
-  // Today: everyone who needs a word, the most urgent first.
-  const queue = useMemo(
-    () =>
-      trainees
-        .filter((p) => p.score > 0 || p.to_review > 0)
-        .sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || b.score - a.score || (b.to_review || 0) - (a.to_review || 0)),
-    [trainees],
-  )
-  const tab = new URLSearchParams(useLocation().search).get('tab') === 'clients' ? 'clients' : 'today'
-  const viewCounts = {
-    all: trainees.length,
-    attention: totals.attention,
-    review: trainees.filter((p) => p.to_review > 0).length,
-    recent: trainees.filter((p) => p.last_session).length,
-  }
+    const live = trainees.filter((p) => !p.removed && match(`${p.full_name || ''} ${p.email || ''}`))
+    const byName = (a, b) => name(a).localeCompare(name(b))
+    const starFirst = (a, b) => (a.priority === b.priority ? 0 : a.priority ? -1 : 1)
+    const needs = live.filter((p) => p.score > 0).sort((a, b) => starFirst(a, b) || b.score - a.score || (b.to_review || 0) - (a.to_review || 0) || byName(a, b))
+    const review = live.filter((p) => p.score === 0 && p.to_review > 0).sort((a, b) => starFirst(a, b) || b.to_review - a.to_review || byName(a, b))
+    const onTrack = live.filter((p) => p.score === 0 && !(p.to_review > 0)).sort((a, b) => starFirst(a, b) || byName(a, b))
+    const removed = trainees.filter((p) => p.removed && match(`${p.full_name || ''} ${p.email || ''}`)).sort(byName)
+    const invited = invites.filter((i) => match(i.email))
+    return { needs, review, onTrack, removed, invited, all: [...needs, ...review, ...onTrack] }
+  }, [trainees, invites, query])
+  const liveCount = useMemo(() => trainees.filter((p) => !p.removed).length, [trainees])
+  const removedAll = useMemo(() => trainees.filter((p) => p.removed).length, [trainees])
 
   // The coach walkthrough: once for a coach other than the owner, the first
   // time this page has loaded after they became a coach (a new coach, or an
@@ -197,46 +215,89 @@ export default function People() {
   // Tracking card existed get a short "what's new" instead, once.
   const [newOpen, closeNew] = useFirstTour(COACH_NEW_TOUR, tourReady && !tourOpen && !!user && tourSeen(user.uid, 'coach'), false, { coach: true })
 
-  const views = [
-    ['all', t('coachTabs.viewAll')],
-    ['attention', t('people.viewAttention')],
-    ['review', t('people.viewReview')],
-    ['recent', t('people.viewRecent')],
-    ['name', t('people.viewName')],
+  const chips = [
+    ['all', t('roster.chipAll'), groups.all.length],
+    ['needs', t('roster.chipNeeds'), groups.needs.length],
+    ['review', t('roster.chipReview'), groups.review.length],
+    ['onTrack', t('roster.chipOnTrack'), groups.onTrack.length],
+    ...(invites.length ? [['invited', t('roster.chipInvited'), groups.invited.length]] : []),
   ]
+  const chipView = chips.some(([k]) => k === view) ? view : 'all'
+  const sections = [
+    ['needs', t('roster.secNeeds'), groups.needs],
+    ['review', t('roster.secReview'), groups.review],
+    ['onTrack', t('roster.secOnTrack'), groups.onTrack],
+  ]
+  const shownSections = sections.filter(([key, , list]) => (chipView === 'all' || chipView === key) && list.length > 0)
+  const showInvited = (chipView === 'all' || chipView === 'invited') && groups.invited.length > 0
+  const tableRows = chipView === 'all' ? groups.all : chipView === 'invited' ? [] : groups[chipView]
+  const tableWithRemoved = showRemoved && (chipView === 'all') ? [...tableRows, ...groups.removed] : tableRows
+  const nothing = shownSections.length === 0 && !showInvited
+  const firstId = shownSections[0]?.[2][0]?.id
+
+  function openAccount(p) {
+    setActingAs(p.id, p.full_name || p.email, p.email)
+    navigate('/')
+  }
+
+  async function removeInvite(email) {
+    if (!(await confirm({ title: t('roster.sheet.cancelTitle'), body: t('roster.sheet.cancelBody')(email), confirmLabel: t('roster.sheet.cancelConfirm'), cancelLabel: t('roster.sheet.cancelKeep'), danger: true }))) return
+    try {
+      await cancelInvite(email)
+      toast(t('roster.sheet.cancelled'))
+      setInviteTick((n) => n + 1)
+    } catch (e) {
+      console.error(e)
+      toast(t('roster.sheet.cancelFailed'), 'error')
+    }
+  }
+
+  const sheetTrainee = sheet?.id ? trainees.find((p) => p.id === sheet.id) : null
+  const sheetInvite = sheet?.email ? invites.find((i) => i.email === sheet.email) : null
 
   return (
     <div className="flex flex-col gap-5">
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
       {newOpen && !tourOpen && <Tour steps={coachNewSteps(t)} onClose={closeNew} />}
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div data-tour="coach-own" className="min-w-0">
-          <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
-          <h1 className="text-3xl">{t('people.title')}</h1>
-          {myLimit?.trainee_limit != null && (
-            <p data-tour="coach-places" className="text-chalkdim text-sm mt-1 num">{t('people.myLimit')(myLimit.trainees, myLimit.trainee_limit)}</p>
-          )}
+          <h1 className="text-3xl">{t('roster.title')}</h1>
+          <p className="text-chalkdim text-sm mt-1 num">
+            {t('roster.sub')(liveCount, invites.length)}
+            {myLimit?.trainee_limit != null && (
+              <span data-tour="coach-places"> · {t('roster.places')(myLimit.trainees, myLimit.trainee_limit)}</span>
+            )}
+          </p>
         </div>
-        <span data-tour="coach-invite" className="contents">
-          <Button variant="brass" onClick={() => setInviting(true)} className="shrink-0">
-            <UserPlus size={16} /> {t('people.inviteSomeone')}
-          </Button>
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          {isOwner && (
+            <Link to="/reports" aria-label={t('reports.link')} title={t('reports.link')} className="press w-11 h-11 rounded-full bg-surface2 text-chalk flex items-center justify-center">
+              <BarChart3 size={19} />
+            </Link>
+          )}
+          <Link to="/coach-settings" data-tour="coach-settings" aria-label={t('roster.settings')} title={t('roster.settings')} className="press w-11 h-11 rounded-full bg-surface2 text-chalk flex items-center justify-center">
+            <Settings size={19} />
+          </Link>
+          <span data-tour="coach-invite" className="contents">
+            <button
+              type="button"
+              onClick={() => setInviting('')}
+              aria-label={t('people.inviteSomeone')}
+              className="press w-11 h-11 sm:w-auto sm:px-4 rounded-full bg-accent text-onaccent font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-accent/90"
+            >
+              <Plus size={20} className="sm:hidden" />
+              <UserPlus size={16} className="hidden sm:block" />
+              <span className="hidden sm:inline">{t('roster.invite')}</span>
+            </button>
+          </span>
+        </div>
       </div>
-
-      <CoachTabs active={tab} />
-
-      {isOwner && (
-        <Link to="/reports" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-[44px]">
-          {t('reports.link')}
-        </Link>
-      )}
 
       {loadError && !rows.length && <LoadError onRetry={() => setReload((r) => r + 1)} />}
 
-      {loading && !rows.length && !loadError && <PeopleSkeleton tab={tab} />}
+      {((loading && !rows.length) || (!loading && !invitesLoaded && !rows.length)) && !loadError && <PeopleSkeleton tab="clients" />}
 
-      {!loading && !loadError && trainees.length === 0 && (
+      {!loading && !loadError && invitesLoaded && trainees.length === 0 && invites.length === 0 && (
         isOwner ? (
           <EmptyState title={t('people.emptyTitle')} body={t('people.emptyBody')} />
         ) : (
@@ -244,7 +305,7 @@ export default function People() {
             title={t('people.emptyCoachTitle')}
             body={t('people.emptyCoachBody')}
             action={
-              <Button variant="brass" onClick={() => setInviting(true)}>
+              <Button variant="brass" onClick={() => setInviting('')}>
                 <UserPlus size={16} /> {t('people.inviteSomeone')}
               </Button>
             }
@@ -252,106 +313,108 @@ export default function People() {
         )
       )}
 
-      {trainees.length > 0 && tab === 'today' && (
+      {(trainees.length > 0 || invites.length > 0) && (
         <>
-          <div className="card grid grid-cols-4 divide-x rtl:divide-x-reverse divide-line py-4">
-            <Kpi value={`${totals.active}/${trainees.length}`} label={t('people.tileActive')} />
-            <Kpi value={totals.adherence != null ? `${totals.adherence}%` : '—'} label={t('people.tileAdherence')} />
-            <Kpi value={totals.review} label={t('people.tileReview')} warn={totals.review > 0} />
-            <Kpi value={totals.prs} label={t('people.tilePrs')} />
-          </div>
-
-          <section className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-2 px-0.5">
-              <h2 className="text-base text-chalk">{t('coachTabs.queueTitle')}</h2>
-              {queue.length > 0 && <span className="text-xs text-chalkdim">{t('coachTabs.queueCount')(queue.length)}</span>}
+          {trainees.length > 0 && (
+            <div className="card grid grid-cols-4 divide-x rtl:divide-x-reverse divide-line py-3.5">
+              <Kpi value={`${totals.active}/${trainees.length}`} label={t('roster.kpiTrained')} />
+              <Kpi value={totals.adherence != null ? `${totals.adherence}%` : '—'} label={t('roster.kpiOnPlan')} />
+              <Kpi value={totals.review} label={t('roster.kpiReview')} warn={totals.review > 0} />
+              <Kpi value={totals.prs} label={t('roster.kpiRecords')} />
             </div>
-            {queue.length === 0 ? (
-              <p data-tour="coach-trainee" className="card p-4 text-sm text-chalkdim">{t('coachTabs.allClear')}</p>
-            ) : (
-              <div className="grid lg:grid-cols-2 gap-3">
-                {queue.map((p, i) => (
-                  <QueueCard key={p.id} p={p} t={t} first={i === 0} messagesOn={messagesOn} />
-                ))}
-              </div>
-            )}
-          </section>
+          )}
 
-          <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />
-          <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
-        </>
-      )}
+          <label className="relative block">
+            <Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3.5 text-chalkdim pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('roster.search')}
+              className="w-full ps-10"
+              aria-label={t('roster.search')}
+            />
+          </label>
 
-      {trainees.length > 0 && tab === 'clients' && (
-        <>
-          <div className="flex flex-col gap-2">
-            {trainees.length > 5 && (
-              <label className="relative block">
-                <Search size={15} className="absolute top-1/2 -translate-y-1/2 start-3 text-chalkdim pointer-events-none" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t('people.searchPlaceholder')}
-                  className="w-full ps-9"
-                  aria-label={t('people.searchPlaceholder')}
-                />
-              </label>
-            )}
-            <div className="flex items-center gap-2">
-              <ScrollFade className="flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin">
-                {views.map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={view === key}
-                    onClick={() => setView(key)}
-                    className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium ${
-                      view === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
-                    }`}
-                  >
-                    {label}
-                    {(key === 'all' || key === 'attention' || key === 'review') && <span className="num ms-1.5 opacity-70">{viewCounts[key]}</span>}
-                  </button>
-                ))}
-              </ScrollFade>
+          <div role="group" aria-label={t('roster.filtersAria')} className="flex gap-2 overflow-x-auto scrollbar-thin snap-x snap-mandatory -mx-5 px-5 scroll-ps-5 md:mx-0 md:px-0 md:scroll-ps-0 pb-1">
+            {chips.map(([key, label, n]) => (
               <button
+                key={key}
                 type="button"
-                data-shot="edit-attention"
-                aria-pressed={editing}
-                aria-label={editing ? t('people.attentionDone') : t('people.attentionEdit')}
-                title={editing ? t('people.attentionDone') : t('people.attentionEdit')}
-                onClick={() => setEditing((e) => !e)}
-                className={`press shrink-0 rounded-full min-w-9 px-0 sm:px-3 min-h-9 text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
-                  editing ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
+                aria-pressed={chipView === key}
+                onClick={() => setView(key)}
+                className={`press snap-start shrink-0 whitespace-nowrap rounded-full px-4 min-h-10 text-sm font-medium inline-flex items-center gap-1.5 ${
+                  chipView === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
                 }`}
               >
-                {editing ? <Check size={14} /> : <Pencil size={14} />}
-                <span className="hidden sm:inline">{editing ? t('people.attentionDone') : t('people.attentionEdit')}</span>
+                {label}
+                <span className="num opacity-70">{n}</span>
               </button>
-            </div>
-            {editing && (
-              <p className="text-xs text-chalkdim">
-                {attentionAvailable ? t('people.attentionHint') : t('people.attentionNotReady')}
+            ))}
+            {/* Keeps the last chip clear of the screen edge when scrolled to the end. */}
+            <span aria-hidden="true" className="shrink-0 w-3 md:hidden" />
+          </div>
+
+          <div className="flex flex-col gap-5 lg:hidden">
+            {shownSections.map(([key, title, list]) => (
+              <section key={key} aria-label={title} className="flex flex-col gap-2">
+                <SectionHead title={title} n={list.length} />
+                <ul className="card divide-y divide-line overflow-hidden">
+                  {list.map((p) => (
+                    <RosterRow key={p.id} p={p} today={today} t={t} messagesOn={messagesOn} tourAnchor={p.id === firstId} onMore={() => setSheet({ id: p.id })} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          {tableWithRemoved.length > 0 && (
+            <span data-tour="coach-trainee" className="contents">
+              <RosterTable rows={tableWithRemoved} today={today} t={t} onMore={(p) => setSheet({ id: p.id })} />
+            </span>
+          )}
+          <div className="flex flex-col gap-5 empty:hidden">
+            {showInvited && (
+              <section aria-label={t('roster.secInvited')} className="flex flex-col gap-2">
+                <SectionHead title={t('roster.secInvited')} n={groups.invited.length} />
+                <ul className="card divide-y divide-line overflow-hidden">
+                  {groups.invited.map((i) => (
+                    <InviteRow key={i.email} invite={i} today={today} t={t} onResend={() => setInviting(i.email)} onMore={() => setSheet({ email: i.email })} />
+                  ))}
+                </ul>
+              </section>
+            )}
+            {nothing && (
+              <p className="text-chalkdim text-sm text-center py-6">
+                {query ? t('people.noMatches') : chipView === 'needs' ? t('roster.allClear') : chipView === 'review' ? t('people.nothingToReview') : t('roster.nothingHere')}
               </p>
+            )}
+            {showRemoved && chipView === 'all' && groups.removed.length > 0 && (
+              <ul className="card divide-y divide-line overflow-hidden lg:hidden">
+                {groups.removed.map((p) => (
+                  <RosterRow key={p.id} p={p} today={today} t={t} messagesOn={false} removed />
+                ))}
+              </ul>
             )}
           </div>
 
-          <div className="flex flex-col gap-2 lg:hidden">
-            {shown.map((p, i) => (
-              <span key={p.id} data-tour={i === 0 ? 'coach-trainee' : undefined} className="contents">
-                <TraineeRow p={p} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
-              </span>
-            ))}
+          {removedAll > 0 && chipView === 'all' && (
+            <button
+              type="button"
+              aria-expanded={showRemoved}
+              onClick={() => setShowRemoved((v) => !v)}
+              className="press self-start min-h-11 px-1 text-sm text-chalkdim hover:text-chalk"
+            >
+              {showRemoved ? t('roster.removedHide') : t('roster.removedToggle')(removedAll)}
+            </button>
+          )}
+
+          {/* On a desktop the to-do list and the side panel (check-ins coming up,
+              the week's records) sit next to each other under the table. */}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:[&>*:only-child]:col-span-2">
+            {trainees.length > 0 && <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />}
+            <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
           </div>
-          {shown.length > 0 && (
-            <span data-tour="coach-trainee" className="contents">
-              <RosterTable rows={shown} today={today} t={t} editing={editing} canEdit={attentionAvailable} onToggle={toggleAttention} onPriority={togglePriority} />
-            </span>
-          )}
-          {shown.length === 0 && (
-            <p className="text-chalkdim text-sm text-center py-6">{view === 'review' && !query ? t('people.nothingToReview') : t('people.noMatches')}</p>
-          )}
         </>
       )}
 
@@ -367,7 +430,65 @@ export default function People() {
         </Card>
       )}
 
-      {inviting && <InviteModal onClose={() => setInviting(false)} t={t} atLimit={isOtherCoach && myLimit?.trainee_limit != null && myLimit.trainees >= myLimit.trainee_limit} />}
+      {sheetTrainee && (
+        <TraineeActions
+          p={sheetTrainee}
+          name={sheetTrainee.full_name || sheetTrainee.email}
+          status={statusLine(sheetTrainee, today, t).text}
+          lead={sheetTrainee.adh != null ? <Ring pct={sheetTrainee.adh} /> : <Avatar name={sheetTrainee.full_name || sheetTrainee.email} size="w-11 h-11" />}
+          messagesOn={messagesOn}
+          canEdit={attentionAvailable}
+          onClose={() => setSheet(null)}
+          onOpenAccount={() => openAccount(sheetTrainee)}
+          onTogglePriority={togglePriority}
+          onToggleAttention={toggleAttention}
+        />
+      )}
+      {sheetInvite && (
+        <TraineeActions
+          invite={sheetInvite}
+          name={sheetInvite.email}
+          status={t('roster.invitedAgo')(daysSince(toLocalISODate(new Date(sheetInvite.created_at)), today))}
+          lead={<Avatar name={sheetInvite.email} size="w-11 h-11" dashed />}
+          onClose={() => setSheet(null)}
+          onResend={() => setInviting(sheetInvite.email)}
+          onCancelInvite={() => removeInvite(sheetInvite.email)}
+        />
+      )}
+
+      {inviting != null && (
+        <InviteModal
+          initialEmail={inviting}
+          atLimit={isOtherCoach && myLimit?.trainee_limit != null && myLimit.trainees >= myLimit.trainee_limit}
+          onClose={() => {
+            setInviting(null)
+            setInviteTick((n) => n + 1)
+          }}
+          t={t}
+        />
+      )}
+    </div>
+  )
+}
+
+// The one line under a name: the top warning (in the warning colour), else
+// what is waiting for review, else how the week is going.
+function statusLine(p, today, t) {
+  const warn = topWarn(p)
+  if (p.removed) return { text: t('roster.removedRow'), warn: false }
+  if (warn) return { text: t(`people.flag.${warn.key}`)(warn.n), warn: true, key: warn.key }
+  if (p.to_review > 0) return { text: t('roster.toReviewLine')(p.to_review), warn: false }
+  if (!p.last_session) return { text: t('people.noSessionsYet'), warn: false }
+  const thisWeek = (p.week_counts || []).at(-1) || 0
+  const quiet = daysSince(p.last_session, today)
+  return { text: [p.planned_per_week ? t('people.weekOfPlan')(thisWeek, p.planned_per_week) : t('people.sessionThisWeek')(thisWeek), t('people.lastSession')(quiet)].join(' · '), warn: false }
+}
+
+function SectionHead({ title, n }) {
+  return (
+    <div className="flex items-baseline justify-between gap-2 px-1">
+      <h2 className="eyebrow">{title}</h2>
+      <span className="num text-xs text-chalkdim">{n}</span>
     </div>
   )
 }
@@ -564,48 +685,6 @@ export function CoachesCard({ onChanged, hideTitle = false }) {
   )
 }
 
-// A row that scrolls sideways: a soft fade, from clear to the page colour,
-// on the edge(s) with more behind them. Shown only when the row really
-// overflows; works the same in right-to-left (the fades follow the text
-// direction).
-function ScrollFade({ className = '', children }) {
-  const ref = useRef(null)
-  const [edge, setEdge] = useState({ start: false, end: false })
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-    const update = () => {
-      const max = el.scrollWidth - el.clientWidth
-      const pos = Math.abs(el.scrollLeft)
-      const next = { start: max > 2 && pos > 2, end: max > 2 && pos < max - 2 }
-      setEdge((e) => (e.start === next.start && e.end === next.end ? e : next))
-    }
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null
-    if (ro) {
-      ro.observe(el)
-      ;[...el.children].forEach((c) => ro.observe(c))
-    }
-    return () => {
-      el.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-      ro?.disconnect()
-    }
-  })
-  const fade = 'pointer-events-none absolute inset-y-0 w-10 transition-opacity motion-reduce:transition-none'
-  return (
-    <div className="relative min-w-0 flex-1">
-      <div ref={ref} className={className}>
-        {children}
-      </div>
-      <span aria-hidden="true" className={`${fade} start-0 bg-gradient-to-l rtl:bg-gradient-to-r from-ink/0 to-ink ${edge.start ? 'opacity-100' : 'opacity-0'}`} />
-      <span aria-hidden="true" className={`${fade} end-0 bg-gradient-to-r rtl:bg-gradient-to-l from-ink/0 to-ink ${edge.end ? 'opacity-100' : 'opacity-0'}`} />
-    </div>
-  )
-}
-
 function Kpi({ value, label, warn }) {
   return (
     <div className="px-2 text-center min-w-0">
@@ -615,46 +694,9 @@ function Kpi({ value, label, warn }) {
   )
 }
 
-function Avatar({ name, size = 'w-10 h-10' }) {
+function Avatar({ name, size = 'w-10 h-10', dashed }) {
   const initials = (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-  return <span aria-hidden="true" className={`${size} rounded-full bg-surface2 text-chalk text-sm font-semibold flex items-center justify-center shrink-0`}>{initials}</span>
-}
-
-// One person who needs a word: why, and the next step one tap away.
-function QueueCard({ p, t, first, messagesOn }) {
-  const name = p.full_name || p.email
-  const reasons = p.flags.filter((f) => f.tone === 'warn' || f.key === 'review')
-  const hasWarn = reasons.some((f) => f.tone === 'warn')
-  return (
-    <div data-tour={first ? 'coach-trainee' : undefined} className="card p-4 flex flex-col gap-3">
-      <Link to={`/people/${p.id}`} className="flex items-center gap-3 min-w-0">
-        <Avatar name={name} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <PriorityStar p={p} t={t} />
-            <p className="font-medium truncate">{name}</p>
-            {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
-          </div>
-          <ul className="mt-1 flex flex-col gap-0.5">
-            {reasons.slice(0, 3).map((f) => (
-              <li key={f.key} className="flex items-start gap-1.5 text-[13px] text-chalkdim leading-snug">
-                <span className={`mt-[7px] w-1.5 h-1.5 rounded-full shrink-0 ${f.tone === 'warn' ? 'bg-accent' : 'bg-chalkdim'}`} />
-                <span>{t(`people.flag.${f.key}`)(f.n)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Link>
-      <div className="flex gap-2">
-        {hasWarn ? (
-          <Button variant="brass" to={messagesOn ? `/people/${p.id}?tab=messages` : `/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.message')}</Button>
-        ) : (
-          <Button variant="brass" to={`/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.review')}</Button>
-        )}
-        <Button variant="ghost" to={`/people/${p.id}`} className="flex-1 !min-h-10 !text-sm">{t('coachTabs.open')}</Button>
-      </div>
-    </div>
-  )
+  return <span aria-hidden="true" className={`${size} rounded-full ${dashed ? 'border border-dashed border-chalkdim/50 text-chalkdim' : 'bg-surface2 text-chalk'} text-sm font-semibold flex items-center justify-center shrink-0`}>{initials}</span>
 }
 
 // Eight weeks of sessions as tiny bars, this week last. The plan, when there
@@ -694,50 +736,9 @@ export function FlagChips({ flags, t, wrap = false }) {
   )
 }
 
-// Star: in edit mode a button that marks a trainee as priority, otherwise a
-// small filled star beside a priority trainee's name.
-function PriorityStar({ p, t, editing, disabled, onPriority }) {
-  if (!editing) return p.priority ? <Star size={13} className="shrink-0 text-accent fill-current" aria-label={t('people.priorityBadge')} /> : null
-  return (
-    <button
-      type="button"
-      aria-pressed={!!p.priority}
-      data-shot={`prio-${p.id}`}
-      aria-label={t('people.prioritySwitch')(p.full_name || p.email)}
-      disabled={disabled}
-      onClick={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        onPriority(p.id)
-      }}
-      className={`press shrink-0 w-9 h-9 -m-1.5 rounded-full flex items-center justify-center disabled:opacity-50 ${p.priority ? 'text-accent' : 'text-chalkdim hover:text-chalk'}`}
-    >
-      <Star size={18} className={p.priority ? 'fill-current' : ''} />
-    </button>
-  )
-}
-
-// On/off for whether a trainee shows in Needs attention.
-function AttentionSwitch({ p, t, disabled, onToggle }) {
-  const on = !p.attentionOff
-  return (
-    <button
-      type="button"
-      role="switch"
-      data-shot={`attn-${p.id}`}
-      aria-checked={on}
-      aria-label={t('people.attentionSwitch')(p.full_name || p.email)}
-      disabled={disabled}
-      onClick={(e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        onToggle(p.id)
-      }}
-      className={`relative shrink-0 w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2 ring-1 ring-inset ring-line'}`}
-    >
-      <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-knob transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
-    </button>
-  )
+// A small filled star beside a starred trainee's name.
+function PriorityStar({ p, t }) {
+  return p.priority ? <Star size={13} className="shrink-0 text-accent fill-current" aria-label={t('people.priorityBadge')} /> : null
 }
 
 // Plan kept over the last four weeks as a ring, with the number inside.
@@ -756,61 +757,82 @@ function Ring({ pct }) {
   )
 }
 
-function TraineeRow({ p, today, t, editing, canEdit, onToggle, onPriority }) {
-  const thisWeek = (p.week_counts || []).at(-1) || 0
-  const quiet = daysSince(p.last_session, today)
+// One trainee on a phone. The body is a link to their page; the buttons
+// beside it are siblings of that link, never inside it, so tapping one does
+// not open the page.
+function RosterRow({ p, today, t, messagesOn, onMore, removed, tourAnchor }) {
   const name = p.full_name || p.email
-  const warn = p.flags.find((f) => f.tone === 'warn')
-  const stats = p.last_session
-    ? [p.planned_per_week ? t('people.weekOfPlan')(thisWeek, p.planned_per_week) : t('people.sessionThisWeek')(thisWeek), t('people.lastSession')(quiet)]
-    : [t('people.noSessionsYet')]
-
-  const Row = editing ? 'div' : Link
+  const st = statusLine(p, today, t)
+  const kind = removed ? 'removed' : p.score > 0 ? 'needs' : p.to_review > 0 ? 'review' : 'onTrack'
+  const act = st.key ? ACTION_BY_FLAG[st.key] : null
+  const first = (p.full_name || '').trim().split(/\s+/)[0]
+  const draft = act ? t(`roster.draft.${act}`)(first) : ''
+  const btn = 'press shrink-0 inline-flex items-center justify-center rounded-full px-3 min-[380px]:px-4 min-h-10 text-sm font-semibold whitespace-nowrap'
   return (
-    <Row {...(editing ? {} : { to: `/people/${p.id}` })} className={`card p-3.5 flex items-center gap-3 ${editing ? '' : 'press-row'}`}>
-      {p.adh != null ? <Ring pct={p.adh} /> : <Avatar name={name} size="w-11 h-11" />}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 min-w-0">
-          {!editing && <PriorityStar p={p} t={t} />}
-          <p className="min-w-0 font-medium line-clamp-2 break-words">{name}</p>
-          {p.is_admin && <span className="shrink-0"><Badge>{t('people.adminBadge')}</Badge></span>}
-          {p.is_coach && <span className="shrink-0"><Badge>{t('people.coachBadge')}</Badge></span>}
-          {p.removed && <span className="shrink-0"><Badge>{t('people.removedBadge')}</Badge></span>}
-          {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
+    <li data-tour={tourAnchor ? 'coach-trainee' : undefined} data-row={p.id} className="flex items-center gap-2 ps-3.5 pe-1.5">
+      <Link to={`/people/${p.id}`} className="press-row flex items-center gap-2.5 min-[380px]:gap-3 min-w-0 flex-1 py-3 -ms-1 ps-1 rounded-[12px]">
+        {p.adh != null ? <Ring pct={p.adh} /> : <Avatar name={name} size="w-11 h-11" />}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <PriorityStar p={p} t={t} />
+            <p className="font-medium leading-tight truncate min-w-0">{name}</p>
+            {p.is_coach && <Badge>{t('people.coachBadge')}</Badge>}
+            {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
+            {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
+          </div>
+          <p className={`text-[13px] leading-snug mt-0.5 ${st.warn ? 'text-accent' : 'text-chalkdim'} num`}>{st.text}</p>
         </div>
-        <p className="text-xs text-chalkdim num mt-0.5">{stats.join(' · ')}</p>
-        {warn && <p className="text-xs text-accent mt-0.5">{t(`people.flag.${warn.key}`)(warn.n)}</p>}
-        {p.pinned_note && (
-          <p className="text-xs text-chalkdim inline-flex items-center gap-1 min-w-0 max-w-full mt-0.5">
-            <Pin size={11} className="shrink-0" />
-            <span className="truncate">{p.pinned_note}</span>
-          </p>
-        )}
-      </div>
-      {editing ? (
-        <div className="flex items-center gap-3 shrink-0">
-          <PriorityStar p={p} t={t} editing disabled={!canEdit} onPriority={onPriority} />
-          <AttentionSwitch p={p} t={t} disabled={!canEdit} onToggle={onToggle} />
-        </div>
+      </Link>
+      {kind === 'needs' && act && (messagesOn ? (
+        <Link to={`/people/${p.id}?tab=messages&draft=${encodeURIComponent(draft)}`} className={`${btn} bg-accent text-onaccent`}>
+          {t(`roster.${act}`)}
+        </Link>
       ) : (
-        <>
-          <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="h-7" />
-          <ForwardChevron size={16} className="text-chalkdim shrink-0" />
-        </>
+        <Link to={`/people/${p.id}`} className={`${btn} bg-surface2 text-chalk`}>{t('roster.open')}</Link>
+      ))}
+      {kind === 'review' && (
+        <Link to={`/people/${p.id}?tab=overview`} className={`${btn} bg-surface2 text-chalk`}>{t('roster.review')}</Link>
       )}
-    </Row>
+      {kind === 'onTrack' && <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="h-7 shrink-0 me-1" />}
+      {!removed && (
+        <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(name)} aria-haspopup="dialog" className="press shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
+          <MoreHorizontal size={20} />
+        </button>
+      )}
+    </li>
+  )
+}
+
+// A person invited by email who has not signed up yet. The table keeps only
+// the email, so that is what the row shows.
+function InviteRow({ invite, today, t, onResend, onMore }) {
+  const days = daysSince(toLocalISODate(new Date(invite.created_at)), today)
+  return (
+    <li className="flex items-center gap-2 ps-3.5 pe-1.5 py-3" data-invite={invite.email}>
+      <Avatar name={invite.email} size="w-11 h-11" dashed />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium leading-tight break-words" dir="ltr">{invite.email.split('@')[0]}<wbr />@{invite.email.split('@').slice(1).join('@')}</p>
+        <p className="text-[13px] leading-snug mt-0.5 text-chalkdim">{t('roster.invitedAgo')(days)}</p>
+      </div>
+      <button type="button" onClick={onResend} className="press shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold bg-surface2 text-chalk whitespace-nowrap">
+        {t('roster.resend')}
+      </button>
+      <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(invite.email)} aria-haspopup="dialog" className="press shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
+        <MoreHorizontal size={20} />
+      </button>
+    </li>
   )
 }
 
 function UnreadBadge({ n, t }) {
   return (
-    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[11px] rounded-full px-2 py-0.5 font-medium bg-accent text-onaccent num">
+    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[11px] rounded-full px-1.5 py-0.5 font-medium bg-accent text-onaccent num">
       <MessageSquare size={11} aria-hidden="true" /> {n}
     </span>
   )
 }
 
-function InviteModal({ onClose, t, atLimit = false }) {
+function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   useScrollLock(true)
   const { toast } = useFeedback()
   const { profile } = useAdmin()
@@ -822,7 +844,7 @@ function InviteModal({ onClose, t, atLimit = false }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(initialEmail)
   // Hebrew unless the coach switches it: the link opens the app in this language.
   const [inviteLang, setInviteLang] = useState('he')
   const [copiedLink, setCopiedLink] = useState(false)
@@ -903,7 +925,9 @@ function InviteModal({ onClose, t, atLimit = false }) {
     }
   }
 
-  const ready = name.trim() && email.trim()
+  // Resending to an address that was already invited needs no name: the
+  // link and message work with the email alone.
+  const ready = email.trim() && (initialEmail || name.trim())
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('people.inviteModalTitle')} className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
@@ -981,13 +1005,14 @@ const COLUMNS = [
   { key: 'weight', sort: (p) => (p.weight_change == null ? Infinity : Number(p.weight_change)) },
   { key: 'food', sort: (p) => (p.nutrition_enabled ? p.food_days_7 || 0 : -1) },
   { key: 'prs', sort: (p) => p.prs_30d || 0 },
+  { key: 'more' },
 ]
 
 // The pinned trainee column needs its own solid background to cover what
 // scrolls under it.
 const STICKY = 'sticky start-0 z-[1] bg-surface'
 
-function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority }) {
+function RosterTable({ rows, today, t, onMore }) {
   const navigate = useNavigate()
   const [sort, setSort] = useState(null)
   const sorted = useMemo(() => {
@@ -1018,6 +1043,8 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
                     {t(`people.col.${c.key}`)}
                     {sort?.key === c.key && (sort.dir === 1 ? <ChevronUp size={12} /> : <ChevronDown size={12} />)}
                   </button>
+                ) : c.key === 'more' ? (
+                  <span className="sr-only">{t('roster.moreHead')}</span>
                 ) : (
                   t(`people.col.${c.key}`)
                 )}
@@ -1034,23 +1061,17 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
             return (
               <tr
                 key={p.id}
-                onClick={() => (editing ? canEdit && onToggle(p.id) : navigate(`/people/${p.id}`))}
+                onClick={() => navigate(`/people/${p.id}`)}
                 className="group border-b border-line last:border-0 hover:bg-surface2/60 cursor-pointer align-middle"
               >
                 <td className={`px-3 py-3 ps-5 max-w-[220px] ${STICKY} group-hover:bg-rowhover`}>
-                  <Link to={`/people/${p.id}`} onClick={(e) => (editing ? e.preventDefault() : e.stopPropagation())} className="flex items-center gap-2.5 min-w-0">
-                    {editing ? (
-                      <>
-                        <AttentionSwitch p={p} t={t} disabled={!canEdit} onToggle={onToggle} />
-                        <PriorityStar p={p} t={t} editing disabled={!canEdit} onPriority={onPriority} />
-                      </>
-                    ) : (
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
-                    )}
+                  <Link to={`/people/${p.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2.5 min-w-0">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 min-w-0 text-chalk">
-                        {!editing && <PriorityStar p={p} t={t} />}
+                        <PriorityStar p={p} t={t} />
                         <span className="truncate">{p.full_name || p.email}</span>
+                        {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
                       </span>
                       {p.pinned_note && <span className="block truncate text-xs text-chalkdim">{p.pinned_note}</span>}
                     </span>
@@ -1111,7 +1132,23 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
                     <span className="text-chalkdim">—</span>
                   )}
                 </td>
-                <td className="px-3 py-3 pe-5 num text-xs text-chalk">{p.prs_30d || <span className="text-chalkdim">—</span>}</td>
+                <td className="px-3 py-3 num text-xs text-chalk">{p.prs_30d || <span className="text-chalkdim">—</span>}</td>
+                <td className="px-2 py-1 pe-4 w-12">
+                  {!p.removed && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onMore(p)
+                      }}
+                      aria-label={t('roster.moreAria')(p.full_name || p.email)}
+                      aria-haspopup="dialog"
+                      className="press w-10 h-10 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center"
+                    >
+                      <MoreHorizontal size={18} />
+                    </button>
+                  )}
+                </td>
               </tr>
             )
           })}
@@ -1121,8 +1158,7 @@ function RosterTable({ rows, today, t, editing, canEdit, onToggle, onPriority })
   )
 }
 
-// Desktop only: who to deal with first, check-ins coming up and the week's
-// records across the team.
+// Check-ins coming up and the week's records across the team.
 function SidePanel({ trainees, prs, today, t }) {
   const { lang } = useLanguage()
   const checkins = trainees
@@ -1134,7 +1170,8 @@ function SidePanel({ trainees, prs, today, t }) {
 
   if (checkins.length === 0 && prs.length === 0) return null
   return (
-    <Card className="grid lg:grid-cols-2 gap-5 lg:gap-8">
+    <aside data-panel="">
+    <Card className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
       {checkins.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-base text-chalk inline-flex items-center gap-2">
@@ -1171,7 +1208,9 @@ function SidePanel({ trainees, prs, today, t }) {
         </section>
       )}
     </Card>
+    </aside>
   )
 }
 
 export const PeopleNavIcon = Users
+
