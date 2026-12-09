@@ -14,7 +14,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { toLocalISODate, fmtDate, weekStartDate } from '../lib/dates.js'
 import { TERMS_VERSION } from '../legal/terms.js'
 import { Card, Badge, Button, Field, LoadError } from './ui.jsx'
-import { PageLoader } from './Loading.jsx'
+import { PersonDetailSkeleton } from './Skeletons.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
 import SessionReview, { sessionRecordCount } from './SessionReview.jsx'
 import ProgressPhotos from './ProgressPhotos.jsx'
@@ -261,7 +261,7 @@ export default function PersonDetail() {
 
   if (!isAdmin) return null
   if (loadError && !data) return <LoadError onRetry={() => setReload((r) => r + 1)} />
-  if (!data) return <PageLoader />
+  if (!data) return <PersonDetailSkeleton />
 
   const p = data.profile
   const name = p.full_name || p.email
@@ -466,7 +466,7 @@ export default function PersonDetail() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link to="/people" className="eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
+        <Link to="/people" className="hit eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
           <BackChevron size={14} /> {t('roster.title')}
         </Link>
         <div className="flex items-center gap-3">
@@ -840,6 +840,13 @@ export default function PersonDetail() {
                   </select>
                 </Field>
               </Section>
+            )}
+
+            {isCoach && !p.is_admin && !p.is_coach && p.id !== myProfile?.id && 'removed_at' in p && (
+              <Button variant={p.removed_at ? 'ghost' : 'danger'} data-focus="remove" onClick={() => setRemoved(!p.removed_at)} className="self-start">
+                {p.removed_at ? <UserCheck size={15} /> : <UserX size={15} />}
+                {p.removed_at ? t('people.restore') : t('people.removeApp')}
+              </Button>
             )}
           </>
         )}

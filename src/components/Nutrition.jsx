@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BarChart3, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, CopyPlus, Pencil, Plus, Repeat, ScanBarcode, Share } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { fmtDate, toLocalISODate } from '../lib/dates.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { shiftDay } from '../lib/nutritionStats.js'
 import {
   activeMeals,
@@ -79,6 +80,16 @@ function Diary() {
   const uid = effectiveUid
   const today = toLocalISODate()
   const [date, setDate] = useState(today)
+  // Home's water row opens this page at the water card, which sits below the
+  // meals. The request is dropped from the history entry once read, so coming
+  // back to the page later starts at the top as usual.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [focusWater, setFocusWater] = useState(() => location.state?.focus === 'water')
+  useEffect(() => {
+    if (location.state?.focus) navigate(location.pathname + location.search, { replace: true, state: null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [logs, setLogs] = useState([])
   // Logs from the days before this one, newest day first: the copy sources.
   const [prevLogs, setPrevLogs] = useState([])
@@ -313,6 +324,8 @@ function Diary() {
   const requestCloseAll = useCallback(async () => {
     if (await guard.ask()) closeAll()
   }, [guard, closeAll])
+  // Back closes the open sheet (or one view of it) instead of leaving Nutrition.
+  useBackToClose(stack.length > 0 || scanner, () => (scanner ? setScanner(false) : stack.length > 1 ? requestPop() : requestCloseAll()))
   const openAdd = (m) => {
     if (m) setMeal(m)
     setStack([{ type: 'add' }])
@@ -469,7 +482,7 @@ function Diary() {
       : date === tomorrow
         ? t('nutrition.tomorrow')
         : fmtDate(lang, dateObj, { weekday: 'long' })
-  const dateLine = fmtDate(lang, dateObj, { weekday: 'short', day: 'numeric', month: 'long' })
+  const dateLine = fmtDate(lang, dateObj, { weekday: 'short', day: 'numeric', month: 'short' })
   const g = t('nutrition.g')
   const k = t('nutrition.kcalUnit')
   const notSetUp = loadError && isNotSetUp(loadError)
@@ -505,8 +518,8 @@ function Diary() {
         <div className="min-w-0">
           {actingAs && <div className="eyebrow mb-1"><bdi>{actingAs.name || actingAs.email}</bdi></div>}
           <h1 className="text-[30px] leading-9 font-semibold truncate">{dayLabel}</h1>
-          <p className="text-chalkdim text-[15px] flex items-center gap-2">
-            <label className="relative inline-flex items-center gap-1 min-h-[32px] cursor-pointer hover:text-chalk">
+          <p className="text-chalkdim text-[15px] flex items-center flex-wrap gap-x-2">
+            <label className="relative inline-flex items-center gap-1 min-h-[32px] whitespace-nowrap cursor-pointer hover:text-chalk">
               <bdi>{dateLine}</bdi>
               <CalendarDays size={15} aria-hidden="true" />
               {/* The native date picker, laid over the date so a tap opens it. */}
@@ -718,7 +731,7 @@ function Diary() {
 
           {/* Water sits below the meals, so food stays above the fold. Logged
               as you drink it, so a planned day has none. */}
-          {!isFuture && <Water uid={uid} date={date} today={today} onPickDate={setDate} onToast={showToast} />}
+          {!isFuture && <Water uid={uid} date={date} today={today} onPickDate={setDate} onToast={showToast} focus={focusWater} onFocused={() => setFocusWater(false)} />}
         </>
       )}
 

@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 
 // The last rows loaded per query, so a screen opened again (switching tabs,
 // back from a workout's page) shows its list at once and re-checks quietly
@@ -28,12 +29,21 @@ function storeRows(key, rows) {
   while (collectionCache.size > CACHE_MAX_ENTRIES) collectionCache.delete(collectionCache.keys().next().value)
 }
 
+const NO_CREATED_AT = new Set(['weekly_schedule'])
+
 export function fetchRows(key, uid, table, orderField, direction) {
   let pending = inFlight.get(key)
   if (!pending) {
-    pending = Promise.resolve(
-      supabase.from(table).select('*').eq('user_id', uid).order(orderField, { ascending: direction === 'asc' }),
-    )
+    // Read whole, in pages (the server stops at 1,000 rows a request). Rows
+    // that share the sort value (two weigh-ins on one day) follow the same
+    // direction by when they were added, so "newest first" really starts
+    // with the newest.
+    const ascending = direction === 'asc'
+    const byAdded = !NO_CREATED_AT.has(table) && orderField !== 'created_at'
+    pending = readAll(() => {
+      const q = supabase.from(table).select('*').eq('user_id', uid).order(orderField, { ascending })
+      return byAdded ? q.order('created_at', { ascending }) : q
+    })
       .catch((error) => ({ data: null, error }))
       .then((res) => {
         // A request that a write dropped meanwhile is not kept; the caller

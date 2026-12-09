@@ -113,7 +113,7 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
           <p className="text-xs text-chalkdim flex gap-2 flex-wrap">
             {task.kind === 'custom' && nameOf[task.trainee_id] && <span>{nameOf[task.trainee_id]}</span>}
             {task.trainee_id && !isDone && (
-              <Link to={`/people/${task.trainee_id}`} className="underline underline-offset-2">
+              <Link to={`/people/${task.trainee_id}`} className="hit underline underline-offset-2">
                 {t('tasks.open')}
               </Link>
             )}

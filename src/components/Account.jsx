@@ -10,6 +10,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { sessionTitle, entryName, exerciseMap } from '../lib/names.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { supabase } from '../supabase.js'
+import { readAll } from '../lib/readAll.js'
 import { deleteAllPhotos } from '../lib/photos.js'
 import { confirmedApps, removeApp, recoveryCodesLeft } from '../lib/mfa.js'
 import { TwoStepSetup, makeAndShowRecoveryCodes } from './TwoStep.jsx'
@@ -24,7 +25,9 @@ async function fetchAllData(uid) {
     'exercises', 'routines', 'sessions', 'body_weight_logs', 'waist_logs', 'body_measurements', 'measurement_settings', 'trainee_settings', 'checkin_answers', 'weekly_schedule', 'progress_photos', 'gyms',
     'food_logs', 'nutrition_targets', 'saved_meals', 'food_favorites', 'water_logs', 'water_goals',
   ]
-  const results = await Promise.all(tables.map((tb) => supabase.from(tb).select('*').eq('user_id', uid)))
+  // Each table's unique column(s), so a long list is read whole, page by page.
+  const keyOf = { food_favorites: 'food_id', measurement_settings: 'user_id', trainee_settings: 'user_id', nutrition_targets: 'user_id', water_goals: 'user_id' }
+  const results = await Promise.all(tables.map((tb) => readAll(() => supabase.from(tb).select('*').eq('user_id', uid), keyOf[tb] || 'id')))
   const { data: profile, error: pErr } = await supabase.from('profiles').select('*').eq('id', uid).single()
   if (pErr) throw pErr
   const out = { exported_at: new Date().toISOString(), profile }
@@ -226,7 +229,7 @@ export default function Account({ removed = false }) {
   async function exportCsv() {
     setBusy('csv')
     try {
-      const { data, error } = await supabase.from('sessions').select('*').eq('user_id', effectiveUid)
+      const { data, error } = await readAll(() => supabase.from('sessions').select('*').eq('user_id', effectiveUid))
       if (error) throw error
       const { data: exs } = await supabase.from('exercises').select('id, name, name_he, timed').eq('user_id', effectiveUid)
       download(`omes-workouts-${stamp}.csv`, toCsv(applyCurrentTimed(data || [], exs || []), t, lang, exerciseMap(exs)), 'text/csv;charset=utf-8')
@@ -334,10 +337,10 @@ export default function Account({ removed = false }) {
           <span />
         ) : (
           <span className="flex flex-wrap gap-x-5 gap-y-1">
-            <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit">
+            <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-10">
               {t('privacy.link')}
             </Link>
-            <Link to="/delete-account" className="text-chalkdim text-sm hover:text-brass w-fit">
+            <Link to="/delete-account" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-10">
               {t('deleteInfo.link')}
             </Link>
           </span>

@@ -7,6 +7,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, deleteRoutine, addRoutine, copyRoutineToUser } from '../lib/db.js'
 import { clearDraft, loadDraft } from '../lib/draft.js'
 import { supabase } from '../supabase.js'
+import { readAll } from '../lib/readAll.js'
 import { Button, Card, CategoryTag, EmptyState, LoadError } from './ui.jsx'
 import { Tabs } from './ExerciseLibrary.jsx'
 import Tour, { useFirstTour } from './Tour.jsx'
@@ -184,7 +185,7 @@ export default function RoutineList() {
         ))}
       </div>
 
-      <Link to="/workout/freestyle" className="text-chalkdim text-sm inline-flex items-center gap-1.5 hover:text-chalk w-fit">
+      <Link to="/workout/freestyle" className="hit text-chalkdim text-sm inline-flex items-center gap-1.5 hover:text-chalk w-fit">
         <Dumbbell size={14} /> {t('routines.freestyleLink')}
       </Link>
 
@@ -209,10 +210,7 @@ function CopyToPersonModal({ routine, onClose }) {
   useEffect(() => {
     setLoading(true)
     setFailed(false)
-    supabase
-      .from('profiles')
-      .select('*')
-      .order('email', { ascending: true })
+    readAll(() => supabase.from('profiles').select('*').order('email', { ascending: true }))
       .then(({ data, error }) => {
         if (error) {
           console.error(error)

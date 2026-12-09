@@ -825,7 +825,7 @@ export const translations = {
       exerciseDefault: 'Default ({time})',
       exerciseLabel: 'Rest between sets',
       exerciseTip: 'The rest timer starts at this length after every set of this exercise. A routine can set its own rest for it, which wins. Leave on Default to use the timer\'s last picked length.',
-      needsSetup: 'Saving a rest time needs a one-time database update (supabase-exercise-rest.sql).',
+      needsSetup: "Saving a rest time isn't available yet. Please try again later.",
     },
     restTimer: {
       doneTitle: 'Rest over',
@@ -1010,12 +1010,12 @@ export const translations = {
     brand: {
       title: 'Your look',
       hint: 'What your trainees see: your name on Home, your logo in the app header and your color on buttons and highlights.',
-      notReady: 'Run supabase-coach-branding.sql in Supabase to set your look.',
+      notReady: "Setting your look isn't available yet. Please try again later.",
       name: 'Name shown to trainees',
       color: 'Color',
       colors: { ember: 'Ember (usual)', red: 'Red', gold: 'Gold', lime: 'Lime', green: 'Green', mint: 'Mint', teal: 'Teal', sky: 'Sky', royal: 'Royal blue', navy: 'Navy', violet: 'Violet', purple: 'Purple', pink: 'Pink', grey: 'Grey', mono: 'Black & white', custom: 'Your own color' },
       hexLabel: 'Color code',
-      colorsNotReady: 'This color needs a database update first: run supabase-brand-colors.sql in Supabase.',
+      colorsNotReady: "This color isn't available yet. Please try again later.",
       logo: 'Logo',
       addLogo: 'Add logo',
       changeLogo: 'Change logo',
@@ -1043,7 +1043,7 @@ export const translations = {
       title: 'Coach settings',
       subtitle: 'How Omes works for you and all your trainees. Each trainee’s page can still override their measurements and quiet days.',
       saved: 'Settings saved',
-      notReady: 'Run supabase-coach-preferences.sql in Supabase to change the settings below.',
+      notReady: "These settings can't be changed yet. Please try again later.",
       measureTitle: 'Default measurements',
       measureHint: 'What trainees log on their body page unless you set a list on their page. Add your own measurements from a trainee’s page.',
       tasksTitle: 'To do list',
@@ -1067,13 +1067,13 @@ export const translations = {
       checkinAfter: 'days later',
       prAlerts: 'Alert me when a trainee sets a record',
       prAlertsHint: 'A push or email for each new personal record. Records still show in the app when this is off.',
-      extrasNotReady: 'Run supabase-coach-extras.sql in Supabase to save feedback lines and your invite message.',
+      extrasNotReady: "Saving feedback lines and your invite message isn't available yet. Please try again later.",
       snippetsTitle: 'Saved feedback',
       snippetsHint: 'Lines you write often on workouts. They show as one-tap buttons when you leave feedback.',
       snippetPlaceholder: 'e.g. Great depth on the squats, keep it up!',
       checkinTitle: 'Weekly check-in questions',
       checkinHint: 'Trainees get a card on Home each week until they answer. You see the answers on their page. No questions, no check-in.',
-      checkinNotReady: 'Run supabase-weekly-checkins.sql in Supabase to add questions.',
+      checkinNotReady: "Adding questions isn't available yet. Please try again later.",
       questionType: 'Answer type',
       qType: { scale: 'Scale 1 to 5', number: 'Number', text: 'Free text' },
       questionEn: 'Question in English',
@@ -1125,7 +1125,7 @@ export const translations = {
       archive: 'Remove {name} from your list',
       archiveConfirm: 'Stop offering {name}?',
       archiveBody: 'It comes off every trainee’s form. Anything already logged stays.',
-      notReady: 'Run supabase-custom-measurements.sql in Supabase to choose measurements.',
+      notReady: "Choosing measurements isn't available yet. Please try again later.",
       quietDays: 'Quiet alert after',
       quietDaysUnit: 'days without a workout',
       quietDaysHint: 'Flags them on People and adds a To do item. Default is 5.',
@@ -1137,7 +1137,7 @@ export const translations = {
       reminderDays: 'Reminder days',
       reminderHint: 'Empty: they pick their own reminder time in Notifications.',
       reminderSetHint: 'Overrides the time they picked. They still need reminders switched on on their phone.',
-      reminderNotReady: 'Run supabase-coach-reminders.sql in Supabase first.',
+      reminderNotReady: "Reminders aren't available yet. Please try again later.",
     },
     summary: {
       export: 'Export',
@@ -1247,7 +1247,7 @@ Tap a number to type your weight and reps (or seconds, for timed holds). With RI
 
 RIR means "reps in reserve": how many more reps you could have done before failure (0 means you couldn't do another). When it's on for an exercise, each set has an extra RIR field. Fill it in right after the set, or leave it empty. You turn it on with "Track RIR" when you add or edit an exercise.
 
-Under an exercise name, "Previously:" shows what you did last time. The small clock icon on the first set copies those numbers in. If your last two sessions weren't the same, it asks whether to use "Last set done" or "Top set done" (the heaviest set, or the longest for holds and cardio).
+The "Previous" column shows what you logged for each set last time; tap a value to copy it into that set. If your last session wasn't the same on every set, the "Last set" and "Top set" chips fill all your remaining sets at once ("Top set" is the heaviest set, or the longest for holds and cardio).
 
 Tap "Example" on an exercise to watch a short demo. It starts muted; tap "Sound on" for audio.
 
@@ -1277,7 +1277,7 @@ For a full copy of everything you've logged, open "Account" from the menu. You c
       s10title: 'If something looks wrong or the app gets stuck',
       s10body: `Try reloading the page first — most odd glitches clear up with a simple refresh, and thanks to the autosave, you won't lose an in-progress workout by doing this. If something still seems broken, reach out to whoever set your account up for you.`,
       s11title: 'Finishing, records and sharing',
-      s11body: `When you're done, tap "Finish & save session" at the bottom. That is the only step that saves the workout permanently. Everything before it is a working draft. You'll see a green "Workout saved" message.
+      s11body: `When you're done, tap "Finish workout" at the bottom (or "Finish" at the top). That is the only step that saves the workout permanently. Everything before it is a working draft. You'll see a green "Workout saved" message.
 
 Next comes a recap screen with your time, volume, sets and records. From there you can share a picture of your workout to social media or save it.
 
@@ -1537,6 +1537,8 @@ You can also share a picture of a finished workout (from the recap screen, or th
       inviteSomeone: 'Invite someone',
       emptyTitle: 'No accounts yet',
       emptyBody: "Once people sign up, they'll show up here.",
+      emptyCoachTitle: 'No trainees yet',
+      emptyCoachBody: "Invite your first trainee and they'll show up here.",
       you: 'You',
       coachBadge: 'Coach',
       coachOff: 'Make coach',
@@ -3119,7 +3121,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       exerciseDefault: 'רגילה ({time})',
       exerciseLabel: 'מנוחה בין סטים',
       exerciseTip: 'טיימר המנוחה יתחיל בזמן הזה אחרי כל סט של התרגיל. תוכנית יכולה לקבוע לו מנוחה משלה, והיא קודמת. השאירו על "מנוחה רגילה" כדי להשתמש בזמן האחרון שנבחר בטיימר.',
-      needsSetup: 'שמירת זמן מנוחה דורשת עדכון חד-פעמי של מסד הנתונים (supabase-exercise-rest.sql).',
+      needsSetup: 'שמירת זמן מנוחה עדיין לא זמינה. נסו שוב מאוחר יותר.',
     },
     restTimer: {
       doneTitle: 'המנוחה נגמרה',
@@ -3304,12 +3306,12 @@ You can also share a picture of a finished workout (from the recap screen, or th
     brand: {
       title: 'המראה שלכם',
       hint: 'מה המתאמנים רואים: השם שלכם בדף הבית, הלוגו בכותרת האפליקציה והצבע שלכם בכפתורים ובהדגשות.',
-      notReady: 'כדי לקבוע מראה, הריצו את supabase-coach-branding.sql ב-Supabase.',
+      notReady: 'קביעת מראה עדיין לא זמינה. נסו שוב מאוחר יותר.',
       name: 'השם שמוצג למתאמנים',
       color: 'צבע',
       colors: { ember: 'כתום (רגיל)', red: 'אדום', gold: 'זהב', lime: 'ליים', green: 'ירוק', mint: 'מנטה', teal: 'טורקיז', sky: 'תכלת', royal: 'כחול רויאל', navy: 'כחול כהה', violet: 'לילך', purple: 'סגול', pink: 'ורוד', grey: 'אפור', mono: 'שחור-לבן', custom: 'הצבע שלכם' },
       hexLabel: 'קוד צבע',
-      colorsNotReady: 'הצבע הזה צריך קודם עדכון במסד הנתונים: הריצו את supabase-brand-colors.sql ב-Supabase.',
+      colorsNotReady: 'הצבע הזה עדיין לא זמין. נסו שוב מאוחר יותר.',
       logo: 'לוגו',
       addLogo: 'הוספת לוגו',
       changeLogo: 'החלפת לוגו',
@@ -3337,7 +3339,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       title: 'הגדרות מאמן',
       subtitle: 'איך Omes עובד בשבילכם ובשביל כל המתאמנים. בדף של כל מתאמן אפשר עדיין לקבוע לו מדידות וימי שקט משלו.',
       saved: 'ההגדרות נשמרו',
-      notReady: 'כדי לשנות את ההגדרות למטה, הריצו את supabase-coach-preferences.sql ב-Supabase.',
+      notReady: 'עדיין אי אפשר לשנות את ההגדרות האלה. נסו שוב מאוחר יותר.',
       measureTitle: 'מדידות ברירת מחדל',
       measureHint: 'מה המתאמנים מתעדים בדף הגוף, אלא אם קבעתם להם רשימה בדף שלהם. מדידות משלכם מוסיפים מהדף של מתאמן.',
       tasksTitle: 'רשימת המשימות',
@@ -3361,13 +3363,13 @@ You can also share a picture of a finished workout (from the recap screen, or th
       checkinAfter: 'ימים',
       prAlerts: 'התראה כשמתאמן שובר שיא',
       prAlertsHint: 'הודעה או מייל על כל שיא אישי חדש. השיאים עדיין מופיעים באפליקציה גם כשזה כבוי.',
-      extrasNotReady: 'כדי לשמור משפטי משוב והודעת הזמנה, הריצו את supabase-coach-extras.sql ב-Supabase.',
+      extrasNotReady: 'שמירת משפטי משוב והודעת הזמנה עדיין לא זמינה. נסו שוב מאוחר יותר.',
       snippetsTitle: 'משוב שמור',
       snippetsHint: 'משפטים שאתם כותבים הרבה על אימונים. הם מופיעים ככפתורים בלחיצה אחת כשאתם נותנים משוב.',
       snippetPlaceholder: 'למשל: עומק מעולה בסקוואטים, תמשיכו ככה!',
       checkinTitle: 'שאלות צ׳ק-אין שבועי',
       checkinHint: 'בכל שבוע המתאמנים יקבלו כרטיס בדף הבית עד שיענו. את התשובות רואים בדף שלהם. בלי שאלות, אין צ׳ק-אין.',
-      checkinNotReady: 'כדי להוסיף שאלות, הריצו את supabase-weekly-checkins.sql ב-Supabase.',
+      checkinNotReady: 'הוספת שאלות עדיין לא זמינה. נסו שוב מאוחר יותר.',
       questionType: 'סוג תשובה',
       qType: { scale: 'סולם 1 עד 5', number: 'מספר', text: 'טקסט חופשי' },
       questionEn: 'השאלה באנגלית',
@@ -3419,7 +3421,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       archive: 'הסרת {name} מהרשימה',
       archiveConfirm: 'להפסיק להציע את {name}?',
       archiveBody: 'המדידה תרד מהטופס של כל המתאמנים. מה שכבר תועד נשמר.',
-      notReady: 'כדי לבחור מדידות, הריצו את supabase-custom-measurements.sql ב-Supabase.',
+      notReady: 'בחירת מדידות עדיין לא זמינה. נסו שוב מאוחר יותר.',
       quietDays: 'התראת שקט אחרי',
       quietDaysUnit: 'ימים בלי אימון',
       quietDaysHint: 'מסמן אותם ברשימת המתאמנים ומוסיף משימה. ברירת המחדל: 5.',
@@ -3431,7 +3433,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       reminderDays: 'ימי תזכורת',
       reminderHint: 'ריק: הם בוחרים בעצמם את שעת התזכורת בהתראות.',
       reminderSetHint: 'גובר על השעה שהם בחרו. הם עדיין צריכים להפעיל תזכורות בטלפון.',
-      reminderNotReady: 'קודם הריצו את supabase-coach-reminders.sql ב-Supabase.',
+      reminderNotReady: 'תזכורות עדיין לא זמינות. נסו שוב מאוחר יותר.',
     },
     summary: {
       export: 'ייצוא',
@@ -3539,7 +3541,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
 
 RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולתם לבצע לפני כשל (0 אומר שלא יכולתם עוד חזרה). כשהוא פעיל בתרגיל, לכל סט יש שדה RIR נוסף. מלאו אותו מיד אחרי הסט, או השאירו ריק. מפעילים אותו ב"מעקב RIR" כשמוסיפים או עורכים תרגיל.
 
-מתחת לשם התרגיל, "בפעם הקודמת:" מראה מה עשיתם בפעם האחרונה. סמל השעון בסט הראשון ממלא את המספרים האלה. אם שני האימונים האחרונים לא היו זהים, תקבלו בחירה בין "הסט האחרון שבוצע" ל"הסט הכבד ביותר" (בהחזקות ובקרדיו — הארוך ביותר).
+בעמודה "קודם" מופיע מה תועד בכל סט בפעם הקודמת; הקישו על ערך כדי להעתיק אותו לסט. אם האימון הקודם לא היה זהה בכל הסטים, הכפתורים "סט אחרון" ו"סט עליון" ממלאים את כל הסטים שנותרו בבת אחת ("סט עליון" הוא הסט הכבד ביותר, ובהחזקות ובקרדיו — הארוך ביותר).
 
 הקישו "הדגמה" על תרגיל כדי לראות סרטון קצר. הוא מתחיל בלי קול — הקישו "הפעלת קול" כדי לשמוע.
 
@@ -3569,7 +3571,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       s10title: 'אם משהו נראה לא תקין או האפליקציה נתקעת',
       s10body: `נסו קודם לרענן את הדף — רוב התקלות המוזרות נפתרות ברענון פשוט, ובזכות השמירה האוטומטית לא תאבדו אימון באמצע ביצוע פעולה זו. אם עדיין נראה שמשהו שבור, פנו למי שהגדיר לכם את החשבון.`,
       s11title: 'סיום, שיאים ושיתוף',
-      s11body: `כשסיימתם, הקישו "סיום ושמירת האימון" בתחתית. זה הצעד היחיד ששומר את האימון לצמיתות — כל מה שלפני כן הוא טיוטת עבודה. תראו הודעה ירוקה "האימון נשמר".
+      s11body: `כשסיימתם, הקישו "סיום אימון" בתחתית (או "סיום" למעלה). זה הצעד היחיד ששומר את האימון לצמיתות — כל מה שלפני כן הוא טיוטת עבודה. תראו הודעה ירוקה "האימון נשמר".
 
 אחר כך מגיע מסך סיכום עם הזמן, הנפח, הסטים והשיאים שלכם. משם אפשר לשתף תמונה של האימון ברשתות החברתיות או לשמור אותה.
 
@@ -3829,6 +3831,8 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       inviteSomeone: 'הזמנת מתאמנים',
       emptyTitle: 'עדיין אין חשבונות',
       emptyBody: 'ברגע שאנשים יירשמו, הם יופיעו כאן.',
+      emptyCoachTitle: 'עדיין אין מתאמנים',
+      emptyCoachBody: 'הזמינו את המתאמן הראשון שלכם והוא יופיע כאן.',
       you: 'אתם',
       coachBadge: 'מאמן',
       coachOff: 'הפיכה למאמן',
@@ -4087,7 +4091,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
     },
     twoStep: {
       title: 'אימות דו-שלבי',
-      offBody: 'בנוסף לסיסמה, תתבקשו להזין קוד מאפליקציית אימות (Google Authenticator, Microsoft Authenticator, 1Password וכדומה). גם מי שיודע את הסיסמה שלכם לא יוכל להיכנס.',
+      offBody: 'בנוסף לסיסמה, תתבקשו להזין קוד מאפליקציית אימות, כמו \u2066Google Authenticator\u2069, \u2066Microsoft Authenticator\u2069 או \u20661Password\u2069. גם מי שיודע את הסיסמה שלכם לא יוכל להיכנס.',
       onBody: 'פעיל. בכניסה תתבקשו להזין גם קוד מאפליקציית האימות, בנוסף לסיסמה.',
       coachMustKeep: 'חשבון המאמן תמיד צריך אימות דו-שלבי, כי הוא רואה את כל המתאמנים.',
       turnOn: 'הפעלה',

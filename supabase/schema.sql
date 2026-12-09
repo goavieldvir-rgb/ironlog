@@ -81,7 +81,7 @@ CREATE OR REPLACE FUNCTION "public"."app_owner_name"() RETURNS "text"
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-  select coalesce(nullif(btrim(o.full_name), ''), 'Ironlog')
+  select coalesce(nullif(btrim(o.full_name), ''), 'Omes')
   from public.profiles o where o.is_admin order by o.created_at limit 1;
 $$;
 
@@ -691,6 +691,32 @@ $$;
 ALTER FUNCTION "public"."delete_my_account"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."fill_message_report"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  m record;
+begin
+  select trainee_id, sender_id, body into m from public.coach_messages where id = new.message_id;
+  if not found then
+    raise exception 'message not found' using errcode = '42501';
+  end if;
+  new.trainee_id := m.trainee_id;
+  new.sender_id := m.sender_id;
+  new.message_body := m.body;
+  -- Names are copied here because the owner cannot read a coach's profile
+  -- row through the normal rules.
+  select coalesce(nullif(full_name, ''), email) into new.reporter_name from public.profiles where id = new.reporter_id;
+  select coalesce(nullif(full_name, ''), email) into new.sender_name from public.profiles where id = m.sender_id;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."fill_message_report"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."generate_recovery_codes"() RETURNS "text"[]
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
@@ -727,6 +753,31 @@ $$;
 
 
 ALTER FUNCTION "public"."generate_recovery_codes"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."guard_coach_meals"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  if auth.uid() is null or current_user not in ('authenticated', 'anon') then
+    return coalesce(new, old);
+  end if;
+  if tg_op = 'DELETE' then
+    if old.by_coach and not public.can_coach(old.user_id) then
+      raise exception 'Only the coach can remove a coach meal' using errcode = '42501';
+    end if;
+    return old;
+  end if;
+  if (new.by_coach or (tg_op = 'UPDATE' and old.by_coach)) and not public.can_coach(new.user_id) then
+    raise exception 'Only the coach can set or change a coach meal' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."guard_coach_meals"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."guard_session_coach_fields"() RETURNS "trigger"
@@ -961,7 +1012,8 @@ CREATE OR REPLACE FUNCTION "public"."messages_allowed"("p_trainee" "uuid") RETUR
   -- Only answers for the trainee or their coach; anyone else gets true (the
   -- other insert policies still decide), so the flag never leaks.
   select not ((auth.uid() = p_trainee or public.can_coach(p_trainee))
-    and coalesce((select messages_off from public.trainee_settings where user_id = p_trainee), false));
+    and (coalesce((select messages_off from public.trainee_settings where user_id = p_trainee), false)
+         or exists (select 1 from public.message_blocks where trainee_id = p_trainee)));
 $$;
 
 
@@ -1059,6 +1111,38 @@ $$;
 
 
 ALTER FUNCTION "public"."notify_coach_pr"("trainee" "uuid", "detail" "text", "detail_he" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."notify_message_report"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  snippet text := left(coalesce(new.message_body, ''), 200);
+begin
+  begin
+    if public.owner_lang() = 'he' then
+      perform public.send_admin_email(
+        'דיווח על הודעה ב-Omes',
+        '<p dir="rtl">התקבל דיווח על הודעה. יש לבדוק אותו באפליקציה, במסך האנשים.</p><blockquote dir="auto">' || public.html_escape(snippet) || '</blockquote>'
+      );
+      perform public.send_admin_push('דיווח על הודעה', snippet);
+    else
+      perform public.send_admin_email(
+        'A message was reported in Omes',
+        '<p>A message was reported. Review it in the app, on the People screen.</p><blockquote>' || public.html_escape(snippet) || '</blockquote>'
+      );
+      perform public.send_admin_push('Message reported', snippet);
+    end if;
+  exception when others then
+    raise warning 'message report alert failed: %', sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."notify_message_report"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."nutrition_allowed"() RETURNS boolean
@@ -1213,7 +1297,7 @@ begin
   end if;
   if tg_op = 'INSERT' then
     new.is_admin := false;
-    new.nutrition_enabled := false;
+    new.nutrition_enabled := true;
     new.is_coach := false;
     new.coach_id := null;
     new.coach_frozen := false;
@@ -1294,6 +1378,25 @@ $$;
 
 
 ALTER FUNCTION "public"."protect_admin_flag"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."public_coach_banners"() RETURNS TABLE("link_name" "text", "name" "text", "color" "text")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select cs.link_name,
+         coalesce(nullif(btrim(cs.brand_name), ''), nullif(btrim(p.full_name), '')),
+         cs.brand_color
+  from public.coach_settings cs
+  join public.profiles p on p.id = cs.coach_id
+  where cs.link_name is not null
+    and (p.is_admin or p.is_coach)
+    and not coalesce(p.coach_frozen, false)
+    and p.removed_at is null;
+$$;
+
+
+ALTER FUNCTION "public"."public_coach_banners"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."record_invite"("p_email" "text") RETURNS "void"
@@ -1509,7 +1612,7 @@ begin
           else public.owner_gets_alerts(trainee_id) end;
     if pending = 0 then return; end if;
     perform send_admin_push(
-      'Ironlog: ' || case when pending = 1 then 'משימה חדשה אחת' else pending || ' משימות חדשות' end,
+      'Omes: ' || case when pending = 1 then 'משימה חדשה אחת' else pending || ' משימות חדשות' end,
       case when pending = 1 then 'יש דבר חדש אחד שדורש תשומת לב.' else 'יש ' || pending || ' דברים חדשים שדורשים תשומת לב.' end || ' פתחו את מסך המתאמנים.'
     );
     update coach_tasks set notified_at = now() where done_at is null and notified_at is null
@@ -1619,7 +1722,7 @@ begin
           'Content-Type', 'application/json'
         ),
         body := jsonb_build_object(
-          'from', 'Ironlog <onboarding@resend.dev>',
+          'from', 'Omes <onboarding@resend.dev>',
           'to', admin_row.email,
           'subject', p_subject,
           'html', p_html
@@ -1886,6 +1989,21 @@ $$;
 ALTER FUNCTION "public"."set_removed"("p_person" "uuid", "p_removed" boolean) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."touch_program_template"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  new.updated_at := now();
+  new.coach_id := old.coach_id;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."touch_program_template"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."use_recovery_code"("code" "text") RETURNS boolean
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
@@ -2115,6 +2233,8 @@ CREATE TABLE IF NOT EXISTS "public"."coach_settings" (
     "brand_logo" "text",
     "attention_off" "uuid"[] DEFAULT '{}'::"uuid"[] NOT NULL,
     "priority" "uuid"[] DEFAULT '{}'::"uuid"[] NOT NULL,
+    "link_name" "text",
+    CONSTRAINT "coach_link_name_format" CHECK ((("link_name" IS NULL) OR ("link_name" ~ '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$'::"text"))),
     CONSTRAINT "coach_settings_brand_check" CHECK (((("brand_name" IS NULL) OR (("char_length"("brand_name") >= 1) AND ("char_length"("brand_name") <= 40))) AND (("brand_color" IS NULL) OR ("brand_color" = ANY (ARRAY['ember'::"text", 'red'::"text", 'gold'::"text", 'lime'::"text", 'green'::"text", 'mint'::"text", 'teal'::"text", 'sky'::"text", 'royal'::"text", 'navy'::"text", 'violet'::"text", 'purple'::"text", 'pink'::"text", 'grey'::"text", 'mono'::"text"])) OR ("brand_color" ~ '^#[0-9A-Fa-f]{6}$'::"text")) AND (("brand_logo" IS NULL) OR (("brand_logo" ~ '^data:image/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$'::"text") AND ("char_length"("brand_logo") < 120000))))),
     CONSTRAINT "coach_settings_checkin_check" CHECK ("public"."valid_checkin_questions"("checkin_questions")),
     CONSTRAINT "coach_settings_extras_check" CHECK (("public"."valid_snippets"("snippets") AND (("invite_text" IS NULL) OR ("char_length"("invite_text") <= 1000)))),
@@ -2239,13 +2359,20 @@ CREATE TABLE IF NOT EXISTS "public"."food_logs" (
     "fat" numeric DEFAULT 0 NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "fiber" numeric,
+    "saved_meal_id" "uuid",
+    "sugar" numeric,
+    "sat_fat" numeric,
+    "sodium" numeric,
     CONSTRAINT "food_logs_carbs_check" CHECK (("carbs" >= (0)::numeric)),
     CONSTRAINT "food_logs_fat_check" CHECK (("fat" >= (0)::numeric)),
     CONSTRAINT "food_logs_fiber_check" CHECK (("fiber" >= (0)::numeric)),
     CONSTRAINT "food_logs_grams_check" CHECK (("grams" > (0)::numeric)),
     CONSTRAINT "food_logs_kcal_check" CHECK (("kcal" >= (0)::numeric)),
     CONSTRAINT "food_logs_meal_check" CHECK (("meal" = ANY (ARRAY['breakfast'::"text", 'lunch'::"text", 'dinner'::"text", 'snack'::"text", 'snack2'::"text", 'snack3'::"text"]))),
-    CONSTRAINT "food_logs_protein_check" CHECK (("protein" >= (0)::numeric))
+    CONSTRAINT "food_logs_protein_check" CHECK (("protein" >= (0)::numeric)),
+    CONSTRAINT "food_logs_sat_fat_check" CHECK (("sat_fat" >= (0)::numeric)),
+    CONSTRAINT "food_logs_sodium_check" CHECK (("sodium" >= (0)::numeric)),
+    CONSTRAINT "food_logs_sugar_check" CHECK (("sugar" >= (0)::numeric))
 );
 
 
@@ -2271,6 +2398,9 @@ CREATE TABLE IF NOT EXISTS "public"."foods" (
     "label_photo_path" "text",
     "created_by" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "sugar" numeric,
+    "sat_fat" numeric,
+    "sodium" numeric,
     CONSTRAINT "foods_barcode_check" CHECK (("barcode" ~ '^[0-9]{8,14}$'::"text")),
     CONSTRAINT "foods_carbs_check" CHECK ((("carbs" >= (0)::numeric) AND ("carbs" <= (100)::numeric))),
     CONSTRAINT "foods_check" CHECK ((COALESCE("name_he", "name_en") IS NOT NULL)),
@@ -2278,7 +2408,10 @@ CREATE TABLE IF NOT EXISTS "public"."foods" (
     CONSTRAINT "foods_fiber_check" CHECK ((("fiber" >= (0)::numeric) AND ("fiber" <= (100)::numeric))),
     CONSTRAINT "foods_kcal_check" CHECK ((("kcal" >= (0)::numeric) AND ("kcal" <= (900)::numeric))),
     CONSTRAINT "foods_protein_check" CHECK ((("protein" >= (0)::numeric) AND ("protein" <= (100)::numeric))),
-    CONSTRAINT "foods_source_check" CHECK (("source" = ANY (ARRAY['moh'::"text", 'usda'::"text", 'off'::"text", 'user'::"text", 'coach'::"text"])))
+    CONSTRAINT "foods_sat_fat_check" CHECK ((("sat_fat" >= (0)::numeric) AND ("sat_fat" <= (100)::numeric))),
+    CONSTRAINT "foods_sodium_check" CHECK ((("sodium" >= (0)::numeric) AND ("sodium" <= (40000)::numeric))),
+    CONSTRAINT "foods_source_check" CHECK (("source" = ANY (ARRAY['moh'::"text", 'usda'::"text", 'off'::"text", 'user'::"text", 'coach'::"text"]))),
+    CONSTRAINT "foods_sugar_check" CHECK ((("sugar" >= (0)::numeric) AND ("sugar" <= (100)::numeric)))
 );
 
 
@@ -2342,6 +2475,34 @@ CREATE TABLE IF NOT EXISTS "public"."measurement_types" (
 
 
 ALTER TABLE "public"."measurement_types" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."message_blocks" (
+    "trainee_id" "uuid" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."message_blocks" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."message_reports" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "reporter_id" "uuid" DEFAULT "auth"."uid"(),
+    "message_id" "uuid",
+    "trainee_id" "uuid",
+    "sender_id" "uuid",
+    "message_body" "text",
+    "reporter_name" "text",
+    "sender_name" "text",
+    "reason" "text",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "reviewed_at" timestamp with time zone,
+    CONSTRAINT "message_reports_reason_check" CHECK ((("reason" IS NULL) OR ("length"("reason") <= 500)))
+);
+
+
+ALTER TABLE "public"."message_reports" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."mfa_recovery_attempts" (
@@ -2410,7 +2571,7 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "inactivity_alert_days" integer DEFAULT 5 NOT NULL,
     "dashboard_style" "text" DEFAULT 'cards'::"text" NOT NULL,
-    "nutrition_enabled" boolean DEFAULT false NOT NULL,
+    "nutrition_enabled" boolean DEFAULT true NOT NULL,
     "main_gym_name" "text",
     "is_coach" boolean DEFAULT false NOT NULL,
     "coach_id" "uuid",
@@ -2425,6 +2586,38 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
 
 
 ALTER TABLE "public"."profiles" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."program_assignments" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "template_id" "uuid" NOT NULL,
+    "trainee_id" "uuid" NOT NULL,
+    "assigned_by" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "replaced_plan" boolean DEFAULT true NOT NULL,
+    "assigned_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."program_assignments" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."program_templates" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "coach_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "name" "text" NOT NULL,
+    "notes" "text" DEFAULT ''::"text" NOT NULL,
+    "routine_ids" "uuid"[] DEFAULT '{}'::"uuid"[] NOT NULL,
+    "schedule" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "program_templates_name_check" CHECK ((("length"("btrim"("name")) >= 1) AND ("length"("btrim"("name")) <= 80))),
+    CONSTRAINT "program_templates_notes_check" CHECK (("length"("notes") <= 1000)),
+    CONSTRAINT "program_templates_routine_ids_check" CHECK (("cardinality"("routine_ids") <= 21)),
+    CONSTRAINT "program_templates_schedule_check" CHECK ((("jsonb_typeof"("schedule") = 'array'::"text") AND ("jsonb_array_length"("schedule") <= 21)))
+);
+
+
+ALTER TABLE "public"."program_templates" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."progress_photos" (
@@ -2496,7 +2689,10 @@ CREATE TABLE IF NOT EXISTS "public"."saved_meals" (
     "user_id" "uuid" NOT NULL,
     "name" "text" NOT NULL,
     "items" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "by_coach" boolean DEFAULT false NOT NULL,
+    "meal" "text",
+    CONSTRAINT "saved_meals_meal_check" CHECK ((("meal" IS NULL) OR ("meal" = ANY (ARRAY['breakfast'::"text", 'lunch'::"text", 'dinner'::"text", 'snack'::"text", 'snack2'::"text", 'snack3'::"text"]))))
 );
 
 
@@ -2717,6 +2913,16 @@ ALTER TABLE ONLY "public"."measurement_types"
 
 
 
+ALTER TABLE ONLY "public"."message_blocks"
+    ADD CONSTRAINT "message_blocks_pkey" PRIMARY KEY ("trainee_id");
+
+
+
+ALTER TABLE ONLY "public"."message_reports"
+    ADD CONSTRAINT "message_reports_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."mfa_recovery_attempts"
     ADD CONSTRAINT "mfa_recovery_attempts_pkey" PRIMARY KEY ("id");
 
@@ -2734,6 +2940,16 @@ ALTER TABLE ONLY "public"."nutrition_targets"
 
 ALTER TABLE ONLY "public"."profiles"
     ADD CONSTRAINT "profiles_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."program_assignments"
+    ADD CONSTRAINT "program_assignments_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."program_templates"
+    ADD CONSTRAINT "program_templates_pkey" PRIMARY KEY ("id");
 
 
 
@@ -2840,6 +3056,10 @@ CREATE INDEX "coach_notes_trainee_idx" ON "public"."coach_notes" USING "btree" (
 
 
 
+CREATE UNIQUE INDEX "coach_settings_link_name_key" ON "public"."coach_settings" USING "btree" ("link_name") WHERE ("link_name" IS NOT NULL);
+
+
+
 CREATE INDEX "coach_tasks_coach_idx" ON "public"."coach_tasks" USING "btree" ("coach_id");
 
 
@@ -2884,6 +3104,10 @@ CREATE INDEX "measurement_types_coach" ON "public"."measurement_types" USING "bt
 
 
 
+CREATE UNIQUE INDEX "message_reports_one_per_reporter" ON "public"."message_reports" USING "btree" ("reporter_id", "message_id");
+
+
+
 CREATE INDEX "mfa_recovery_attempts_user_idx" ON "public"."mfa_recovery_attempts" USING "btree" ("user_id", "created_at");
 
 
@@ -2896,6 +3120,18 @@ CREATE INDEX "profiles_coach_id_idx" ON "public"."profiles" USING "btree" ("coac
 
 
 
+CREATE INDEX "program_assignments_template_idx" ON "public"."program_assignments" USING "btree" ("template_id", "assigned_at" DESC);
+
+
+
+CREATE INDEX "program_assignments_trainee_idx" ON "public"."program_assignments" USING "btree" ("trainee_id", "assigned_at" DESC);
+
+
+
+CREATE INDEX "program_templates_coach_idx" ON "public"."program_templates" USING "btree" ("coach_id", "created_at" DESC);
+
+
+
 CREATE INDEX "progress_photos_user_idx" ON "public"."progress_photos" USING "btree" ("user_id", "taken_on" DESC);
 
 
@@ -2905,6 +3141,10 @@ CREATE INDEX "push_subscriptions_rest_due" ON "public"."push_subscriptions" USIN
 
 
 CREATE INDEX "routines_user_idx" ON "public"."routines" USING "btree" ("user_id");
+
+
+
+CREATE INDEX "saved_meals_user_id" ON "public"."saved_meals" USING "btree" ("user_id");
 
 
 
@@ -2921,6 +3161,10 @@ CREATE INDEX "water_logs_user_date" ON "public"."water_logs" USING "btree" ("use
 
 
 CREATE INDEX "weekly_schedule_user_idx" ON "public"."weekly_schedule" USING "btree" ("user_id");
+
+
+
+CREATE OR REPLACE TRIGGER "guard_coach_meals" BEFORE INSERT OR DELETE OR UPDATE ON "public"."saved_meals" FOR EACH ROW EXECUTE FUNCTION "public"."guard_coach_meals"();
 
 
 
@@ -2976,11 +3220,23 @@ CREATE OR REPLACE TRIGGER "trg_coach_task_skip_removed" BEFORE INSERT ON "public
 
 
 
+CREATE OR REPLACE TRIGGER "trg_fill_message_report" BEFORE INSERT ON "public"."message_reports" FOR EACH ROW EXECUTE FUNCTION "public"."fill_message_report"();
+
+
+
 CREATE OR REPLACE TRIGGER "trg_guard_session_coach_fields" BEFORE INSERT OR UPDATE ON "public"."sessions" FOR EACH ROW EXECUTE FUNCTION "public"."guard_session_coach_fields"();
 
 
 
 CREATE OR REPLACE TRIGGER "trg_limit_error_logs" BEFORE INSERT ON "public"."error_logs" FOR EACH ROW EXECUTE FUNCTION "public"."limit_error_logs"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_notify_message_report" AFTER INSERT ON "public"."message_reports" FOR EACH ROW EXECUTE FUNCTION "public"."notify_message_report"();
+
+
+
+CREATE OR REPLACE TRIGGER "trg_touch_program_template" BEFORE UPDATE ON "public"."program_templates" FOR EACH ROW EXECUTE FUNCTION "public"."touch_program_template"();
 
 
 
@@ -3084,6 +3340,11 @@ ALTER TABLE ONLY "public"."food_logs"
 
 
 ALTER TABLE ONLY "public"."food_logs"
+    ADD CONSTRAINT "food_logs_saved_meal_id_fkey" FOREIGN KEY ("saved_meal_id") REFERENCES "public"."saved_meals"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."food_logs"
     ADD CONSTRAINT "food_logs_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
@@ -3105,6 +3366,21 @@ ALTER TABLE ONLY "public"."measurement_settings"
 
 ALTER TABLE ONLY "public"."measurement_types"
     ADD CONSTRAINT "measurement_types_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."profiles"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."message_blocks"
+    ADD CONSTRAINT "message_blocks_trainee_id_fkey" FOREIGN KEY ("trainee_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."message_reports"
+    ADD CONSTRAINT "message_reports_message_id_fkey" FOREIGN KEY ("message_id") REFERENCES "public"."coach_messages"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."message_reports"
+    ADD CONSTRAINT "message_reports_reporter_id_fkey" FOREIGN KEY ("reporter_id") REFERENCES "auth"."users"("id") ON DELETE SET NULL;
 
 
 
@@ -3135,6 +3411,26 @@ ALTER TABLE ONLY "public"."profiles"
 
 ALTER TABLE ONLY "public"."profiles"
     ADD CONSTRAINT "profiles_removed_by_fkey" FOREIGN KEY ("removed_by") REFERENCES "public"."profiles"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."program_assignments"
+    ADD CONSTRAINT "program_assignments_assigned_by_fkey" FOREIGN KEY ("assigned_by") REFERENCES "public"."profiles"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."program_assignments"
+    ADD CONSTRAINT "program_assignments_template_id_fkey" FOREIGN KEY ("template_id") REFERENCES "public"."program_templates"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."program_assignments"
+    ADD CONSTRAINT "program_assignments_trainee_id_fkey" FOREIGN KEY ("trainee_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."program_templates"
+    ADD CONSTRAINT "program_templates_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."profiles"("id") ON DELETE CASCADE;
 
 
 
@@ -3290,7 +3586,25 @@ ALTER TABLE "public"."coach_settings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."coach_tasks" ENABLE ROW LEVEL SECURITY;
 
 
+CREATE POLICY "coaches delete own assignments" ON "public"."program_assignments" FOR DELETE TO "authenticated" USING ((("assigned_by" = "auth"."uid"()) AND "public"."is_coach"()));
+
+
+
 CREATE POLICY "coaches manage own invites" ON "public"."signup_invites" TO "authenticated" USING (("public"."is_coach"() AND ("invited_by" = "auth"."uid"()))) WITH CHECK (("public"."is_coach"() AND ("invited_by" = "auth"."uid"())));
+
+
+
+CREATE POLICY "coaches manage own programs" ON "public"."program_templates" TO "authenticated" USING ((("coach_id" = "auth"."uid"()) AND "public"."is_coach"())) WITH CHECK ((("coach_id" = "auth"."uid"()) AND "public"."is_coach"()));
+
+
+
+CREATE POLICY "coaches read own assignments" ON "public"."program_assignments" FOR SELECT TO "authenticated" USING ((("assigned_by" = "auth"."uid"()) AND "public"."is_coach"()));
+
+
+
+CREATE POLICY "coaches record assignments" ON "public"."program_assignments" FOR INSERT TO "authenticated" WITH CHECK ((("assigned_by" = "auth"."uid"()) AND "public"."can_coach"("trainee_id") AND (EXISTS ( SELECT 1
+   FROM "public"."program_templates" "pt"
+  WHERE (("pt"."id" = "program_assignments"."template_id") AND ("pt"."coach_id" = "auth"."uid"()))))));
 
 
 
@@ -3328,7 +3642,7 @@ CREATE POLICY "foods insert" ON "public"."foods" FOR INSERT TO "authenticated" W
 
 
 
-CREATE POLICY "foods readable" ON "public"."foods" FOR SELECT TO "authenticated" USING (("public"."nutrition_allowed"() AND ("verified" OR ("source" = ANY (ARRAY['moh'::"text", 'usda'::"text", 'off'::"text"])) OR ("created_by" = "auth"."uid"()) OR "public"."is_admin"() OR "public"."can_coach"("created_by"))));
+CREATE POLICY "foods readable" ON "public"."foods" FOR SELECT TO "authenticated" USING ((( SELECT "public"."nutrition_allowed"() AS "nutrition_allowed") AND ("verified" OR ("source" = ANY (ARRAY['moh'::"text", 'usda'::"text", 'off'::"text"])) OR ("created_by" = ( SELECT "auth"."uid"() AS "uid")) OR ( SELECT "public"."is_admin"() AS "is_admin") OR "public"."can_coach"("created_by"))));
 
 
 
@@ -3354,6 +3668,12 @@ ALTER TABLE "public"."measurement_settings" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."measurement_types" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."message_blocks" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."message_reports" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "messages switched off" ON "public"."coach_messages" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ("public"."messages_allowed"("trainee_id"));
@@ -3481,7 +3801,21 @@ CREATE POLICY "own water logs or admin" ON "public"."water_logs" TO "authenticat
 
 
 
+CREATE POLICY "owner marks reports reviewed" ON "public"."message_reports" FOR UPDATE TO "authenticated" USING ("public"."is_admin"()) WITH CHECK ("public"."is_admin"());
+
+
+
+CREATE POLICY "owner reads all reports" ON "public"."message_reports" FOR SELECT TO "authenticated" USING ("public"."is_admin"());
+
+
+
 ALTER TABLE "public"."profiles" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."program_assignments" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."program_templates" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."progress_photos" ENABLE ROW LEVEL SECURITY;
@@ -3491,6 +3825,14 @@ ALTER TABLE "public"."push_config" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."push_subscriptions" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "read block on my thread" ON "public"."message_blocks" FOR SELECT TO "authenticated" USING ((("trainee_id" = "auth"."uid"()) OR "public"."can_coach"("trainee_id")));
+
+
+
+CREATE POLICY "read my own reports" ON "public"."message_reports" FOR SELECT TO "authenticated" USING (("reporter_id" = "auth"."uid"()));
+
 
 
 CREATE POLICY "read own or admin" ON "public"."consents" FOR SELECT USING ((("auth"."uid"() = "user_id") OR "public"."can_coach"("user_id")));
@@ -3613,6 +3955,14 @@ CREATE POLICY "removed people cannot add" ON "public"."profiles" AS RESTRICTIVE 
 
 
 
+CREATE POLICY "removed people cannot add" ON "public"."program_assignments" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
+
+
+
+CREATE POLICY "removed people cannot add" ON "public"."program_templates" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
+
+
+
 CREATE POLICY "removed people cannot add" ON "public"."progress_photos" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
 
 
@@ -3658,6 +4008,10 @@ CREATE POLICY "removed people cannot add" ON "public"."water_logs" AS RESTRICTIV
 
 
 CREATE POLICY "removed people cannot add" ON "public"."weekly_schedule" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
+
+
+
+CREATE POLICY "removed people cannot block" ON "public"."message_blocks" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
 
 
 
@@ -3749,6 +4103,10 @@ CREATE POLICY "removed people cannot change" ON "public"."profiles" AS RESTRICTI
 
 
 
+CREATE POLICY "removed people cannot change" ON "public"."program_templates" AS RESTRICTIVE FOR UPDATE TO "authenticated" USING ((NOT "public"."am_removed"())) WITH CHECK ((NOT "public"."am_removed"()));
+
+
+
 CREATE POLICY "removed people cannot change" ON "public"."progress_photos" AS RESTRICTIVE FOR UPDATE TO "authenticated" USING ((NOT "public"."am_removed"())) WITH CHECK ((NOT "public"."am_removed"()));
 
 
@@ -3797,6 +4155,16 @@ CREATE POLICY "removed people cannot change" ON "public"."weekly_schedule" AS RE
 
 
 
+CREATE POLICY "removed people cannot report" ON "public"."message_reports" AS RESTRICTIVE FOR INSERT TO "authenticated" WITH CHECK ((NOT "public"."am_removed"()));
+
+
+
+CREATE POLICY "report a message in my thread" ON "public"."message_reports" FOR INSERT TO "authenticated" WITH CHECK ((("reporter_id" = "auth"."uid"()) AND (EXISTS ( SELECT 1
+   FROM "public"."coach_messages" "m"
+  WHERE (("m"."id" = "message_reports"."message_id") AND ("m"."sender_id" <> "auth"."uid"()) AND (("m"."trainee_id" = "auth"."uid"()) OR "public"."can_coach"("m"."trainee_id")))))));
+
+
+
 ALTER TABLE "public"."routines" ENABLE ROW LEVEL SECURITY;
 
 
@@ -3807,6 +4175,14 @@ ALTER TABLE "public"."sessions" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."signup_invites" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "trainee blocks own thread" ON "public"."message_blocks" FOR INSERT TO "authenticated" WITH CHECK (("trainee_id" = "auth"."uid"()));
+
+
+
+CREATE POLICY "trainee unblocks own thread" ON "public"."message_blocks" FOR DELETE TO "authenticated" USING (("trainee_id" = "auth"."uid"()));
+
 
 
 ALTER TABLE "public"."trainee_settings" ENABLE ROW LEVEL SECURITY;
@@ -3860,11 +4236,27 @@ CREATE POLICY "two-step verification when enabled" ON "public"."global_exercises
 
 
 
+CREATE POLICY "two-step verification when enabled" ON "public"."message_blocks" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
+
+
+
+CREATE POLICY "two-step verification when enabled" ON "public"."message_reports" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
+
+
+
 CREATE POLICY "two-step verification when enabled" ON "public"."nutrition_targets" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
 
 
 
 CREATE POLICY "two-step verification when enabled" ON "public"."profiles" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
+
+
+
+CREATE POLICY "two-step verification when enabled" ON "public"."program_assignments" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
+
+
+
+CREATE POLICY "two-step verification when enabled" ON "public"."program_templates" AS RESTRICTIVE TO "authenticated" USING (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied")) WITH CHECK (( SELECT "public"."mfa_satisfied"() AS "mfa_satisfied"));
 
 
 
@@ -4241,6 +4633,11 @@ GRANT ALL ON FUNCTION "public"."delete_my_account"() TO "authenticated";
 
 
 
+REVOKE ALL ON FUNCTION "public"."fill_message_report"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."fill_message_report"() TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."generate_recovery_codes"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."generate_recovery_codes"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."generate_recovery_codes"() TO "service_role";
@@ -4335,6 +4732,13 @@ GRANT ALL ON FUNCTION "public"."gtrgm_union"("internal", "internal") TO "postgre
 GRANT ALL ON FUNCTION "public"."gtrgm_union"("internal", "internal") TO "anon";
 GRANT ALL ON FUNCTION "public"."gtrgm_union"("internal", "internal") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."gtrgm_union"("internal", "internal") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."guard_coach_meals"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."guard_coach_meals"() TO "anon";
+GRANT ALL ON FUNCTION "public"."guard_coach_meals"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."guard_coach_meals"() TO "service_role";
 
 
 
@@ -4440,6 +4844,11 @@ GRANT ALL ON FUNCTION "public"."notify_coach_pr"("trainee" "uuid", "detail" "tex
 
 
 
+REVOKE ALL ON FUNCTION "public"."notify_message_report"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."notify_message_report"() TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."nutrition_allowed"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."nutrition_allowed"() TO "service_role";
 GRANT ALL ON FUNCTION "public"."nutrition_allowed"() TO "authenticated";
@@ -4474,6 +4883,13 @@ GRANT ALL ON FUNCTION "public"."photos_allowed"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."protect_admin_flag"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."protect_admin_flag"() TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."public_coach_banners"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."public_coach_banners"() TO "anon";
+GRANT ALL ON FUNCTION "public"."public_coach_banners"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."public_coach_banners"() TO "service_role";
 
 
 
@@ -4640,6 +5056,12 @@ GRANT ALL ON FUNCTION "public"."strict_word_similarity_op"("text", "text") TO "p
 GRANT ALL ON FUNCTION "public"."strict_word_similarity_op"("text", "text") TO "anon";
 GRANT ALL ON FUNCTION "public"."strict_word_similarity_op"("text", "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."strict_word_similarity_op"("text", "text") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."touch_program_template"() TO "anon";
+GRANT ALL ON FUNCTION "public"."touch_program_template"() TO "authenticated";
+GRANT ALL ON FUNCTION "public"."touch_program_template"() TO "service_role";
 
 
 
@@ -4824,6 +5246,20 @@ GRANT ALL ON TABLE "public"."measurement_types" TO "service_role";
 
 
 
+GRANT ALL ON TABLE "public"."message_blocks" TO "service_role";
+GRANT SELECT,INSERT,DELETE ON TABLE "public"."message_blocks" TO "authenticated";
+
+
+
+GRANT ALL ON TABLE "public"."message_reports" TO "service_role";
+GRANT SELECT,INSERT ON TABLE "public"."message_reports" TO "authenticated";
+
+
+
+GRANT UPDATE("reviewed_at") ON TABLE "public"."message_reports" TO "authenticated";
+
+
+
 GRANT ALL ON TABLE "public"."mfa_recovery_attempts" TO "service_role";
 
 
@@ -4844,6 +5280,16 @@ GRANT ALL ON TABLE "public"."nutrition_targets" TO "service_role";
 
 GRANT ALL ON TABLE "public"."profiles" TO "authenticated";
 GRANT ALL ON TABLE "public"."profiles" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."program_assignments" TO "authenticated";
+GRANT ALL ON TABLE "public"."program_assignments" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."program_templates" TO "authenticated";
+GRANT ALL ON TABLE "public"."program_templates" TO "service_role";
 
 
 
