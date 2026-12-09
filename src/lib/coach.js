@@ -30,7 +30,7 @@ export async function fetchRoster(today = toLocalISODate()) {
   const rows = check(await supabase.rpc('coach_roster', { p_today: today })) || []
   // Who has been removed from the app (only people this coach may see come
   // back). Before the SQL is run the column doesn't exist: nobody is removed.
-  const { data, error } = await supabase.from('profiles').select('id').not('removed_at', 'is', null)
+  const { data, error } = await readAll(() => supabase.from('profiles').select('id').not('removed_at', 'is', null))
   if (error) return rows
   const removed = new Set((data || []).map((r) => r.id))
   return rows.map((r) => ({ ...r, removed: removed.has(r.id) }))
