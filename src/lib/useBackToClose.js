@@ -15,6 +15,7 @@ const marked = () => !!window.history.state?.[KEY]
 const mark = () => window.history.pushState({ ...(window.history.state || {}), [KEY]: true }, '')
 
 let active = 0
+let stepping = false
 
 export function useBackToClose(open, onBack) {
   const cb = useRef(onBack)
@@ -23,8 +24,12 @@ export function useBackToClose(open, onBack) {
   // An entry left over from a sheet that is gone (the page was reloaded with
   // the sheet open, or Back came from a page opened out of it) is stepped
   // over once, so it never costs a pointless extra Back.
+  // (`stepping` keeps a development double-run of this effect to one step.)
   useEffect(() => {
-    if (!open && active === 0 && marked()) window.history.back()
+    if (open || active !== 0 || !marked() || stepping) return
+    stepping = true
+    window.addEventListener('popstate', () => { stepping = false }, { once: true })
+    window.history.back()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
