@@ -185,7 +185,7 @@ export default function RoutineList() {
         ))}
       </div>
 
-      <Link to="/workout/freestyle" className="text-chalkdim text-sm inline-flex items-center gap-1.5 hover:text-chalk w-fit">
+      <Link to="/workout/freestyle" className="hit text-chalkdim text-sm inline-flex items-center gap-1.5 hover:text-chalk w-fit">
         <Dumbbell size={14} /> {t('routines.freestyleLink')}
       </Link>
 

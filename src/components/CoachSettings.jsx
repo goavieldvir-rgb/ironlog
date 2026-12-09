@@ -111,11 +111,23 @@ export default function CoachSettings() {
 
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
-      <div>
-        <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
-        <h1 className="text-3xl">{t('people.title')}</h1>
-      </div>
-      <CoachTabs active="settings" />
+      {section ? (
+        // A sub-page is its own page: one back link and its name once, as the title.
+        <div>
+          <Link to="/coach-settings" className="hit eyebrow inline-flex items-center gap-1 mb-1">
+            <BackChevron size={14} /> {t('coachTabs.backToSettings')}
+          </Link>
+          <h1 className="text-3xl">{t(SECTION_TITLE[section])}</h1>
+        </div>
+      ) : (
+        <>
+          <div>
+            <div className="eyebrow mb-1">{t(isOwner ? 'people.admin' : 'people.coachBadge')}</div>
+            <h1 className="text-3xl">{t('people.title')}</h1>
+          </div>
+          <CoachTabs active="settings" />
+        </>
+      )}
 
       {!section && (
         <>
@@ -138,15 +150,6 @@ export default function CoachSettings() {
             </HubGroup>
           )}
         </>
-      )}
-
-      {section && (
-        <div>
-          <Link to="/coach-settings" className="eyebrow inline-flex items-center gap-1 mb-1">
-            <BackChevron size={14} /> {t('coachTabs.backToSettings')}
-          </Link>
-          <h2 className="text-xl">{t(SECTION_TITLE[section])}</h2>
-        </div>
       )}
 
       {section === 'clients' && (
@@ -281,8 +284,7 @@ export default function CoachSettings() {
           {state.prefsAvailable && !state.extrasAvailable && <p className="text-sm text-accent">{t('coachSettings.extrasNotReady')}</p>}
           <fieldset disabled={!state.extrasAvailable} className="flex flex-col gap-5 disabled:opacity-60">
             <Card className="flex flex-col gap-3">
-              <h2 className="text-base text-chalk">{t('brand.title')}</h2>
-              <p className="text-xs text-chalkdim -mt-2">{t('brand.hint')}</p>
+              <p className="text-sm text-chalkdim">{t('brand.hint')}</p>
               {!state.brandAvailable ? (
                 <p className="text-xs text-accent">{t('brand.notReady')}</p>
               ) : (
@@ -444,7 +446,7 @@ export default function CoachSettings() {
         </>
       )}
 
-      {section === 'coaches' && isOwner && <CoachesCard onChanged={() => {}} />}
+      {section === 'coaches' && isOwner && <CoachesCard onChanged={() => {}} hideTitle />}
 
       {(section ? section !== 'coaches' : dirty) && (
         <div className="sticky bottom-24 lg:bottom-4 flex gap-2">

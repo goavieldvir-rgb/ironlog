@@ -451,11 +451,19 @@ export default function RoutineBuilder() {
                   <StickyNote size={12} /> {t('routines.addNote')}
                 </button>
               ) : (
-                <input
+                <textarea
+                  rows={2}
+                  ref={(el) => {
+                    if (el) {
+                      el.style.height = 'auto'
+                      el.style.height = `${el.scrollHeight}px`
+                    }
+                  }}
                   value={it.coachNote}
                   onChange={(e) => updateItem(i, { coachNote: e.target.value })}
+                  onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                   maxLength={140}
-                  className="w-full text-sm"
+                  className="w-full text-sm resize-none overflow-hidden"
                   placeholder={t('routines.coachNotePlaceholder')}
                   aria-label={t('routines.coachNoteLabel')}
                 />

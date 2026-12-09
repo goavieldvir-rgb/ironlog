@@ -20,6 +20,9 @@ export function FeedbackProvider({ children }) {
   const [dialog, setDialog] = useState(null)
   useScrollLock(!!dialog)
   const [toasts, setToasts] = useState([])
+  const toastsRef = useRef(toasts)
+  toastsRef.current = toasts
+  const timersRef = useRef({})
   const resolverRef = useRef(null)
 
   const confirm = useCallback((opts) => {
@@ -46,10 +49,14 @@ export function FeedbackProvider({ children }) {
   // with an action stays up longer so there is time to reach it. Tone 'info'
   // is a neutral hint (no check mark).
   const toast = useCallback((message, tone = 'success', action) => {
-    const id = Math.random().toString(36).slice(2)
-    setToasts((prev) => [...prev, { id, message, tone, action }])
     // Errors stay up longer — they usually need reading, not just noticing.
-    setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), tone === 'error' || action ? 6000 : 2800)
+    const ms = tone === 'error' || action ? 6000 : 2800
+    // The same message already showing is not stacked again: its timer restarts.
+    const dup = !action && toastsRef.current.find((x) => x.message === message && x.tone === tone && !x.action)
+    const id = dup ? dup.id : Math.random().toString(36).slice(2)
+    if (dup) clearTimeout(timersRef.current[id])
+    else setToasts((prev) => [...prev, { id, message, tone, action }])
+    timersRef.current[id] = setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), ms)
   }, [])
 
   return (
@@ -95,7 +102,9 @@ export function FeedbackProvider({ children }) {
         {toasts.filter((x) => x.tone !== 'error').map((x) => (
           <div
             key={x.id}
-            className="flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none"
+            // A pill with a button (Undo) sits one row lower, clear of the
+            // page header, so it never covers a header button such as Finish.
+            className={`flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none ${x.action ? 'mt-14' : ''}`}
           >
             <span className={`grid place-items-center w-7 h-7 rounded-full shrink-0 ${x.tone === 'info' ? 'bg-chalkdim/15 text-chalkdim' : 'bg-good/15 text-good'}`}>
               {x.tone === 'info' ? <Info size={16} strokeWidth={2.5} /> : <Check size={16} strokeWidth={2.75} />}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import CoachTabs from './CoachTabs.jsx'
 import { Settings, Users, UserPlus, Copy, Check, Share, AlertTriangle, Search, Pin, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Pencil, Star, Layers } from 'lucide-react'
@@ -11,7 +11,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { Card, Badge, EmptyState, Button, Field, LoadError } from './ui.jsx'
 import { InfoTip } from './InfoTip.jsx'
-import { PageLoader } from './Loading.jsx'
+import { PeopleSkeleton } from './Skeletons.jsx'
 import CoachTasks from './CoachTasks.jsx'
 import { useCoachSettings, saveCoachSettings } from '../lib/coachSettings.js'
 import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './Tour.jsx'
@@ -234,10 +234,22 @@ export default function People() {
 
       {loadError && !rows.length && <LoadError onRetry={() => setReload((r) => r + 1)} />}
 
-      {loading && !rows.length && !loadError && <PageLoader />}
+      {loading && !rows.length && !loadError && <PeopleSkeleton tab={tab} />}
 
       {!loading && !loadError && trainees.length === 0 && (
-        <EmptyState title={t('people.emptyTitle')} body={t('people.emptyBody')} />
+        isOwner ? (
+          <EmptyState title={t('people.emptyTitle')} body={t('people.emptyBody')} />
+        ) : (
+          <EmptyState
+            title={t('people.emptyCoachTitle')}
+            body={t('people.emptyCoachBody')}
+            action={
+              <Button variant="brass" onClick={() => setInviting(true)}>
+                <UserPlus size={16} /> {t('people.inviteSomeone')}
+              </Button>
+            }
+          />
+        )
       )}
 
       {trainees.length > 0 && tab === 'today' && (
@@ -287,7 +299,7 @@ export default function People() {
               </label>
             )}
             <div className="flex items-center gap-2">
-              <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 min-w-0 flex-1">
+              <ScrollFade className="flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin -mx-1 px-1">
                 {views.map(([key, label]) => (
                   <button
                     key={key}
@@ -302,18 +314,20 @@ export default function People() {
                     {(key === 'all' || key === 'attention' || key === 'review') && <span className="num ms-1.5 opacity-70">{viewCounts[key]}</span>}
                   </button>
                 ))}
-              </div>
+              </ScrollFade>
               <button
                 type="button"
                 data-shot="edit-attention"
                 aria-pressed={editing}
+                aria-label={editing ? t('people.attentionDone') : t('people.attentionEdit')}
+                title={editing ? t('people.attentionDone') : t('people.attentionEdit')}
                 onClick={() => setEditing((e) => !e)}
-                className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium inline-flex items-center gap-1.5 ${
+                className={`press shrink-0 rounded-full min-w-9 px-0 sm:px-3 min-h-9 text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
                   editing ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
                 }`}
               >
                 {editing ? <Check size={14} /> : <Pencil size={14} />}
-                {editing ? t('people.attentionDone') : t('people.attentionEdit')}
+                <span className="hidden sm:inline">{editing ? t('people.attentionDone') : t('people.attentionEdit')}</span>
               </button>
             </div>
             {editing && (
@@ -353,7 +367,7 @@ export default function People() {
         </Card>
       )}
 
-      {inviting && <InviteModal onClose={() => setInviting(false)} t={t} />}
+      {inviting && <InviteModal onClose={() => setInviting(false)} t={t} atLimit={isOtherCoach && myLimit?.trainee_limit != null && myLimit.trainees >= myLimit.trainee_limit} />}
     </div>
   )
 }
@@ -392,9 +406,14 @@ export function coachNewSteps(t) {
   return [{ target: 'coach-settings', ...pick('settings') }, pick('setup')]
 }
 
+// Small buttons for the owner's Coaches card (the shared Button, a little
+// shorter than the usual 44px); the destructive ones get a soft red fill.
+const SMALL = '!min-h-10 !px-3 !text-sm'
+const SMALL_DANGER = '!bg-ironsoft'
+
 // Owner only: the independent coaches. Names, emails and how many trainees
 // they have, never the trainees themselves.
-export function CoachesCard({ onChanged }) {
+export function CoachesCard({ onChanged, hideTitle = false }) {
   const { t } = useLanguage()
   const { toast, confirm } = useFeedback()
   const [coaches, setCoaches] = useState(null)
@@ -483,7 +502,7 @@ export function CoachesCard({ onChanged }) {
   if (coaches == null) return null
   return (
     <Card className="flex flex-col gap-2">
-      <h2 className="text-lg">{t('people.coachesTitle')}</h2>
+      {!hideTitle && <h2 className="text-lg">{t('people.coachesTitle')}</h2>}
       {coaches.length === 0 && <p className="text-chalkdim text-sm">{t('people.coachesHint')}</p>}
       {coaches.map((c) => (
         <div key={c.id} className="flex flex-col gap-1 py-2 border-t border-line first-of-type:border-t-0">
@@ -497,7 +516,7 @@ export function CoachesCard({ onChanged }) {
             {c.trainee_limit != null ? t('people.coachTraineesOf')(c.trainees || 0, c.trainee_limit) : t('people.coachTrainees')(c.trainees || 0)}
           </p>
           {editing?.id === c.id ? (
-            <div className="flex items-center gap-3 mt-1">
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
               <input
                 type="number"
                 min="0"
@@ -508,40 +527,82 @@ export function CoachesCard({ onChanged }) {
                 aria-label={t('people.limitLabel')}
                 onChange={(e) => setEditing({ id: c.id, value: e.target.value })}
               />
-              <button onClick={() => saveLimit(c)} className="text-sm text-brass">{t('people.limitSave')}</button>
-              <button onClick={() => setEditing(null)} className="text-sm text-chalkdim">{t('people.limitCancel')}</button>
+              <Button variant="brass" onClick={() => saveLimit(c)} className={SMALL}>{t('people.limitSave')}</Button>
+              <Button variant="ghost" onClick={() => setEditing(null)} className={SMALL}>{t('people.limitCancel')}</Button>
             </div>
           ) : (
-            <div className="flex gap-x-4 gap-y-1 flex-wrap mt-1">
+            <div className="flex gap-2 flex-wrap mt-1.5">
               {!c.removed && (
-                <button onClick={() => setEditing({ id: c.id, value: c.trainee_limit ?? '' })} className="text-sm text-chalkdim">
+                <Button variant="ghost" onClick={() => setEditing({ id: c.id, value: c.trainee_limit ?? '' })} className={SMALL}>
                   {t('people.limitButton')}
-                </button>
+                </Button>
               )}
               {c.frozen ? (
-                <button onClick={() => setFrozen(c, false)} className="text-sm text-chalkdim">
+                <Button variant="ghost" onClick={() => setFrozen(c, false)} className={SMALL}>
                   {t('people.unfreezeCoach')}
-                </button>
+                </Button>
               ) : (
                 c.trainees > 0 && (
-                  <button onClick={() => setFrozen(c, true)} className="text-sm text-chalkdim">
+                  <Button variant="danger" onClick={() => setFrozen(c, true)} className={`${SMALL} ${SMALL_DANGER}`}>
                     {t('people.freezeCoach')}
-                  </button>
+                  </Button>
                 )
               )}
-              <button onClick={() => setRemovedCoach(c, !c.removed)} className="text-sm text-chalkdim">
+              <Button variant={c.removed ? 'ghost' : 'danger'} onClick={() => setRemovedCoach(c, !c.removed)} className={`${SMALL} ${c.removed ? '' : SMALL_DANGER}`}>
                 {c.removed ? t('people.restore') : t('people.removeApp')}
-              </button>
+              </Button>
               {!c.trainees && (
-                <button onClick={() => remove(c)} className="text-sm text-chalkdim">
+                <Button variant="danger" onClick={() => remove(c)} className={`${SMALL} ${SMALL_DANGER}`}>
                   {t('people.removeCoach')}
-                </button>
+                </Button>
               )}
             </div>
           )}
         </div>
       ))}
     </Card>
+  )
+}
+
+// A row that scrolls sideways: a soft fade, from clear to the page colour,
+// on the edge(s) with more behind them. Shown only when the row really
+// overflows; works the same in right-to-left (the fades follow the text
+// direction).
+function ScrollFade({ className = '', children }) {
+  const ref = useRef(null)
+  const [edge, setEdge] = useState({ start: false, end: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth
+      const pos = Math.abs(el.scrollLeft)
+      const next = { start: max > 2 && pos > 2, end: max > 2 && pos < max - 2 }
+      setEdge((e) => (e.start === next.start && e.end === next.end ? e : next))
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null
+    if (ro) {
+      ro.observe(el)
+      ;[...el.children].forEach((c) => ro.observe(c))
+    }
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      ro?.disconnect()
+    }
+  })
+  const fade = 'pointer-events-none absolute inset-y-0 w-10 transition-opacity motion-reduce:transition-none'
+  return (
+    <div className="relative min-w-0 flex-1">
+      <div ref={ref} className={className}>
+        {children}
+      </div>
+      <span aria-hidden="true" className={`${fade} start-0 bg-gradient-to-l rtl:bg-gradient-to-r from-ink/0 to-ink ${edge.start ? 'opacity-100' : 'opacity-0'}`} />
+      <span aria-hidden="true" className={`${fade} end-0 bg-gradient-to-r rtl:bg-gradient-to-l from-ink/0 to-ink ${edge.end ? 'opacity-100' : 'opacity-0'}`} />
+    </div>
   )
 }
 
@@ -711,10 +772,10 @@ function TraineeRow({ p, today, t, editing, canEdit, onToggle, onPriority }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 min-w-0">
           {!editing && <PriorityStar p={p} t={t} />}
-          <p className="truncate min-w-0 font-medium">{name}</p>
-          {p.is_admin && <Badge>{t('people.adminBadge')}</Badge>}
-          {p.is_coach && <Badge>{t('people.coachBadge')}</Badge>}
-          {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
+          <p className="min-w-0 font-medium line-clamp-2 break-words">{name}</p>
+          {p.is_admin && <span className="shrink-0"><Badge>{t('people.adminBadge')}</Badge></span>}
+          {p.is_coach && <span className="shrink-0"><Badge>{t('people.coachBadge')}</Badge></span>}
+          {p.removed && <span className="shrink-0"><Badge>{t('people.removedBadge')}</Badge></span>}
           {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
         </div>
         <p className="text-xs text-chalkdim num mt-0.5">{stats.join(' · ')}</p>
@@ -733,7 +794,7 @@ function TraineeRow({ p, today, t, editing, canEdit, onToggle, onPriority }) {
         </div>
       ) : (
         <>
-          <WeekBars counts={p.week_counts} planned={p.planned_per_week} />
+          <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="hidden sm:flex h-7" />
           <ForwardChevron size={16} className="text-chalkdim shrink-0" />
         </>
       )}
@@ -749,7 +810,7 @@ function UnreadBadge({ n, t }) {
   )
 }
 
-function InviteModal({ onClose, t }) {
+function InviteModal({ onClose, t, atLimit = false }) {
   useScrollLock(true)
   const { toast } = useFeedback()
   const { profile } = useAdmin()
@@ -766,6 +827,11 @@ function InviteModal({ onClose, t }) {
   const [inviteLang, setInviteLang] = useState('he')
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedMessage, setCopiedMessage] = useState(false)
+  // What the server said when it refused (shown here, not as a toast over
+  // the Done button): 'limit' blocks the buttons, 'other' clears on a new email.
+  const [refused, setRefused] = useState(null)
+  const blocked = atLimit || refused === 'limit'
+  const notice = blocked ? t('people.limitReached') : refused === 'other' ? t('people.invitedByOther') : null
 
   const link = (() => {
     const base = window.location.origin + window.location.pathname
@@ -794,11 +860,11 @@ function InviteModal({ onClose, t }) {
     } catch (err) {
       console.error(err)
       if (String(err?.message || '').includes('INVITED_BY_OTHER_COACH')) {
-        toast(t('people.invitedByOther'), 'error')
+        setRefused('other')
         return false
       }
       if (String(err?.message || '').includes('COACH_LIMIT_REACHED')) {
-        toast(t('people.limitReached'), 'error')
+        setRefused('limit')
         return false
       }
       return true
@@ -806,6 +872,8 @@ function InviteModal({ onClose, t }) {
   }
 
   async function copy(text, setCopied) {
+    if (blocked) return
+    setRefused(null)
     if (!(await invite())) return
     try {
       await navigator.clipboard.writeText(text)
@@ -821,6 +889,8 @@ function InviteModal({ onClose, t }) {
   // copy-and-paste step. Only offered where the browser supports it.
   const canShare = typeof navigator !== 'undefined' && !!navigator.share
   async function share() {
+    if (blocked) return
+    setRefused(null)
     if (!(await invite())) return
     try {
       await navigator.share({ text: message })
@@ -840,6 +910,12 @@ function InviteModal({ onClose, t }) {
       <div className="card p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-2xl mb-1">{t('people.inviteModalTitle')}</h2>
         <p className="text-chalkdim text-sm mb-4">{t('people.inviteModalSubtitle')}</p>
+        {notice && (
+          <p role="alert" className="flex items-start gap-2 rounded-[12px] bg-ironsoft text-irontext text-sm px-3 py-2.5 mb-4">
+            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+            <span>{notice}</span>
+          </p>
+        )}
 
         <div className="flex flex-col gap-4">
           <Field label={t('people.theirName')}>
@@ -850,7 +926,7 @@ function InviteModal({ onClose, t }) {
               type="email"
               dir="ltr"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); if (refused === 'other') setRefused(null) }}
               placeholder={t('people.emailPlaceholder')}
             />
           </Field>
@@ -868,14 +944,14 @@ function InviteModal({ onClose, t }) {
           {ready && (
             <div className="flex flex-col gap-2 pt-2 border-t border-line">
               {canShare && (
-                <Button variant="brass" onClick={share}>
+                <Button variant="brass" onClick={share} disabled={blocked}>
                   <Share size={15} /> {t('people.shareInvite')}
                 </Button>
               )}
-              <Button variant="ghost" onClick={() => copy(link, setCopiedLink)}>
+              <Button variant="ghost" onClick={() => copy(link, setCopiedLink)} disabled={blocked}>
                 {copiedLink ? <Check size={15} /> : <Copy size={15} />} {copiedLink ? t('people.linkCopied') : t('people.copyInviteLink')}
               </Button>
-              <Button variant={canShare ? 'ghost' : 'brass'} onClick={() => copy(message, setCopiedMessage)}>
+              <Button variant={canShare ? 'ghost' : 'brass'} onClick={() => copy(message, setCopiedMessage)} disabled={blocked}>
                 {copiedMessage ? <Check size={15} /> : <Copy size={15} />}
                 {copiedMessage ? t('people.messageCopied') : t('people.copyReadyMessage')}
               </Button>

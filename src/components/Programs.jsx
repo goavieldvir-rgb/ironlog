@@ -111,7 +111,7 @@ export default function Programs() {
     <div className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
-          <Link to="/coach-settings" className="eyebrow inline-flex items-center gap-1 mb-2">
+          <Link to="/coach-settings" className="hit eyebrow inline-flex items-center gap-1 mb-2">
             <BackChevron size={14} /> {t('coachSettings.title')}
           </Link>
           <h1 className="text-3xl">{t('programs.title')}</h1>
@@ -262,7 +262,7 @@ function WeekGrid({ schedule, nameFor, t }) {
         return (
           <li key={day} className="flex items-baseline gap-3 py-1.5 border-b border-line/60 last:border-0">
             <span className="w-10 shrink-0 text-xs text-chalkdim">{t(`dashboard.dayShort${day}`)}</span>
-            <span className={`flex-1 min-w-0 text-sm break-words ${names.length ? 'text-chalk' : 'text-chalkdim/60'}`}>
+            <span className={`flex-1 min-w-0 text-sm break-words ${names.length ? 'text-chalk' : 'text-chalkdim'}`}>
               {names.length ? names.join(' · ') : t('dashboard.restDay')}
             </span>
           </li>
@@ -456,7 +456,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                 <li key={day} className="flex items-start gap-3 px-3 py-2 min-h-[52px] border-b border-line/60 last:border-0">
                   <span className="w-10 shrink-0 text-xs text-chalkdim pt-2.5">{t(`dashboard.dayShort${day}`)}</span>
                   <div className="flex-1 min-w-0 flex items-center gap-1.5 flex-wrap py-0.5">
-                    {placed.length === 0 && <span className="text-sm text-chalkdim/60 me-1">{t('dashboard.restDay')}</span>}
+                    {placed.length === 0 && <span className="text-sm text-chalkdim me-1">{t('dashboard.restDay')}</span>}
                     {placed.map((s) => (
                       <span key={s.slot} className="inline-flex items-center gap-1 rounded-full bg-surface2 ps-3 pe-1 min-h-8 text-sm max-w-full">
                         <span className="truncate">{routines.find((r) => r.id === s.routine_id)?.name}</span>

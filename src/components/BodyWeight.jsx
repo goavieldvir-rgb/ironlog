@@ -220,7 +220,8 @@ export default function BodyWeight() {
                   tickLine={false}
                   axisLine={false}
                   width={40}
-                  domain={['dataMin - 2', 'dataMax + 2']}
+                  domain={[(min) => Math.floor(min - 2), (max) => Math.ceil(max + 2)]}
+                  tickFormatter={(v) => String(round1(v))}
                 />
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
@@ -293,8 +294,7 @@ export default function BodyWeight() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="num text-chalk">
-                  {e.weight}
-                  {e.unit}
+                  <bdi dir="ltr">{e.weight}{e.unit}</bdi>
                 </span>
                 <button onClick={() => startEdit(e)} aria-label={t('common.edit')} className="text-chalkdim hover:text-chalk inline-flex items-center justify-center min-w-[44px] min-h-[44px]">
                   <Pencil size={14} />
@@ -343,7 +343,7 @@ export default function BodyWeight() {
 function Stat({ label, value }) {
   return (
     <Card className="flex flex-col items-center justify-center py-4 gap-1 text-center">
-      <span className="num text-2xl text-chalk leading-none">{value}</span>
+      <span className="num text-2xl text-chalk leading-none"><bdi dir="ltr">{value}</bdi></span>
       <span className="text-chalkdim text-xs">{label}</span>
     </Card>
   )

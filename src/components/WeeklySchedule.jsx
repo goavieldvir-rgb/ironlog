@@ -450,7 +450,7 @@ function CoachWeek({ t, today, weekDates, planLoading, hasRoutines, readOnly, ro
                   {t(`dashboard.dayShort${dow}`)}
                   <span className="block num text-[11px] text-chalkdim/70 font-normal">{Number(weekDates[dow].slice(8))}</span>
                 </span>
-                <span className={`flex-1 min-w-0 text-sm break-words ${list.length > 0 ? 'text-chalk' : 'text-chalkdim/70'}`}>{plan}</span>
+                <span className={`flex-1 min-w-0 text-sm break-words ${list.length > 0 ? 'text-chalk' : 'text-chalkdim'}`}>{plan}</span>
                 {logged && (
                   <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-chalkdim" title={t('dashboard.alreadyLogged')}>
                     <Check size={13} className="text-good" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
 import { Apple, GraduationCap, Undo2, UserX, UserCheck, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
@@ -14,7 +14,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { TERMS_VERSION } from '../legal/terms.js'
 import { Card, Badge, Button, Field, LoadError } from './ui.jsx'
-import { PageLoader } from './Loading.jsx'
+import { PersonDetailSkeleton } from './Skeletons.jsx'
 import ProgressPhotos from './ProgressPhotos.jsx'
 import { MessageThread } from './Messages.jsx'
 import { useMessagesAvailable } from '../lib/messages.js'
@@ -109,6 +109,20 @@ export default function PersonDetail() {
     })
   }, [isOwner])
 
+  // Keep the open tab in view in the sideways-scrolling strip: only the
+  // strip scrolls, never the page, and it works the same in right-to-left.
+  const tabsRef = useRef(null)
+  const haveData = !!data
+  useEffect(() => {
+    const box = tabsRef.current
+    const el = box?.querySelector('[aria-selected="true"]')
+    if (!box || !el) return
+    const b = el.getBoundingClientRect()
+    const c = box.getBoundingClientRect()
+    const delta = b.left + b.width / 2 - (c.left + c.width / 2)
+    if (Math.abs(delta) > 1) box.scrollBy({ left: delta, behavior: 'auto' })
+  }, [tab, haveData])
+
   const derived = useMemo(() => {
     if (!data) return null
     const scheduled = data.schedule.filter((s) => s.routine_id).length
@@ -152,7 +166,7 @@ export default function PersonDetail() {
 
   if (!isAdmin) return null
   if (loadError && !data) return <LoadError onRetry={() => setReload((r) => r + 1)} />
-  if (!data) return <PageLoader />
+  if (!data) return <PersonDetailSkeleton />
 
   const p = data.profile
   const name = p.full_name || p.email
@@ -291,7 +305,7 @@ export default function PersonDetail() {
     <div className="flex flex-col gap-5">
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-6">
         <div className="min-w-0">
-          <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 mb-2">
+          <Link to="/people?tab=clients" className="hit eyebrow inline-flex items-center gap-1 mb-2">
             <BackChevron size={14} /> {t('people.title')}
           </Link>
           <h1 className="text-3xl break-words">{name}</h1>
@@ -300,7 +314,7 @@ export default function PersonDetail() {
             {p.email}
           </p>
         </div>
-        <div className="flex gap-2 mt-4 lg:mt-0 flex-wrap shrink-0">
+        <div className="grid grid-cols-2 gap-2 mt-4 lg:mt-0 lg:flex lg:flex-wrap lg:shrink-0 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-auto">
           <Button variant="brass" onClick={() => openAccount('/')}>
             {t('person.openAccount')} <ForwardArrow size={15} />
           </Button>
@@ -329,14 +343,16 @@ export default function PersonDetail() {
             </Button>
           )}
           {isOwner && !p.is_admin && (
-            <Field label={t('people.coachOf')}>
-              <select value={p.coach_id || myProfile?.id || ''} onChange={(e) => changeCoach(e.target.value)}>
-                <option value={myProfile?.id}>{myProfile?.full_name || me?.email}</option>
-                {coaches.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name || c.email}</option>
-                ))}
-              </select>
-            </Field>
+            <div className="col-span-2 lg:col-auto">
+              <Field label={t('people.coachOf')}>
+                <select value={p.coach_id || myProfile?.id || ''} onChange={(e) => changeCoach(e.target.value)}>
+                  <option value={myProfile?.id}>{myProfile?.full_name || me?.email}</option>
+                  {coaches.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name || c.email}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
           )}
         </div>
       </div>
@@ -351,7 +367,7 @@ export default function PersonDetail() {
         ))}
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1" role="tablist">
+      <div ref={tabsRef} className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1" role="tablist">
         {tabs.map(([key, label]) => (
           <button
             key={key}
