@@ -299,7 +299,7 @@ export default function People() {
               </label>
             )}
             <div className="flex items-center gap-2">
-              <ScrollFade className="flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin -mx-1 px-1">
+              <ScrollFade className="flex gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-thin">
                 {views.map(([key, label]) => (
                   <button
                     key={key}
@@ -794,7 +794,7 @@ function TraineeRow({ p, today, t, editing, canEdit, onToggle, onPriority }) {
         </div>
       ) : (
         <>
-          <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="hidden sm:flex h-7" />
+          <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="h-7" />
           <ForwardChevron size={16} className="text-chalkdim shrink-0" />
         </>
       )}
