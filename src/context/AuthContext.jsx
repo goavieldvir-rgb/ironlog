@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase, isPasswordRecovery, clearPasswordRecovery, signupRedirect } from '../supabase.js'
 import { removeDeviceReminder } from '../lib/push.js'
@@ -6,6 +6,7 @@ import { clearAllDrafts } from '../lib/draft.js'
 import { flushOutbox } from '../lib/outbox.js'
 import { logSession, clearCollectionCache } from '../lib/db.js'
 import { assurance } from '../lib/mfa.js'
+import { forgetPage } from '../lib/lastPage.js'
 
 const AuthContext = createContext(null)
 
@@ -104,9 +105,11 @@ export function AuthProvider({ children }) {
       .then(setMfa)
       .catch((err) => {
         console.error(err)
-        // Unknown: carry on. Without the code the database still refuses the
-        // data of anyone who has two-step on.
-        setMfa({ currentLevel: 'aal1', nextLevel: 'aal1' })
+        // Unknown: carry on with what was known before (coming back to the
+        // app re-reads this, and a failed re-read must not change the
+        // screen). On a first read, assume no two-step: without the code the
+        // database still refuses the data of anyone who has it on.
+        setMfa((known) => known || { currentLevel: 'aal1', nextLevel: 'aal1' })
       })
 
   useEffect(() => {
@@ -117,10 +120,21 @@ export function AuthProvider({ children }) {
     refreshMfa()
   }, [user?.id, authEvents])
 
+  // The same object for as long as the person is the same. Supabase reports
+  // "signed in" again every time the app comes back to the front, and a new
+  // object each time would make every screen reload the profile and lose
+  // its place.
+  const uid = user?.id || null
+  const email = user?.email || null
+  const displayName = user?.user_metadata?.full_name || ''
+  const createdAt = user?.created_at || null
+  const publicUser = useMemo(
+    () => (uid ? { uid, email, displayName, createdAt } : null),
+    [uid, email, displayName, createdAt],
+  )
+
   const value = {
-    user: user
-      ? { uid: user.id, email: user.email, displayName: user.user_metadata?.full_name || '', createdAt: user.created_at || null }
-      : null,
+    user: publicUser,
     loading: loading || (!!user && !mfa),
     // Still on the launch screen because the server isn't answering.
     unreachable: loading && unreachable,
@@ -137,6 +151,7 @@ export function AuthProvider({ children }) {
           localStorage.removeItem(`${key}-user`)
         }
       } catch { /* storage unavailable */ }
+      forgetPage()
       window.location.reload()
     },
     recovery,
@@ -183,6 +198,7 @@ export function AuthProvider({ children }) {
       }
       clearAllDrafts()
       clearCollectionCache()
+      forgetPage()
       return supabase.auth.signOut()
     },
   }

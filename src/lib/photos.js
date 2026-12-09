@@ -3,6 +3,7 @@
 // or add what (see supabase-progress-photos.sql); this file only talks to
 // them.
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { recordConsent } from './db.js'
 import { PHOTOS_DOC_KEY, PHOTOS_VERSION, photosTextHash } from '../legal/photos.js'
 import { TERMS_DOC_KEY } from '../legal/terms.js'
@@ -30,12 +31,14 @@ export async function fetchPhotoStatus(uid) {
 }
 
 export async function listPhotos(uid) {
-  const { data, error } = await supabase
-    .from('progress_photos')
-    .select('*')
-    .eq('user_id', uid)
-    .order('taken_on', { ascending: false })
-    .order('created_at', { ascending: false })
+  const { data, error } = await readAll(() =>
+    supabase
+      .from('progress_photos')
+      .select('*')
+      .eq('user_id', uid)
+      .order('taken_on', { ascending: false })
+      .order('created_at', { ascending: false }),
+  )
   if (error) throw error
   return data || []
 }

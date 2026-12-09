@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { toLocalISODate, weekStartOf } from './dates.js'
 import { TERMS_VERSION, TERMS_DOC_KEY } from '../legal/terms.js'
 import { fetchMeasurements, fetchMeasurementSetup } from './measurements.js'
@@ -29,7 +30,7 @@ export async function fetchRoster(today = toLocalISODate()) {
   const rows = check(await supabase.rpc('coach_roster', { p_today: today })) || []
   // Who has been removed from the app (only people this coach may see come
   // back). Before the SQL is run the column doesn't exist: nobody is removed.
-  const { data, error } = await supabase.from('profiles').select('id').not('removed_at', 'is', null)
+  const { data, error } = await readAll(() => supabase.from('profiles').select('id').not('removed_at', 'is', null))
   if (error) return rows
   const removed = new Set((data || []).map((r) => r.id))
   return rows.map((r) => ({ ...r, removed: removed.has(r.id) }))
@@ -168,13 +169,14 @@ export async function fetchTraineeDetail(uid, today = toLocalISODate()) {
       .order('date', { ascending: false })
       .order('created_at', { ascending: false })
       .then(check),
-    supabase
-      .from('body_weight_logs')
-      .select('date, weight, unit')
-      .eq('user_id', uid)
-      .order('date', { ascending: true })
-      .order('created_at', { ascending: true })
-      .then(check),
+    readAll(() =>
+      supabase
+        .from('body_weight_logs')
+        .select('date, weight, unit')
+        .eq('user_id', uid)
+        .order('date', { ascending: true })
+        .order('created_at', { ascending: true }),
+    ).then(check),
     fetchMeasurements(uid),
     supabase
       .from('admin_notifications')

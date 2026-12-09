@@ -7,6 +7,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, deleteRoutine, addRoutine, copyRoutineToUser } from '../lib/db.js'
 import { clearDraft, loadDraft } from '../lib/draft.js'
 import { supabase } from '../supabase.js'
+import { readAll } from '../lib/readAll.js'
 import { Button, Card, CategoryTag, EmptyState, LoadError } from './ui.jsx'
 import { Tabs } from './ExerciseLibrary.jsx'
 import Tour, { useFirstTour } from './Tour.jsx'
@@ -209,10 +210,7 @@ function CopyToPersonModal({ routine, onClose }) {
   useEffect(() => {
     setLoading(true)
     setFailed(false)
-    supabase
-      .from('profiles')
-      .select('*')
-      .order('email', { ascending: true })
+    readAll(() => supabase.from('profiles').select('*').order('email', { ascending: true }))
       .then(({ data, error }) => {
         if (error) {
           console.error(error)
