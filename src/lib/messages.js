@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 
@@ -111,12 +112,13 @@ export async function fetchUnreadByTrainee() {
 // newest message.
 async function fetchCoachUnread() {
   const rows = check(
-    await supabase
-      .from('coach_messages')
-      .select('trainee_id, sender_id, body, created_at, read_at')
-      .is('read_at', null)
-      .order('created_at', { ascending: false })
-      .limit(1000),
+    await readAll(() =>
+      supabase
+        .from('coach_messages')
+        .select('trainee_id, sender_id, body, created_at, read_at')
+        .is('read_at', null)
+        .order('created_at', { ascending: false }),
+    ),
     [],
   )
   const byTrainee = {}

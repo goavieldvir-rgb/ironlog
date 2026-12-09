@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 
 // Body measurements a coach can turn on for a trainee. Waist keeps its own
 // table (waist_logs, from before this was customizable); everything else
@@ -101,8 +102,8 @@ export async function fetchMeasurements(uid) {
       return data || []
     })
   const [waists, others] = await Promise.all([
-    opt(supabase.from('waist_logs').select('id, date, waist, unit, created_at').eq('user_id', uid)),
-    opt(supabase.from('body_measurements').select('id, kind, date, value, unit, created_at').eq('user_id', uid)),
+    opt(readAll(() => supabase.from('waist_logs').select('id, date, waist, unit, created_at').eq('user_id', uid))),
+    opt(readAll(() => supabase.from('body_measurements').select('id, kind, date, value, unit, created_at').eq('user_id', uid))),
   ])
   return [
     ...waists.map((w) => ({ id: w.id, kind: 'waist', date: w.date, value: Number(w.waist), unit: w.unit, created_at: w.created_at })),

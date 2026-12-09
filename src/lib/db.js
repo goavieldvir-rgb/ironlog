@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { workingSets } from './warmup.js'
 
 import { collectionCache, forgetCollection, clearCollectionCache, fetchRows, REUSE_MS } from './collectionCache.js'
@@ -81,10 +82,7 @@ export function useGlobalExercises() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    supabase
-      .from('global_exercises')
-      .select('*')
-      .order('name', { ascending: true })
+    readAll(() => supabase.from('global_exercises').select('*').order('name', { ascending: true }))
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) {
@@ -460,12 +458,14 @@ export async function recomputeLastKnown(uid, exerciseIds) {
   const ids = [...new Set((exerciseIds || []).filter(Boolean))]
   if (ids.length === 0) return
 
-  const { data: sessions, error } = await supabase
-    .from('sessions')
-    .select('date, created_at, entries')
-    .eq('user_id', uid)
-    .order('date', { ascending: false })
-    .order('created_at', { ascending: false })
+  const { data: sessions, error } = await readAll(() =>
+    supabase
+      .from('sessions')
+      .select('date, created_at, entries')
+      .eq('user_id', uid)
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false }),
+  )
   if (error) throw error
 
   for (const exerciseId of ids) {

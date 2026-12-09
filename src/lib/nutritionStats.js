@@ -1,4 +1,5 @@
 import { supabase } from '../supabase.js'
+import { readAll } from './readAll.js'
 import { toLocalISODate, weekStartOf } from './dates.js'
 import { dayStreak } from './streak.js'
 
@@ -53,7 +54,7 @@ const EXTRAS = ['sugar', 'sat_fat', 'sodium']
 const BASE_COLS = 'date, kcal, protein, carbs, fat, fiber'
 
 export async function getLogTotalsRange(uid, from, to) {
-  const ask = (cols) => supabase.from('food_logs').select(cols).eq('user_id', uid).gte('date', from).lte('date', to).limit(5000)
+  const ask = (cols) => readAll(() => supabase.from('food_logs').select(cols).eq('user_id', uid).gte('date', from).lte('date', to))
   let res = await ask(`${BASE_COLS}, ${EXTRAS.join(', ')}`)
   // The label nutrient columns arrive with their migration; until then read without them.
   if (res.error?.code === '42703') res = await ask(BASE_COLS)
