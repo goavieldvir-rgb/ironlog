@@ -66,14 +66,15 @@ export default function Water({ uid, date, today, onPickDate, onToast, focus, on
 
   // Opened from Home's water row: bring this card into view once it is on
   // the page (it sits below the meals, off screen on a phone).
+  // The request is used up by the first load either way, so a failed load
+  // followed by a retry or a day change doesn't jump the page later.
   const sectionRef = useRef(null)
-  const ready = loaded && !error
   useEffect(() => {
-    if (!focus || !ready || !sectionRef.current) return
-    sectionRef.current.scrollIntoView({ block: 'center' })
+    if (!focus || !loaded) return
+    if (!error) sectionRef.current?.scrollIntoView({ block: 'center' })
     onFocused?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus, ready])
+  }, [focus, loaded])
 
   const reload = useCallback(() => setReloadN((n) => n + 1), [])
   const closeSheet = useCallback(() => setSheet(null), [])
