@@ -124,9 +124,12 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     const el = areaRef.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 144)}px`
+    // scrollHeight leaves out the border: add it so the last line isn't cut off.
+    el.style.height = `${Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, 144)}px`
   }
-  useLayoutEffect(grow, [text])
+  // The composer mounts only once the thread has loaded, so grow again then too.
+  const composerShown = !!rows && !readOnlyNote && !blocked
+  useLayoutEffect(grow, [text, composerShown])
 
   async function deliver(tmp) {
     try {

@@ -77,6 +77,9 @@ export default function People() {
   const [inviting, setInviting] = useState(null)
   const [invites, setInvites] = useState([])
   const [inviteTick, setInviteTick] = useState(0)
+  // False until the first invites fetch has answered, so a coach with no
+  // trainees doesn't see "no trainees" flash before their invites arrive.
+  const [invitesLoaded, setInvitesLoaded] = useState(false)
   const [query, setQuery] = useState('')
   const [view, setView] = useState('all')
   const [showRemoved, setShowRemoved] = useState(false)
@@ -116,12 +119,23 @@ export default function People() {
   // roster). Hidden when the table can't be read.
   useEffect(() => {
     if (loading) return
+    // Without the roster there is nothing to tell a joined person from an
+    // invited one, so show no invites rather than wrong ones.
+    if (loadError) {
+      setInvites([])
+      setInvitesLoaded(true)
+      return
+    }
     let live = true
-    fetchPendingInvites(rows.map((r) => r.email)).then((list) => live && setInvites(list))
+    fetchPendingInvites(rows.map((r) => r.email)).then((list) => {
+      if (!live) return
+      setInvites(list)
+      setInvitesLoaded(true)
+    })
     return () => {
       live = false
     }
-  }, [rows, loading, inviteTick])
+  }, [rows, loading, loadError, inviteTick])
 
   const trainees = useMemo(
     () =>
@@ -164,7 +178,7 @@ export default function People() {
     const onTrack = live.filter((p) => p.score === 0 && !(p.to_review > 0)).sort((a, b) => starFirst(a, b) || byName(a, b))
     const removed = trainees.filter((p) => p.removed && match(`${p.full_name || ''} ${p.email || ''}`)).sort(byName)
     const invited = invites.filter((i) => match(i.email))
-    return { needs, review, onTrack, removed, invited, all: live }
+    return { needs, review, onTrack, removed, invited, all: [...needs, ...review, ...onTrack] }
   }, [trainees, invites, query])
   const liveCount = useMemo(() => trainees.filter((p) => !p.removed).length, [trainees])
   const removedAll = useMemo(() => trainees.filter((p) => p.removed).length, [trainees])
@@ -281,9 +295,9 @@ export default function People() {
 
       {loadError && !rows.length && <LoadError onRetry={() => setReload((r) => r + 1)} />}
 
-      {loading && !rows.length && !loadError && <PageLoader />}
+      {((loading && !rows.length) || (!loading && !invitesLoaded && !rows.length)) && !loadError && <PageLoader />}
 
-      {!loading && !loadError && trainees.length === 0 && invites.length === 0 && (
+      {!loading && !loadError && invitesLoaded && trainees.length === 0 && invites.length === 0 && (
         <EmptyState title={t('people.emptyTitle')} body={t('people.emptyBody')} />
       )}
 
@@ -363,7 +377,7 @@ export default function People() {
                 {query ? t('people.noMatches') : chipView === 'needs' ? t('roster.allClear') : chipView === 'review' ? t('people.nothingToReview') : t('roster.nothingHere')}
               </p>
             )}
-            {showRemoved && groups.removed.length > 0 && (
+            {showRemoved && chipView === 'all' && groups.removed.length > 0 && (
               <ul className="card divide-y divide-line overflow-hidden lg:hidden">
                 {groups.removed.map((p) => (
                   <RosterRow key={p.id} p={p} today={today} t={t} messagesOn={false} removed />
@@ -372,7 +386,7 @@ export default function People() {
             )}
           </div>
 
-          {removedAll > 0 && (
+          {removedAll > 0 && chipView === 'all' && (
             <button
               type="button"
               aria-expanded={showRemoved}
@@ -383,8 +397,12 @@ export default function People() {
             </button>
           )}
 
-          {trainees.length > 0 && <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />}
-          <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
+          {/* On a desktop the to-do list and the side panel (check-ins coming up,
+              the week's records) sit next to each other under the table. */}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:[&>*:only-child]:col-span-2">
+            {trainees.length > 0 && <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />}
+            <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
+          </div>
         </>
       )}
 
@@ -731,15 +749,15 @@ function RosterRow({ p, today, t, messagesOn, onMore, removed, tourAnchor }) {
   const act = st.key ? ACTION_BY_FLAG[st.key] : null
   const first = (p.full_name || '').trim().split(/\s+/)[0]
   const draft = act ? t(`roster.draft.${act}`)(first) : ''
-  const btn = 'press shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold whitespace-nowrap'
+  const btn = 'press shrink-0 inline-flex items-center justify-center rounded-full px-3 min-[380px]:px-4 min-h-10 text-sm font-semibold whitespace-nowrap'
   return (
     <li data-tour={tourAnchor ? 'coach-trainee' : undefined} data-row={p.id} className="flex items-center gap-2 ps-3.5 pe-1.5">
-      <Link to={`/people/${p.id}`} className="press-row flex items-center gap-3 min-w-0 flex-1 py-3 -ms-1 ps-1 rounded-[12px]">
+      <Link to={`/people/${p.id}`} className="press-row flex items-center gap-2.5 min-[380px]:gap-3 min-w-0 flex-1 py-3 -ms-1 ps-1 rounded-[12px]">
         {p.adh != null ? <Ring pct={p.adh} /> : <Avatar name={name} size="w-11 h-11" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
             <PriorityStar p={p} t={t} />
-            <p className="font-medium leading-tight break-words min-w-0">{name}</p>
+            <p className="font-medium leading-tight truncate min-w-0">{name}</p>
             {p.is_coach && <Badge>{t('people.coachBadge')}</Badge>}
             {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
             {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
@@ -790,7 +808,7 @@ function InviteRow({ invite, today, t, onResend, onMore }) {
 
 function UnreadBadge({ n, t }) {
   return (
-    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[11px] rounded-full px-2 py-0.5 font-medium bg-accent text-onaccent num">
+    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[11px] rounded-full px-1.5 py-0.5 font-medium bg-accent text-onaccent num">
       <MessageSquare size={11} aria-hidden="true" /> {n}
     </span>
   )
@@ -880,7 +898,9 @@ function InviteModal({ onClose, t, initialEmail = '' }) {
     }
   }
 
-  const ready = name.trim() && email.trim()
+  // Resending to an address that was already invited needs no name: the
+  // link and message work with the email alone.
+  const ready = email.trim() && (initialEmail || name.trim())
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('people.inviteModalTitle')} className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
@@ -1105,8 +1125,7 @@ function RosterTable({ rows, today, t, onMore }) {
   )
 }
 
-// Desktop only: who to deal with first, check-ins coming up and the week's
-// records across the team.
+// Check-ins coming up and the week's records across the team.
 function SidePanel({ trainees, prs, today, t }) {
   const { lang } = useLanguage()
   const checkins = trainees
@@ -1118,7 +1137,8 @@ function SidePanel({ trainees, prs, today, t }) {
 
   if (checkins.length === 0 && prs.length === 0) return null
   return (
-    <Card className="grid lg:grid-cols-2 gap-5 lg:gap-8">
+    <aside data-panel="">
+    <Card className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
       {checkins.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-base text-chalk inline-flex items-center gap-2">
@@ -1155,6 +1175,7 @@ function SidePanel({ trainees, prs, today, t }) {
         </section>
       )}
     </Card>
+    </aside>
   )
 }
 

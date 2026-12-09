@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, MessageSquareText, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
@@ -66,7 +67,7 @@ export default function SessionReview({
     }
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-veil/80 backdrop-blur-sm" onClick={onClose}>
       <div
         ref={ref}
@@ -183,6 +184,7 @@ export default function SessionReview({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

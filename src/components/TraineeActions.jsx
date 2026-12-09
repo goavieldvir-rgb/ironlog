@@ -138,11 +138,11 @@ export default function TraineeActions({
             )}
 
             <div className="flex flex-col mt-2">
-              <Link to={`${base}?tab=settings`} onClick={onClose} className={row}>
+              <Link to={`${base}?tab=settings&focus=checkin`} onClick={onClose} className={row}>
                 <CalendarCheck size={18} className="text-chalkdim shrink-0" />
                 <span className="flex-1">{t('roster.sheet.nextCheckin')}</span>
               </Link>
-              <Link to={`${base}?tab=settings`} onClick={onClose} className={row}>
+              <Link to={`${base}?tab=settings&focus=targets`} onClick={onClose} className={row}>
                 <Target size={18} className="text-chalkdim shrink-0" />
                 <span className="flex-1">{t('roster.sheet.targets')}</span>
               </Link>
@@ -155,6 +155,7 @@ export default function TraineeActions({
                 <Star size={18} className={`shrink-0 ${p.priority ? 'text-accent fill-current' : 'text-chalkdim'}`} />
                 <span className="flex-1">{p.priority ? t('roster.sheet.unstar') : t('roster.sheet.star')}</span>
               </button>
+              {!canEdit && <p className="text-xs text-chalkdim pb-2 ps-[30px] -mt-1">{t('roster.sheet.starHint')}</p>}
               <button
                 type="button"
                 role="switch"
@@ -171,6 +172,7 @@ export default function TraineeActions({
                   <span className={`absolute top-0.5 start-0.5 w-5 h-5 rounded-full bg-knob transition-transform ${!p.attentionOff ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
                 </span>
               </button>
+              {!canEdit && <p className="text-xs text-chalkdim pb-2 ps-[30px] -mt-1">{t('roster.sheet.includeHint')}</p>}
               {/* The remove flow (with its confirmation) lives on the trainee's own page. */}
               <Link to={`${base}?tab=settings`} onClick={onClose} className={`${row} text-irontext`}>
                 <X size={18} className="shrink-0" />

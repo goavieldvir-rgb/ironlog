@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
 import { Apple, GraduationCap, Undo2, UserX, UserCheck, User, Settings2, MessageSquare, MoreHorizontal, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
 import { BackChevron, ForwardChevron } from './DirectionalIcon.jsx'
@@ -82,14 +82,31 @@ export default function PersonDetail() {
   const [search, setSearch] = useSearchParams()
   const rawTab = search.get('tab') || 'overview'
   const tab = TAB_ALIAS[rawTab] || rawTab
-  const setTab = (k) => setSearch({ tab: k }, { replace: true })
+  const location = useLocation()
+  // Messages and settings are views you step into from a main tab: that adds
+  // a history entry, so the phone's Back button returns to the tab. Moving
+  // between the main tabs replaces the entry, so Back still leaves the trainee.
+  const isView = (k) => k === 'messages' || k === 'settings'
+  const setTab = (k) => {
+    const push = isView(k) && !isView(tab)
+    setSearch({ tab: k }, push ? { state: { fromTab: true } } : { replace: true })
+  }
+  // The "back to overview" row: undo the push when there is one.
+  const backToOverview = () => (location.state?.fromTab ? navigate(-1) : setTab('overview'))
   const [loadError, setLoadError] = useState(null)
   const [reload, setReload] = useState(0)
   const [coaches, setCoaches] = useState([])
   const [reviewId, setReviewId] = useState(null)
   const today = toLocalISODate()
   // The full workouts (sets and all) for the review sheet and its record counts.
-  const review = useReviewData(id, isAdmin)
+  // They are only fetched when something needs them: a review sheet is open,
+  // or there are workouts waiting whose record counts the list shows.
+  const needsFull = !!reviewId || (data?.profile?.id === id && data.sessions.some((s) => needsReview(s, today)))
+  const review = useReviewData(id, isAdmin && needsFull)
+  useEffect(() => {
+    if (reload > 0) review.reload()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reload])
   const reviewSessions = useMemo(() => (review.data ? applyCurrentTimed(review.data.sessions, review.data.exercises) : null), [review.data])
 
   // Another trainee's page reuses this component: drop the previous one's
@@ -202,6 +219,45 @@ export default function PersonDetail() {
     }
     return out
   }, [derived, reviewSessions])
+
+  // ?draft= only belongs on the messages view. When that view is not shown
+  // (messaging is off for this trainee, or the tab is something else) drop it.
+  const messagesShown = tab === 'messages' && messagesOn && !!data && !data.traineeSettings?.messages_off
+  const hasDraft = search.has('draft')
+  useEffect(() => {
+    if (!data || !hasDraft || messagesShown) return
+    setSearch(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('draft')
+        return next
+      },
+      { replace: true },
+    )
+  }, [data, hasDraft, messagesShown, setSearch])
+
+  // ?focus=checkin|targets (from the People sheet): bring that card into view
+  // on the settings page, focus its first field, then drop the parameter.
+  const focusKey = search.get('focus')
+  useEffect(() => {
+    if (!data || !focusKey) return
+    if (tab === 'settings') {
+      const field = document.querySelector(`[data-focus="${focusKey}"]`)
+      if (field) {
+        const card = field.closest('.card') || field
+        card.scrollIntoView({ block: 'start', behavior: 'auto' })
+        field.focus({ preventScroll: true })
+      }
+    }
+    setSearch(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('focus')
+        return next
+      },
+      { replace: true },
+    )
+  }, [data, focusKey, tab, setSearch])
 
   if (!isAdmin) return null
   if (loadError && !data) return <LoadError onRetry={() => setReload((r) => r + 1)} />
@@ -410,8 +466,8 @@ export default function PersonDetail() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
-          <BackChevron size={14} /> {t('people.title')}
+        <Link to="/people" className="eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
+          <BackChevron size={14} /> {t('roster.title')}
         </Link>
         <div className="flex items-center gap-3">
           {derived.adh != null ? <AdherenceRing pct={derived.adh} /> : <Initials name={name} />}
@@ -485,7 +541,7 @@ export default function PersonDetail() {
       <div className="flex flex-col gap-4 lg:max-w-3xl">
         {on('messages') && (
           <>
-            <BackRow label={t('person2.tabOverview')} onClick={() => setTab('overview')} />
+            <BackRow label={t('person2.tabOverview')} onClick={backToOverview} />
             <Section title={t('messages.title')} hint={t('messages.coachHint')}>
               <MessageThread traineeId={p.id} viewerId={me.uid} side="coach" readOnlyNote={p.removed_at ? t('people.removedNoMessages') : null} />
             </Section>
@@ -732,7 +788,7 @@ export default function PersonDetail() {
 
         {on('settings') && (
           <>
-            <BackRow label={t('person2.tabOverview')} onClick={() => setTab('overview')} />
+            <BackRow label={t('person2.tabOverview')} onClick={backToOverview} />
             <Section title={t('person2.settingsTitle')}>
               <div className="flex flex-col gap-1">
                 <span className="eyebrow">{t('person2.emailLabel')}</span>
@@ -1097,7 +1153,7 @@ function GoalForm({ traineeId, goal, scheduled, checkinDays = 7, today, t, lang,
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('person.targetWeightLabel')}>
-          <input type="number" inputMode="decimal" step="0.1" min="1" value={target} onChange={(e) => setTarget(e.target.value)} />
+          <input data-focus="targets" type="number" inputMode="decimal" step="0.1" min="1" value={target} onChange={(e) => setTarget(e.target.value)} />
         </Field>
         {scheduled ? (
           <div className="flex flex-col gap-1.5">
@@ -1112,7 +1168,7 @@ function GoalForm({ traineeId, goal, scheduled, checkinDays = 7, today, t, lang,
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('person.nextCheckin')}>
-          <input type="date" value={checkin} onChange={(e) => setCheckin(e.target.value)} className={due ? 'text-accent' : ''} />
+          <input data-focus="checkin" type="date" value={checkin} onChange={(e) => setCheckin(e.target.value)} className={due ? 'text-accent' : ''} />
         </Field>
         <Field label={t('person.birthday')}>
           <input type="date" value={birthday} max={today} onChange={(e) => setBirthday(e.target.value)} />
