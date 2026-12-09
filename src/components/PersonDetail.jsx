@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
-import { Apple, GraduationCap, Undo2, UserX, UserCheck, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
-import { BackChevron, ForwardChevron, ForwardArrow } from './DirectionalIcon.jsx'
+import { Apple, GraduationCap, Undo2, UserX, UserCheck, User, Settings2, MessageSquare, MoreHorizontal, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
+import { BackChevron, ForwardChevron } from './DirectionalIcon.jsx'
 import { supabase } from '../supabase.js'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -11,13 +11,17 @@ import { useCoachSettings } from '../lib/coachSettings.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { toLocalISODate, fmtDate } from '../lib/dates.js'
+import { toLocalISODate, fmtDate, weekStartDate } from '../lib/dates.js'
 import { TERMS_VERSION } from '../legal/terms.js'
 import { Card, Badge, Button, Field, LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
+import OverflowMenu from './OverflowMenu.jsx'
+import SessionReview, { sessionRecordCount } from './SessionReview.jsx'
 import ProgressPhotos from './ProgressPhotos.jsx'
 import { MessageThread } from './Messages.jsx'
-import { useMessagesAvailable } from '../lib/messages.js'
+import { useMessagesAvailable, useMessagesState } from '../lib/messages.js'
+import { useReviewData } from '../lib/coachReview.js'
+import { applyCurrentTimed } from '../lib/timed.js'
 import { RoutineExercises } from './RoutineView.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
 import {
@@ -56,6 +60,10 @@ function shortDate(lang, iso) {
   return fmtDate(lang, new Date(iso + 'T00:00:00'), { month: 'short', day: 'numeric' })
 }
 
+// ?tab= values other screens link to. `plan` is the old name of the settings
+// view; anything unknown falls back to the overview.
+const TAB_ALIAS = { plan: 'settings' }
+
 // One trainee from the coach's side: how consistent they are against their
 // plan, what is waiting for review, weight and records, nutrition, the goal
 // and the coach's private notes. Admins only (the data is admin-readable).
@@ -69,20 +77,27 @@ export default function PersonDetail() {
   const { toast, confirm } = useFeedback()
   const { user: me } = useAuth()
   const messagesOn = useMessagesAvailable()
+  const { byTrainee } = useMessagesState()
   const [data, setData] = useState(null)
   const [search, setSearch] = useSearchParams()
-  const tab = search.get('tab') || 'overview'
+  const rawTab = search.get('tab') || 'overview'
+  const tab = TAB_ALIAS[rawTab] || rawTab
   const setTab = (k) => setSearch({ tab: k }, { replace: true })
   const [loadError, setLoadError] = useState(null)
   const [reload, setReload] = useState(0)
   const [coaches, setCoaches] = useState([])
+  const [reviewId, setReviewId] = useState(null)
   const today = toLocalISODate()
+  // The full workouts (sets and all) for the review sheet and its record counts.
+  const review = useReviewData(id, isAdmin)
+  const reviewSessions = useMemo(() => (review.data ? applyCurrentTimed(review.data.sessions, review.data.exercises) : null), [review.data])
 
   // Another trainee's page reuses this component: drop the previous one's
   // data so their numbers never show under the new name.
   useEffect(() => {
     setData(null)
     setLoadError(null)
+    setReviewId(null)
   }, [id])
 
   useEffect(() => {
@@ -134,10 +149,37 @@ export default function PersonDetail() {
     }
     const days = Object.values(foodDays)
     const avg = (k) => (days.length ? days.reduce((a, d) => a + d[k], 0) / days.length : null)
+    // This week in the app's week order (Sunday first): trained days and the
+    // days their weekly schedule has a routine on.
+    const trainedOn = new Set(data.sessions.map((s) => s.date))
+    const plannedDow = new Set(data.schedule.filter((s) => s.routine_id).map((s) => Number(s.day_of_week)))
+    const start = weekStartDate(new Date(today + 'T00:00:00'))
+    const weekDays = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const d = new Date(start)
+      d.setDate(d.getDate() + i)
+      const iso = toLocalISODate(d)
+      return {
+        iso,
+        label: fmtDate(lang, d, { weekday: 'narrow' }),
+        long: fmtDate(lang, d, { weekday: 'long' }),
+        trained: trainedOn.has(iso),
+        planned: plannedDow.has(d.getDay()),
+        today: iso === today,
+      }
+    })
+    // The newest weekly check-in, if it came in during the last 7 days. The
+    // app keeps no "seen" state for check-ins, so it stays until it ages out.
+    const lastCheckin = data.checkins?.[0] || null
+    const sentAt = lastCheckin ? lastCheckin.updated_at || lastCheckin.created_at : null
+    const sentDay = sentAt ? toLocalISODate(new Date(sentAt)) : lastCheckin?.week_start
+    const answered = lastCheckin ? (lastCheckin.questions || []).filter((q) => lastCheckin.answers?.[q.id] !== undefined).length : 0
+    const checkinWaiting = lastCheckin && answered > 0 && sentDay >= shiftDay(today, -7) ? { sentDay, answered } : null
     return {
       planned,
       scheduled,
       weeks,
+      weekDays,
+      checkinWaiting,
       thisWeek: counts.at(-1),
       adh: adherence(counts, planned, data.profile.created_at, today),
       lastSession: data.sessions[0]?.date || null,
@@ -150,12 +192,25 @@ export default function PersonDetail() {
     }
   }, [data, today, lang])
 
+  // Records per workout waiting for review, once the full sessions are in.
+  const recordCounts = useMemo(() => {
+    const out = {}
+    if (!derived || !reviewSessions) return out
+    for (const s of derived.toReview) {
+      const full = reviewSessions.find((x) => x.id === s.id)
+      if (full) out[s.id] = sessionRecordCount(full, reviewSessions)
+    }
+    return out
+  }, [derived, reviewSessions])
+
   if (!isAdmin) return null
   if (loadError && !data) return <LoadError onRetry={() => setReload((r) => r + 1)} />
   if (!data) return <PageLoader />
 
   const p = data.profile
   const name = p.full_name || p.email
+  const canMessage = messagesOn && !data.traineeSettings?.messages_off
+  const unread = byTrainee[p.id] || 0
 
   function openAccount(path = '/') {
     setActingAs(p.id, name, p.email)
@@ -242,16 +297,39 @@ export default function PersonDetail() {
     setData((d) => (d && d.profile.id === p.id ? { ...d, schedule } : d))
   }
 
+  async function markReviewedIds(ids) {
+    await markSessionsReviewed(p.id, ids)
+    const now = new Date().toISOString()
+    setData((d) => ({ ...d, sessions: d.sessions.map((s) => (ids.includes(s.id) ? { ...s, reviewed_at: now } : s)) }))
+  }
+
   async function markAllReviewed() {
-    const ids = derived.toReview.map((s) => s.id)
     try {
-      await markSessionsReviewed(p.id, ids)
-      const now = new Date().toISOString()
-      setData((d) => ({ ...d, sessions: d.sessions.map((s) => (ids.includes(s.id) ? { ...s, reviewed_at: now } : s)) }))
+      await markReviewedIds(derived.toReview.map((s) => s.id))
     } catch (e) {
       console.error(e)
       toast(t('feedback.saveFailed'), 'error')
     }
+  }
+
+  // The review sheet's "Mark reviewed": clears it from the list and closes.
+  async function reviewOne(s) {
+    try {
+      await markReviewedIds([s.id])
+      toast(t('person2.reviewedToast'))
+      setReviewId(null)
+    } catch (e) {
+      console.error(e)
+      toast(t('feedback.saveFailed'), 'error')
+    }
+  }
+
+  // "Message about this": the chat, with the workout named in the composer.
+  function messageAbout(s) {
+    const day = fmtDate(lang, new Date(s.date + 'T00:00:00'), { weekday: 'long' })
+    const text = t('person2.draftAbout')(sessionTitle(s, t), day)
+    setReviewId(null)
+    navigate(`/people/${p.id}?tab=messages&draft=${encodeURIComponent(text)}`)
   }
 
   const stats = [
@@ -259,7 +337,7 @@ export default function PersonDetail() {
       label: t('person.thisWeek'),
       value: derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek,
     },
-    { label: t('person.adherence'), value: derived.adh != null ? `${derived.adh}%` : '—', hint: t('person.adherenceHint') },
+    { label: t('person2.onPlan'), value: derived.adh != null ? `${derived.adh}%` : '—' },
     {
       label: t('person.lastSession'),
       value: derived.lastSession ? t('person.daysAgoShort')(daysSince(derived.lastSession, today)) : '—',
@@ -269,89 +347,127 @@ export default function PersonDetail() {
       value: derived.lastWeight ? `${Number(derived.lastWeight.weight)}${derived.lastWeight.unit}` : '—',
       sub:
         derived.weightChange != null
-          ? `\u2066${derived.weightChange > 0 ? '+' : ''}${derived.weightChange}\u2069 ${t('person.vsBaseline')(derived.baselineDays)}`
+          ? `⁦${derived.weightChange > 0 ? '+' : ''}${derived.weightChange}⁩ ${t('person.vsBaseline')(derived.baselineDays)}`
           : null,
     },
   ]
 
   const tabs = [
-    ['overview', t('coachTabs.tabOverview')],
-    ['training', t('coachTabs.tabTraining')],
-    ['body', t('coachTabs.tabBody')],
-    ...(p.nutrition_enabled ? [['nutrition', t('coachTabs.tabNutrition')]] : []),
-    ...(messagesOn && !data.traineeSettings?.messages_off ? [['messages', t('coachTabs.tabMessages')]] : []),
-    ['plan', t('coachTabs.tabPlan')],
+    ['overview', t('person2.tabOverview')],
+    ['training', t('person2.tabTraining')],
+    ['body', t('person2.tabBody')],
+    ...(p.nutrition_enabled ? [['nutrition', t('person2.tabFood')]] : []),
+    ['checkins', t('person2.tabCheckins')],
   ]
-  const cur = tabs.some(([k]) => k === tab) ? tab : 'overview'
+  // Messages and settings are views of their own: the tab strip stays, with
+  // none of its tabs selected, and a back row leads to the overview.
+  const cur = tab === 'settings' || (tab === 'messages' && canMessage) ? tab : tabs.some(([k]) => k === tab) ? tab : 'overview'
   const on = (...keys) => keys.includes(cur)
+  const isPerson = !(p.is_admin || p.is_coach)
   const consent = data.consent
   const recent = data.sessions.slice(0, 8)
+  const reviewRow = reviewId ? data.sessions.find((s) => s.id === reviewId) : null
+  const waitingCount = derived.toReview.length + (derived.checkinWaiting ? 1 : 0)
+  const sortedNotes = [...data.notes].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+
+  // One quiet line under the name: the goal and when the next check-in is.
+  const goalText = data.goal?.goal
+  const nextCheckin = data.goal?.next_checkin
+  const checkinPart = nextCheckin
+    ? nextCheckin > today
+      ? t('person2.checkinNext')(fmtDate(lang, new Date(nextCheckin + 'T00:00:00'), { weekday: 'long', month: 'short', day: 'numeric' }))
+      : t('person.checkinDue')(fmtDate(lang, new Date(nextCheckin + 'T00:00:00'), { month: 'short', day: 'numeric' }))
+    : null
+
+  const menuItems = [
+    { key: 'account', label: t('person.openAccount'), icon: <User size={16} />, onClick: () => openAccount('/') },
+    { key: 'settings', label: t('person2.menuSettings'), icon: <Settings2 size={16} />, onClick: () => setTab('settings') },
+    {
+      key: 'nutrition',
+      label: p.nutrition_enabled ? t('people.nutritionOn') : t('people.nutritionOff'),
+      icon: <Apple size={16} className={p.nutrition_enabled ? 'text-good' : ''} />,
+      onClick: toggleNutrition,
+      hidden: !isPerson,
+    },
+    { key: 'makeCoach', label: t('people.coachOff'), icon: <GraduationCap size={16} />, onClick: makeCoach, hidden: !(isOwner && !p.is_admin) },
+    {
+      key: 'return',
+      label: t('people.returnButton', { owner: ownerName }),
+      icon: <Undo2 size={16} />,
+      onClick: returnToOwner,
+      hidden: !(isCoach && !isOwner && ownerName && !p.is_admin && !p.is_coach && p.id !== myProfile?.id),
+    },
+    {
+      key: 'remove',
+      label: p.removed_at ? t('people.restore') : t('people.removeApp'),
+      icon: p.removed_at ? <UserCheck size={16} /> : <UserX size={16} />,
+      onClick: () => setRemoved(!p.removed_at),
+      danger: !p.removed_at,
+      hidden: !(isCoach && !p.is_admin && !p.is_coach && p.id !== myProfile?.id && 'removed_at' in p),
+    },
+  ]
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="lg:flex lg:items-end lg:justify-between lg:gap-6">
-        <div className="min-w-0">
-          <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 mb-2">
-            <BackChevron size={14} /> {t('people.title')}
-          </Link>
-          <h1 className="text-3xl break-words">{name}</h1>
-          {p.removed_at && <p className="text-irontext text-sm mt-1">{t('people.removedNotice')}</p>}
-          <p className="text-chalkdim text-sm mt-0.5 truncate" dir="ltr" style={{ textAlign: 'start' }}>
-            {p.email}
-          </p>
+    <div className="flex flex-col gap-4">
+      <div>
+        <Link to="/people?tab=clients" className="eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
+          <BackChevron size={14} /> {t('people.title')}
+        </Link>
+        <div className="flex items-center gap-3">
+          {derived.adh != null ? <AdherenceRing pct={derived.adh} /> : <Initials name={name} />}
+          <h1 className="text-[26px] leading-8 min-w-0 flex-1 break-words line-clamp-2">{name}</h1>
+          {canMessage && (
+            <button
+              type="button"
+              onClick={() => setTab('messages')}
+              aria-label={unread > 0 ? t('person2.messageUnread')(unread) : t('person2.message')}
+              title={t('person2.message')}
+              className="press relative shrink-0 w-11 h-11 rounded-full bg-accent text-onaccent inline-flex items-center justify-center"
+            >
+              <MessageSquare size={20} className="rtl:-scale-x-100" />
+              {unread > 0 && (
+                <span className="absolute -top-1 -end-1 min-w-[20px] h-5 px-1 rounded-full bg-chalk text-ink num text-[11px] font-bold inline-flex items-center justify-center">{unread}</span>
+              )}
+            </button>
+          )}
+          <OverflowMenu
+            label={t('person2.menuLabel')}
+            items={menuItems}
+            trigger={<MoreHorizontal size={20} />}
+            triggerClassName="press inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-full bg-surface2 text-chalk"
+          />
         </div>
-        <div className="flex gap-2 mt-4 lg:mt-0 flex-wrap shrink-0">
-          <Button variant="brass" onClick={() => openAccount('/')}>
-            {t('person.openAccount')} <ForwardArrow size={15} />
-          </Button>
-          {!(p.is_admin || p.is_coach) && (
-            <Button variant="ghost" onClick={toggleNutrition} aria-pressed={!!p.nutrition_enabled}>
-              <Apple size={15} className={p.nutrition_enabled ? 'text-good' : ''} />
-              {p.nutrition_enabled ? t('people.nutritionOn') : t('people.nutritionOff')}
-            </Button>
-          )}
-          {isOwner && !p.is_admin && (
-            <Button variant="ghost" onClick={makeCoach}>
-              <GraduationCap size={15} />
-              {t('people.coachOff')}
-            </Button>
-          )}
-          {isCoach && !p.is_admin && !p.is_coach && p.id !== myProfile?.id && 'removed_at' in p && (
-            <Button variant="ghost" onClick={() => setRemoved(!p.removed_at)}>
-              {p.removed_at ? <UserCheck size={15} /> : <UserX size={15} />}
-              {p.removed_at ? t('people.restore') : t('people.removeApp')}
-            </Button>
-          )}
-          {isCoach && !isOwner && ownerName && !p.is_admin && !p.is_coach && p.id !== myProfile?.id && (
-            <Button variant="ghost" onClick={returnToOwner}>
-              <Undo2 size={15} />
-              {t('people.returnButton', { owner: ownerName })}
-            </Button>
-          )}
-          {isOwner && !p.is_admin && (
-            <Field label={t('people.coachOf')}>
-              <select value={p.coach_id || myProfile?.id || ''} onChange={(e) => changeCoach(e.target.value)}>
-                <option value={myProfile?.id}>{myProfile?.full_name || me?.email}</option>
-                {coaches.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name || c.email}</option>
-                ))}
-              </select>
-            </Field>
-          )}
-        </div>
+        {p.removed_at && <p className="text-irontext text-sm mt-1">{t('people.removedNotice')}</p>}
+        {(goalText || checkinPart) ? (
+          <button type="button" onClick={() => setTab('settings')} className="press-row block w-full text-start text-chalkdim text-[13.5px] leading-5 mt-1 py-1 break-words">
+            {goalText && (
+              <>
+                {t('person2.goalPrefix')}: <bdi>{goalText}</bdi>
+              </>
+            )}
+            {goalText && checkinPart ? ' · ' : ''}
+            {checkinPart}
+          </button>
+        ) : (
+          isPerson && (
+            <button type="button" onClick={() => setTab('settings')} className="press-row block w-full text-start text-chalkdim text-[13.5px] mt-1 py-1 underline underline-offset-2">
+              {t('person2.setGoal')}
+            </button>
+          )
+        )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="card px-2 py-3 grid grid-cols-4" data-shot="stats">
         {stats.map((s) => (
-          <div key={s.label} className="card px-4 py-3">
-            <div className="eyebrow">{s.label}</div>
-            <div className="num text-2xl text-chalk mt-0.5">{s.value}</div>
-            {s.sub && <div className="text-xs text-chalkdim num mt-0.5">{s.sub}</div>}
+          <div key={s.label} className="min-w-0 px-2 border-s border-line first:border-s-0">
+            <div className="num text-[17px] leading-6 text-chalk font-semibold break-words">{s.value}</div>
+            <div className="text-[11px] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
+            {s.sub && <div className="text-[10px] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
           </div>
         ))}
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1" role="tablist">
+      <div className="flex gap-0.5 rounded-[16px] bg-surface p-1" role="tablist" aria-label={t('person2.tabsAria')}>
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -359,43 +475,117 @@ export default function PersonDetail() {
             role="tab"
             aria-selected={cur === key}
             onClick={() => setTab(key)}
-            className={`press shrink-0 rounded-full px-3.5 min-h-9 text-sm font-medium ${cur === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'}`}
+            className={`press flex-auto min-w-0 rounded-[12px] px-1.5 min-h-10 text-[13px] min-[400px]:text-sm font-medium whitespace-nowrap ${cur === key ? 'bg-chalk text-ink' : 'text-chalkdim'}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div className="flex flex-col gap-5 lg:max-w-3xl">
-        <div className="flex flex-col gap-5">
-          {on('overview') && data.notes.filter((n) => n.pinned).map((n) => (
-            <div key={n.id} className="card px-4 py-3 flex gap-2 items-start">
-              <Pin size={14} className="text-accent shrink-0 mt-0.5" />
-              <p className="text-sm whitespace-pre-wrap">{n.body}</p>
-            </div>
-          ))}
-
-          {on('messages') && messagesOn && !data.traineeSettings?.messages_off && (
+      <div className="flex flex-col gap-4 lg:max-w-3xl">
+        {on('messages') && (
+          <>
+            <BackRow label={t('person2.tabOverview')} onClick={() => setTab('overview')} />
             <Section title={t('messages.title')} hint={t('messages.coachHint')}>
               <MessageThread traineeId={p.id} viewerId={me.uid} side="coach" readOnlyNote={p.removed_at ? t('people.removedNoMessages') : null} />
             </Section>
-          )}
+          </>
+        )}
 
-          {on('overview') && <Section title={t('person.toReview')} count={derived.toReview.length}
-            action={derived.toReview.length > 1 && (
-              <button onClick={markAllReviewed} className="shrink-0 whitespace-nowrap text-xs text-chalkdim inline-flex items-center gap-1 min-h-9">
-                <CheckCheck size={14} /> {t('person.markAllReviewed')}
+        {on('overview') && (
+          <Card className="flex flex-col gap-1" data-shot="waiting">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base text-chalk inline-flex items-center gap-2">
+                {t('person2.waiting')}
+                {waitingCount > 0 && <span className="num text-xs font-bold rounded-full bg-accent text-onaccent px-1.5 min-w-5 text-center">{waitingCount}</span>}
+              </h2>
+            </div>
+            {waitingCount === 0 ? (
+              <p className="text-sm text-chalkdim pt-1">{t('person2.caughtUp')}</p>
+            ) : (
+              <ul className="flex flex-col">
+                {derived.toReview.map((s, i) => {
+                  const meta = [
+                    fmtDate(lang, new Date(s.date + 'T00:00:00'), { weekday: 'short' }),
+                    s.duration_minutes ? t('person.minutes')(s.duration_minutes) : null,
+                    recordCounts[s.id] > 0 ? t('person2.records')(recordCounts[s.id]) : null,
+                  ].filter(Boolean)
+                  return (
+                    <li key={s.id} className="flex items-center gap-3 py-3 border-t border-line first:border-t-0">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[15px] font-medium break-words">{sessionTitle(s, t)}</div>
+                        <div className="text-xs text-chalkdim num mt-0.5">{meta.join(' · ')}</div>
+                      </div>
+                      <PillButton primary={i === 0} onClick={() => setReviewId(s.id)} aria-label={`${t('person2.review')}: ${sessionTitle(s, t)}`}>
+                        {t('person2.review')}
+                      </PillButton>
+                    </li>
+                  )
+                })}
+                {derived.checkinWaiting && (
+                  <li className="flex items-center gap-3 py-3 border-t border-line first:border-t-0">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-medium">{t('person2.checkinTitle')}</div>
+                      <div className="text-xs text-chalkdim mt-0.5">
+                        {t('person2.checkinSent')(
+                          fmtDate(lang, new Date(derived.checkinWaiting.sentDay + 'T00:00:00'), { weekday: 'long' }),
+                          derived.checkinWaiting.answered,
+                        )}
+                      </div>
+                    </div>
+                    <PillButton primary={derived.toReview.length === 0} onClick={() => setTab('checkins')}>
+                      {t('person2.read')}
+                    </PillButton>
+                  </li>
+                )}
+              </ul>
+            )}
+            {derived.toReview.length > 1 && (
+              <button onClick={markAllReviewed} className="press self-start inline-flex items-center gap-1.5 min-h-[44px] text-sm text-chalkdim">
+                <CheckCheck size={15} /> {t('person2.markAll')}
               </button>
             )}
-          >
-            {derived.toReview.length === 0 ? (
-              <p className="text-sm text-chalkdim">{t('person.allReviewed')}</p>
-            ) : (
-              <SessionList sessions={derived.toReview} lang={lang} t={t} today={today} onOpen={(s) => openAccount(`/history/${s.id}`)} />
-            )}
-          </Section>}
+          </Card>
+        )}
 
-          {on('overview') && <Section title={t('person.consistency')} hint={derived.planned ? t('person.planLine')(derived.planned, !!derived.scheduled) : t('person.noPlan')}>
+        {on('overview') && (
+          <Card className="flex flex-col gap-3" data-shot="week">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base text-chalk">{t('person.thisWeek')}</h2>
+              <span className="text-[13px] text-chalkdim num">{derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek}</span>
+            </div>
+            <ul className="grid grid-cols-7 gap-1.5" aria-label={t('person2.weekAria')(derived.weekDays.filter((d) => d.trained).length, derived.planned)}>
+              {derived.weekDays.map((d) => (
+                <li key={d.iso} className="flex flex-col items-center gap-1.5 min-w-0">
+                  <span
+                    role="img"
+                    aria-label={`${d.long}${d.trained ? `, ${t('person2.dayTrained')}` : d.today ? `, ${t('person2.dayToday')}` : d.planned ? `, ${t('person2.dayPlanned')}` : ''}`}
+                    className={`block w-full h-8 rounded-[10px] ${
+                      d.trained ? 'bg-chalk' : d.today ? 'border border-accent' : d.planned ? 'border border-dashed border-chalkdim/60' : 'bg-surface2'
+                    } ${d.trained && d.today ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''}`}
+                  />
+                  <span className={`text-[11px] ${d.today ? 'text-accent font-semibold' : 'text-chalkdim'}`}>{d.label}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
+        {on('overview') && (
+          <NotesCard
+            key={`notes-${p.id}`}
+            traineeId={p.id}
+            notes={sortedNotes}
+            t={t}
+            lang={lang}
+            confirm={confirm}
+            onChange={(notes) => setData((d) => ({ ...d, notes }))}
+            onError={() => toast(t('feedback.saveFailed'), 'error')}
+          />
+        )}
+
+        {on('overview') && (
+          <Section title={t('person.consistency')} hint={derived.planned ? t('person.planLine')(derived.planned, !!derived.scheduled) : t('person.noPlan')}>
             <div
               className="h-36 lg:h-56 -mx-1"
               role="img"
@@ -420,32 +610,65 @@ export default function PersonDetail() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </Section>}
+          </Section>
+        )}
 
-          {/* Their weekly plan, editable here with the same editor they use,
-              without switching into their account. */}
-          {on('training') && !(p.is_admin || p.is_coach) && (
-            <Card className="flex flex-col gap-2">
-              <WeeklySchedule
-                coach
-                readOnly={!!p.removed_at}
-                effectiveUid={p.id}
-                routines={data.routines}
-                sessions={data.sessions}
-                schedule={data.schedule}
-                refreshSchedule={refreshSchedule}
-              />
-            </Card>
-          )}
+        {on('overview') && data.prs.length > 0 && (
+          <Section title={t('person.records')}>
+            <ul className="flex flex-col gap-2">
+              {data.prs.slice(0, 6).map((r, i) => (
+                <li key={i} className="flex items-center gap-2 text-sm">
+                  <Trophy size={13} className="text-accent shrink-0" />
+                  <span className="flex-1 min-w-0 truncate">{r.detail}</span>
+                  <span className="text-xs text-chalkdim num shrink-0">{fmtDate(lang, new Date(r.sent_at), { month: 'short', day: 'numeric' })}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
-          {on('body') && data.weights.length > 1 && (
-            <Section
-              title={t('person.bodyWeight')}
-              hint={data.goal?.target_weight ? t('person.targetWeight')(Number(data.goal.target_weight), derived.lastWeight.unit) : null}
-            >
-              {derived.weightSeries.length < 2 ? (
-                <p className="text-sm text-chalkdim">{t('person.weightFew')}</p>
-              ) : (
+        {/* Their weekly plan, editable here with the same editor they use,
+            without switching into their account. */}
+        {on('training') && isPerson && (
+          <Card className="flex flex-col gap-2">
+            <WeeklySchedule
+              coach
+              readOnly={!!p.removed_at}
+              effectiveUid={p.id}
+              routines={data.routines}
+              sessions={data.sessions}
+              schedule={data.schedule}
+              refreshSchedule={refreshSchedule}
+            />
+          </Card>
+        )}
+
+        {on('training') && isPerson && (
+          <Section
+            title={t('person.routines')}
+            hint={data.routines.length > 0 ? t('person.routinesHint') : t('person.noRoutinesYet')}
+            action={<GiveRoutine personId={p.id} t={t} onGiven={() => setReload((r) => r + 1)} />}
+          >
+            {data.routines.length > 0 && (
+              <RoutineListView routines={data.routines} exercises={data.exercises || []} lang={lang} t={t} onEdit={(r) => openAccount(`/routines/${r.id}/edit`)} />
+            )}
+          </Section>
+        )}
+
+        {on('training') && recent.length > 0 && (
+          <Section title={t('person.recentSessions')}>
+            <SessionList sessions={recent} lang={lang} t={t} today={today} onOpen={(s) => setReviewId(s.id)} showReviewed />
+          </Section>
+        )}
+
+        {on('body') && data.weights.length > 1 && (
+          <Section
+            title={t('person.bodyWeight')}
+            hint={data.goal?.target_weight ? t('person.targetWeight')(Number(data.goal.target_weight), derived.lastWeight.unit) : null}
+          >
+            {derived.weightSeries.length < 2 ? (
+              <p className="text-sm text-chalkdim">{t('person.weightFew')}</p>
+            ) : (
               <div
                 className="h-36 lg:h-56 -mx-1"
                 role="img"
@@ -467,116 +690,103 @@ export default function PersonDetail() {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              )}
+            )}
+          </Section>
+        )}
+
+        {on('body') && <MeasurementCharts entries={data.measurements} types={data.measurementSetup.types} today={today} t={t} lang={lang} />}
+
+        {on('body') && isPerson && (
+          <Section title={t('photos.title')}>
+            <ProgressPhotos uid={p.id} mode="coach" />
+          </Section>
+        )}
+
+        {on('nutrition') && p.nutrition_enabled && (
+          <Section title={t('person.nutrition')} hint={t('person.lastSevenDays')}>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <MiniStat label={t('person.daysLogged')} value={`${derived.food.days}/7`} />
+              <MiniStat
+                label={t('person.avgKcal')}
+                value={derived.food.kcal != null ? Math.round(derived.food.kcal) : '—'}
+                sub={data.targets?.kcal ? t('person.ofTarget')(data.targets.kcal) : null}
+              />
+              <MiniStat
+                label={t('person.avgProtein')}
+                value={derived.food.protein != null ? `${Math.round(derived.food.protein)}g` : '—'}
+                sub={data.targets?.protein ? t('person.ofTarget')(`${Math.round(data.targets.protein)}g`) : null}
+              />
+            </div>
+            {data.coachMeals?.options > 0 && <p className="text-sm text-chalkdim mt-3">{t('person.coachMealsEaten')(data.coachMeals.eaten)}</p>}
+          </Section>
+        )}
+
+        {on('checkins') &&
+          (data.checkins?.length > 0 ? (
+            <Checkins list={data.checkins} t={t} lang={lang} />
+          ) : (
+            <Section title={t('checkin.coachTitle')} hint={t('checkin.coachHint')}>
+              <p className="text-sm text-chalkdim">{t('person2.checkinsEmpty')}</p>
             </Section>
-          )}
+          ))}
 
-          {on('body') && <MeasurementCharts entries={data.measurements} types={data.measurementSetup.types} today={today} t={t} lang={lang} />}
-
-          {on('messages') && data.checkins?.length > 0 && <Checkins list={data.checkins} t={t} lang={lang} />}
-
-          {on('body') && !(p.is_admin || p.is_coach) && (
-            <Section title={t('photos.title')}>
-              <ProgressPhotos uid={p.id} mode="coach" />
-            </Section>
-          )}
-
-          {on('training') && !(p.is_admin || p.is_coach) && (
-            <Section
-              title={t('person.routines')}
-              hint={data.routines.length > 0 ? t('person.routinesHint') : t('person.noRoutinesYet')}
-              action={<GiveRoutine personId={p.id} t={t} onGiven={() => setReload((r) => r + 1)} />}
-            >
-              {data.routines.length > 0 && (
-                <RoutineListView routines={data.routines} exercises={data.exercises || []} lang={lang} t={t} onEdit={(r) => openAccount(`/routines/${r.id}/edit`)} />
-              )}
-            </Section>
-          )}
-
-          {on('training') && recent.length > 0 && (
-            <Section title={t('person.recentSessions')}>
-              <SessionList sessions={recent} lang={lang} t={t} today={today} onOpen={(s) => openAccount(`/history/${s.id}`)} showReviewed />
-            </Section>
-          )}
-        </div>
-        <div className="flex flex-col gap-5">
-          {on('nutrition') && p.nutrition_enabled && (
-            <Section title={t('person.nutrition')} hint={t('person.lastSevenDays')}>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <MiniStat label={t('person.daysLogged')} value={`${derived.food.days}/7`} />
-                <MiniStat
-                  label={t('person.avgKcal')}
-                  value={derived.food.kcal != null ? Math.round(derived.food.kcal) : '—'}
-                  sub={data.targets?.kcal ? t('person.ofTarget')(data.targets.kcal) : null}
-                />
-                <MiniStat
-                  label={t('person.avgProtein')}
-                  value={derived.food.protein != null ? `${Math.round(derived.food.protein)}g` : '—'}
-                  sub={data.targets?.protein ? t('person.ofTarget')(`${Math.round(data.targets.protein)}g`) : null}
-                />
+        {on('settings') && (
+          <>
+            <BackRow label={t('person2.tabOverview')} onClick={() => setTab('overview')} />
+            <Section title={t('person2.settingsTitle')}>
+              <div className="flex flex-col gap-1">
+                <span className="eyebrow">{t('person2.emailLabel')}</span>
+                <p className="text-sm break-all" dir="ltr" style={{ textAlign: 'start' }}>
+                  {p.email}
+                </p>
               </div>
-              {data.coachMeals?.options > 0 && (
-                <p className="text-sm text-chalkdim mt-3">{t('person.coachMealsEaten')(data.coachMeals.eaten)}</p>
-              )}
             </Section>
-          )}
 
-          {on('overview') && data.prs.length > 0 && (
-            <Section title={t('person.records')}>
-              <ul className="flex flex-col gap-2">
-                {data.prs.slice(0, 6).map((r, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm">
-                    <Trophy size={13} className="text-accent shrink-0" />
-                    <span className="flex-1 min-w-0 truncate">{r.detail}</span>
-                    <span className="text-xs text-chalkdim num shrink-0">{fmtDate(lang, new Date(r.sent_at), { month: 'short', day: 'numeric' })}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+            {isPerson && (
+              <TrackingSettings
+                key={`tracking-${p.id}`}
+                person={p}
+                name={name}
+                setup={data.measurementSetup}
+                coachId={myProfile?.id}
+                t={t}
+                lang={lang}
+                confirm={confirm}
+                toast={toast}
+                onProfile={(patch) => setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }))}
+                onSetup={(measurementSetup) => setData((d) => ({ ...d, measurementSetup }))}
+                traineeSettings={data.traineeSettings}
+                onTraineeSettings={(traineeSettings) => setData((d) => ({ ...d, traineeSettings }))}
+              />
+            )}
 
-          {on('plan') && !(p.is_admin || p.is_coach) && (
-            <TrackingSettings
-              key={`tracking-${p.id}`}
-              person={p}
-              name={name}
-              setup={data.measurementSetup}
-              coachId={myProfile?.id}
+            <GoalForm
+              key={`goal-${p.id}`}
+              traineeId={p.id}
+              goal={data.goal}
+              scheduled={derived.scheduled}
+              checkinDays={coachSettings?.settings.checkin_days ?? 7}
+              today={today}
               t={t}
               lang={lang}
-              confirm={confirm}
-              toast={toast}
-              onProfile={(patch) => setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }))}
-              onSetup={(measurementSetup) => setData((d) => ({ ...d, measurementSetup }))}
-              traineeSettings={data.traineeSettings}
-              onTraineeSettings={(traineeSettings) => setData((d) => ({ ...d, traineeSettings }))}
+              onSaved={(goal) => setData((d) => ({ ...d, goal }))}
+              onError={() => toast(t('feedback.saveFailed'), 'error')}
             />
-          )}
 
-          {on('plan') && <GoalForm
-            key={`goal-${p.id}`}
-            traineeId={p.id}
-            goal={data.goal}
-            scheduled={derived.scheduled}
-            checkinDays={coachSettings?.settings.checkin_days ?? 7}
-            today={today}
-            t={t}
-            lang={lang}
-            onSaved={(goal) => setData((d) => ({ ...d, goal }))}
-            onError={() => toast(t('feedback.saveFailed'), 'error')}
-          />}
-
-          {on('plan') && <Notes
-            key={`notes-${p.id}`}
-            traineeId={p.id}
-            notes={data.notes}
-            t={t}
-            lang={lang}
-            confirm={confirm}
-            onChange={(notes) => setData((d) => ({ ...d, notes }))}
-            onError={() => toast(t('feedback.saveFailed'), 'error')}
-          />}
-        </div>
+            {isOwner && !p.is_admin && (
+              <Section title={t('person2.ownerTitle')} hint={t('person2.ownerHint')}>
+                <Field label={t('people.coachOf')}>
+                  <select value={p.coach_id || myProfile?.id || ''} onChange={(e) => changeCoach(e.target.value)}>
+                    <option value={myProfile?.id}>{myProfile?.full_name || me?.email}</option>
+                    {coaches.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name || c.email}</option>
+                    ))}
+                  </select>
+                </Field>
+              </Section>
+            )}
+          </>
+        )}
       </div>
 
       <p className={`text-xs ${!consent || consent.version < TERMS_VERSION ? 'text-accent' : 'text-chalkdim'}`}>
@@ -587,7 +797,64 @@ export default function PersonDetail() {
             : t('people.termsAccepted', { date: fmtDate(lang, new Date(consent.accepted_at)) })}
         {consent?.variant === 'minor' && consent.guardian_name ? ` · ${t('people.guardian', { name: consent.guardian_name })}` : ''}
       </p>
+
+      {reviewRow && (
+        <SessionReview
+          session={reviewRow}
+          all={reviewSessions}
+          exercises={review.data?.exercises}
+          loading={review.loading}
+          error={review.error}
+          onRetry={review.reload}
+          canMessage={canMessage && !p.removed_at}
+          onClose={() => setReviewId(null)}
+          onReviewed={reviewOne}
+          onMessage={messageAbout}
+          onOpenAccount={(s) => openAccount(`/history/${s.id}`)}
+        />
+      )}
     </div>
+  )
+}
+
+// Plan kept over the last four weeks as a ring, with the number inside.
+function AdherenceRing({ pct }) {
+  const r = 20
+  const c = 2 * Math.PI * r
+  return (
+    <span className="relative w-12 h-12 shrink-0" dir="ltr" aria-hidden="true">
+      <svg width="48" height="48" className="-rotate-90">
+        <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
+        {pct > 0 && <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * Math.min(pct, 100)) / 100} ${c}`} className={pct < 60 ? 'stroke-accent' : 'stroke-good'} />}
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center num text-[13px] font-semibold">{pct}</span>
+    </span>
+  )
+}
+
+function Initials({ name }) {
+  const initials = (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  return <span aria-hidden="true" className="w-12 h-12 rounded-full bg-surface2 text-chalk text-sm font-semibold flex items-center justify-center shrink-0">{initials}</span>
+}
+
+function PillButton({ primary, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`press shrink-0 rounded-full min-h-10 px-5 text-sm font-semibold ${primary ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+// Leads from a view that has no tab (messages, settings) back to the overview.
+function BackRow({ label, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="press self-start inline-flex items-center gap-1 min-h-[44px] -mb-2 text-sm text-chalkdim">
+      <BackChevron size={16} /> {label}
+    </button>
   )
 }
 
@@ -868,7 +1135,9 @@ function GoalForm({ traineeId, goal, scheduled, checkinDays = 7, today, t, lang,
   )
 }
 
-function Notes({ traineeId, notes, t, lang, confirm, onChange, onError }) {
+// The coach's private notes, pinned first. Adding opens a field right here.
+function NotesCard({ traineeId, notes, t, lang, confirm, onChange, onError }) {
+  const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -880,6 +1149,7 @@ function Notes({ traineeId, notes, t, lang, confirm, onChange, onError }) {
       const row = await addCoachNote(traineeId, body)
       onChange([row, ...notes])
       setDraft('')
+      setAdding(false)
     } catch (e) {
       console.error(e)
       onError()
@@ -910,21 +1180,36 @@ function Notes({ traineeId, notes, t, lang, confirm, onChange, onError }) {
   }
 
   return (
-    <Section title={t('person.notes')} hint={t('person.notesHint')}>
-      <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={4000} placeholder={t('person.notePlaceholder')} />
-      {draft.trim() && (
-        <div>
-          <Button variant="brass" onClick={add} disabled={saving}>
-            {t('person.addNote')}
-          </Button>
+    <Card className="flex flex-col gap-2" data-shot="notes">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base text-chalk">{t('person.notes')}</h2>
+        {!adding && (
+          <button type="button" onClick={() => setAdding(true)} className="press shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface2 text-chalk text-sm font-semibold min-h-10 px-4">
+            <Plus size={16} /> {t('person2.notesAdd')}
+          </button>
+        )}
+      </div>
+      {adding && (
+        <div className="flex flex-col gap-2">
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={4000} placeholder={t('person.notePlaceholder')} aria-label={t('person.notes')} autoFocus />
+          <div className="flex gap-2 justify-end">
+            <Button variant="ghost" onClick={() => (setAdding(false), setDraft(''))}>
+              {t('common.cancel')}
+            </Button>
+            <Button variant="brass" onClick={add} disabled={saving || !draft.trim()}>
+              {t('person.addNote')}
+            </Button>
+          </div>
         </div>
       )}
+      {notes.length === 0 && !adding && <p className="text-sm text-chalkdim">{t('person2.notesEmpty')}</p>}
       {notes.length > 0 && (
         <ul className="flex flex-col divide-y divide-line">
           {notes.map((n) => (
-            <li key={n.id} className="py-2.5 flex gap-2 items-start">
+            <li key={n.id} className="py-2.5 flex gap-2 items-start first:pt-1">
+              {n.pinned ? <Pin size={15} className="text-accent shrink-0 mt-1" /> : null}
               <div className="flex-1 min-w-0">
-                <p className="text-sm whitespace-pre-wrap break-words">{n.body}</p>
+                <p className="text-[15px] whitespace-pre-wrap break-words" dir="auto">{n.body}</p>
                 <p className="text-[11px] text-chalkdim mt-1 num">{fmtDate(lang, new Date(n.created_at), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
               </div>
               <button onClick={() => togglePin(n)} className="hit text-chalkdim p-1" aria-label={n.pinned ? t('person.unpin') : t('person.pin')}>
@@ -937,7 +1222,7 @@ function Notes({ traineeId, notes, t, lang, confirm, onChange, onError }) {
           ))}
         </ul>
       )}
-    </Section>
+    </Card>
   )
 }
 
