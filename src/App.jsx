@@ -25,6 +25,7 @@ import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
 import { skipSting } from './lib/splash.js'
 import ConnectionWait from './components/ConnectionWait.jsx'
+import { pageToResume, markResumed, rememberPage, forgetPage } from './lib/lastPage.js'
 // Screens that aren't on the way to logging a workout load on demand, so
 // launch only waits for what the first screen needs. Charts (recharts) are
 // the bulk of what this keeps out.
@@ -208,5 +209,50 @@ export default function App() {
 
   if (location.pathname === '/reset-password') return content
 
-  return <ConsentGate uid={user.uid}>{content}</ConsentGate>
+  return (
+    <ConsentGate uid={user.uid}>
+      <LastPage uid={user.uid}>{content}</LastPage>
+    </ConsentGate>
+  )
+}
+
+// Reopens the page the person was on when the phone closed the app behind
+// their back (see lib/lastPage.js), and keeps note of the page on screen.
+const COACH_PAGES = /^\/(people|coach-settings|errors|reports)(\/|$)/
+
+function LastPage({ uid, children }) {
+  const location = useLocation()
+  const { isAdmin, actingAs } = useAdmin()
+  // A coach's page is not reopened for someone who is no longer a coach.
+  const [target] = useState(() => {
+    const page = pageToResume(uid)
+    return page && (isAdmin || !COACH_PAGES.test(page)) ? page : null
+  })
+  const [arrived, setArrived] = useState(!target)
+  useEffect(() => {
+    markResumed()
+    setArrived(true)
+  }, [])
+
+  const path = location.pathname + location.search
+  const actingAsUid = actingAs?.uid || null
+  useEffect(() => {
+    if (!arrived) return
+    // While a coach looks at a trainee's data the pages show that trainee,
+    // and a fresh start shows the coach's own: nothing to go back to.
+    if (actingAsUid) return forgetPage()
+    const note = () => rememberPage(uid, path)
+    note()
+    // The time that counts is when the app was last on screen.
+    const onHide = () => document.visibilityState === 'hidden' && note()
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', note)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', note)
+    }
+  }, [arrived, uid, path, actingAsUid])
+
+  if (!arrived) return <Navigate to={target} replace />
+  return children
 }
