@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, ListOrdered, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
@@ -31,7 +31,7 @@ const shiftDay = (iso, n) => {
   return toLocalISODate(d)
 }
 
-export default function Water({ uid, date, today, onPickDate, onToast }) {
+export default function Water({ uid, date, today, onPickDate, onToast, focus, onFocused }) {
   const { t } = useLanguage()
   const { confirm, toast } = useFeedback()
   const [rows, setRows] = useState([])
@@ -63,6 +63,18 @@ export default function Water({ uid, date, today, onPickDate, onToast }) {
       off = true
     }
   }, [uid, from, date, reloadN])
+
+  // Opened from Home's water row: bring this card into view once it is on
+  // the page (it sits below the meals, off screen on a phone).
+  // The request is used up by the first load either way, so a failed load
+  // followed by a retry or a day change doesn't jump the page later.
+  const sectionRef = useRef(null)
+  useEffect(() => {
+    if (!focus || !loaded) return
+    if (!error) sectionRef.current?.scrollIntoView({ block: 'center' })
+    onFocused?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, loaded])
 
   const reload = useCallback(() => setReloadN((n) => n + 1), [])
   const closeSheet = useCallback(() => setSheet(null), [])
@@ -124,7 +136,7 @@ export default function Water({ uid, date, today, onPickDate, onToast }) {
   const L = t('water.litres')
 
   return (
-    <section className="flex flex-col gap-2.5" aria-labelledby="water-h">
+    <section ref={sectionRef} className="flex flex-col gap-2.5" aria-labelledby="water-h">
       <div className="flex items-center justify-between gap-2">
         <h2 id="water-h" className="text-[17px] font-semibold">{t('water.title')}</h2>
         <span className="flex items-center gap-1">

@@ -117,7 +117,7 @@ export default function HomeToday({ uid, weight }) {
       {(hasWater || hasWeight) && (
         <div className={`grid border-t border-overlay/[0.07] ${hasWater && hasWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {hasWater && (
-            <Link to="/nutrition" className="press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors">
+            <Link to="/nutrition" state={{ focus: 'water' }} className="press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors">
               <Droplet size={18} className="text-accent shrink-0" aria-hidden="true" />
               <N mono className="text-[20px] font-semibold">{litres(data.waterMl)}</N>
               <span className="text-[13px] text-chalkdim">
