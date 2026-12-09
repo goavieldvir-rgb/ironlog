@@ -9,10 +9,18 @@ import { currentTheme } from './themeMode.js'
 
 const chan = (rgb) => rgb.join(' ')
 
+// Null when it couldn't be read, so a caller can keep the look it has.
+export async function readMyBrand() {
+  try {
+    const { data, error } = await supabase.rpc('my_brand')
+    return error ? null : data || {}
+  } catch {
+    return null
+  }
+}
+
 export async function fetchMyBrand() {
-  const { data, error } = await supabase.rpc('my_brand')
-  if (error) return {}
-  return data || {}
+  return (await readMyBrand()) || {}
 }
 
 // Sets the app-wide accent (index.css --accent, --accent-fg, --accent-text)

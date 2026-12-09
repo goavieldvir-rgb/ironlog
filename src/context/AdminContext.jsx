@@ -1,14 +1,19 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { useAuth } from './AuthContext.jsx'
-import { fetchMyBrand, applyBrandColor } from '../lib/brand.js'
+import { readMyBrand, applyBrandColor } from '../lib/brand.js'
 
 const AdminContext = createContext(null)
+
+// How often, at most, coming back to the app re-reads the profile.
+const RESUME_REFRESH_MS = 60_000
 
 export function AdminProvider({ children }) {
   const { user } = useAuth()
   const [profile, setProfile] = useState(null)
   const [loadingProfile, setLoadingProfile] = useState(true)
+  // Whose profile is loaded (see the profile effect below).
+  const loadedFor = useRef(null)
   const [actingAs, setActingAsState] = useState(null)
   // What the person's coach switched off for them (supabase-coach-extras.sql);
   // empty until that runs.
@@ -16,6 +21,20 @@ export function AdminProvider({ children }) {
   // The coach's look (supabase-coach-branding.sql): name, accent, logo.
   const [brand, setBrand] = useState({})
   const [brandTick, setBrandTick] = useState(0)
+  // Goes up when the app comes back to the front, so what a coach changed
+  // meanwhile (nutrition switched off, a new look) is picked up. Quietly:
+  // the screen stays as it is while the answers come in.
+  const [resumeTick, setResumeTick] = useState(0)
+  useEffect(() => {
+    let last = Date.now()
+    const onShow = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < RESUME_REFRESH_MS) return
+      last = Date.now()
+      setResumeTick((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [])
 
   useEffect(() => {
     if (!user) {
@@ -24,15 +43,18 @@ export function AdminProvider({ children }) {
       return
     }
     let cancelled = false
-    fetchMyBrand().then((b) => {
+    readMyBrand().then((read) => {
       if (cancelled) return
+      // A failed re-read on coming back keeps the look already on screen.
+      if (!read && resumeTick) return
+      const b = read || {}
       setBrand(b)
       applyBrandColor(b.color)
     })
     return () => {
       cancelled = true
     }
-  }, [user, brandTick])
+  }, [user, brandTick, resumeTick])
 
   useEffect(() => {
     if (!user) return setTraineeSettings({})
@@ -41,27 +63,53 @@ export function AdminProvider({ children }) {
       .select('*')
       .eq('user_id', user.uid)
       .maybeSingle()
-      .then(({ data }) => setTraineeSettings(data || {}), () => setTraineeSettings({}))
-  }, [user])
+      .then(
+        ({ data, error }) => {
+          // A failed re-read keeps what was known.
+          if (!error || !resumeTick) setTraineeSettings(data || {})
+        },
+        () => !resumeTick && setTraineeSettings({}),
+      )
+  }, [user, resumeTick])
 
   useEffect(() => {
     if (!user) {
+      loadedFor.current = null
       setProfile(null)
       setLoadingProfile(false)
       return
     }
-    setLoadingProfile(true)
+    let cancelled = false
+    // A re-read for the same person (their name or email changed) keeps the
+    // profile already on screen while it loads, and keeps it if the re-read
+    // fails. Screens only wait, and lose their place, for a different person.
+    const samePerson = loadedFor.current === user.uid
+    if (!samePerson) {
+      setProfile(null)
+      setLoadingProfile(true)
+    }
     supabase
       .from('profiles')
       .select('*')
       .eq('id', user.uid)
       .single()
+      .then(
+        ({ data, error }) => ({ data, error }),
+        (error) => ({ data: null, error }),
+      )
       .then(({ data, error }) => {
+        if (cancelled) return
         if (error) console.error(error)
-        setProfile(data || null)
+        if (data || !samePerson) {
+          setProfile(data || null)
+          loadedFor.current = data ? user.uid : null
+        }
         setLoadingProfile(false)
       })
-  }, [user])
+    return () => {
+      cancelled = true
+    }
+  }, [user, resumeTick])
 
   useEffect(() => {
     setActingAsState(null)
