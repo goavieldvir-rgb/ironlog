@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { useAuth } from './AuthContext.jsx'
-import { fetchMyBrand, applyBrandColor } from '../lib/brand.js'
+import { readMyBrand, applyBrandColor } from '../lib/brand.js'
 
 const AdminContext = createContext(null)
 
@@ -43,8 +43,11 @@ export function AdminProvider({ children }) {
       return
     }
     let cancelled = false
-    fetchMyBrand().then((b) => {
+    readMyBrand().then((read) => {
       if (cancelled) return
+      // A failed re-read on coming back keeps the look already on screen.
+      if (!read && resumeTick) return
+      const b = read || {}
       setBrand(b)
       applyBrandColor(b.color)
     })

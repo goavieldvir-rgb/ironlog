@@ -151,6 +151,7 @@ export function AuthProvider({ children }) {
           localStorage.removeItem(`${key}-user`)
         }
       } catch { /* storage unavailable */ }
+      forgetPage()
       window.location.reload()
     },
     recovery,
