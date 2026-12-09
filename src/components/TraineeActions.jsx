@@ -174,10 +174,12 @@ export default function TraineeActions({
               </button>
               {!canEdit && <p className="text-xs text-chalkdim pb-2 ps-[30px] -mt-1">{t('roster.sheet.includeHint')}</p>}
               {/* The remove flow (with its confirmation) lives on the trainee's own page. */}
-              <Link to={`${base}?tab=settings&focus=remove`} onClick={onClose} className={`${row} text-irontext`}>
-                <X size={18} className="shrink-0" />
-                <span className="flex-1">{t('roster.sheet.remove')}</span>
-              </Link>
+              {!p.removed && !p.is_coach && !p.is_admin && (
+                <Link to={`${base}?tab=settings&focus=remove`} onClick={onClose} className={`${row} text-irontext`}>
+                  <X size={18} className="shrink-0" />
+                  <span className="flex-1">{t('roster.sheet.remove')}</span>
+                </Link>
+              )}
             </div>
           </>
         )}
