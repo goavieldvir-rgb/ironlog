@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BarChart3, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, CopyPlus, Pencil, Plus, Repeat, ScanBarcode, Share } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -79,6 +79,16 @@ function Diary() {
   const uid = effectiveUid
   const today = toLocalISODate()
   const [date, setDate] = useState(today)
+  // Home's water row opens this page at the water card, which sits below the
+  // meals. The request is dropped from the history entry once read, so coming
+  // back to the page later starts at the top as usual.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [focusWater, setFocusWater] = useState(() => location.state?.focus === 'water')
+  useEffect(() => {
+    if (location.state?.focus) navigate(location.pathname + location.search, { replace: true, state: null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [logs, setLogs] = useState([])
   // Logs from the days before this one, newest day first: the copy sources.
   const [prevLogs, setPrevLogs] = useState([])
@@ -718,7 +728,7 @@ function Diary() {
 
           {/* Water sits below the meals, so food stays above the fold. Logged
               as you drink it, so a planned day has none. */}
-          {!isFuture && <Water uid={uid} date={date} today={today} onPickDate={setDate} onToast={showToast} />}
+          {!isFuture && <Water uid={uid} date={date} today={today} onPickDate={setDate} onToast={showToast} focus={focusWater} onFocused={() => setFocusWater(false)} />}
         </>
       )}
 
