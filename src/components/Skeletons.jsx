@@ -198,3 +198,79 @@ export function WorkoutSkeleton() {
     </SkeletonGroup>
   )
 }
+
+// People, before the roster has loaded. Today: the four-number card and two
+// queue cards. Clients: trainee rows at the height of a real one.
+export function PeopleSkeleton({ tab = 'today' }) {
+  return (
+    <SkeletonGroup className="flex flex-col gap-3">
+      {tab === 'clients' ? (
+        [0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="card p-3.5 min-h-[88px] flex items-center gap-3">
+            <Skeleton className="w-11 h-11 rounded-full shrink-0" />
+            <div className="flex-1 flex flex-col gap-2.5">
+              <Skeleton className="h-3.5 w-2/5" />
+              <Skeleton className="h-3 w-3/5" />
+            </div>
+          </div>
+        ))
+      ) : (
+        <>
+          <div className="card min-h-[92px] flex items-center justify-around px-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                <Skeleton className="h-6 w-10 rounded-lg" />
+                <Skeleton className="h-2.5 w-12" />
+              </div>
+            ))}
+          </div>
+          {[0, 1].map((i) => (
+            <div key={i} className="card p-4 min-h-[140px] flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-10 h-10 rounded-full shrink-0" />
+                <div className="flex-1 flex flex-col gap-2.5">
+                  <Skeleton className="h-3.5 w-2/5" />
+                  <Skeleton className="h-3 w-3/5" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </SkeletonGroup>
+  )
+}
+
+// One trainee's coach page before it has loaded: the header lines, the four
+// stat cards, the tab strip and a card or two.
+export function PersonDetailSkeleton() {
+  return (
+    <SkeletonGroup className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2.5">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-8 w-1/2 rounded-lg" />
+        <Skeleton className="h-3 w-2/5" />
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="card px-4 py-3 min-h-[78px] flex flex-col gap-2.5">
+            <Skeleton className="h-2.5 w-1/2" />
+            <Skeleton className="h-5 w-2/5 rounded-lg" />
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-1.5">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-9 w-20 rounded-full shrink-0" />
+        ))}
+      </div>
+      {[0, 1].map((i) => (
+        <div key={i} className="card p-4 min-h-[120px] flex flex-col gap-3">
+          <Skeleton className="h-4 w-1/3" />
+          <Skeleton className="h-3 w-2/3" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      ))}
+    </SkeletonGroup>
+  )
+}

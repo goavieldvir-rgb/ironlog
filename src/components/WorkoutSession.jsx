@@ -969,10 +969,15 @@ export default function WorkoutSession() {
   if (!isFreestyle && !routinesLoading && !routine) {
     const draft = loadDraft(effectiveUid, draftKey)
     if (draft?.routineId === routineId) clearDraft(effectiveUid, draftKey)
-    return <p className="text-chalkdim">{t('workout.routineNotFound')}</p>
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p className="text-chalkdim">{t('workout.routineNotFound')}</p>
+        <Button to="/" variant="ghost">{t('errorBoundary.goHome')}</Button>
+      </div>
+    )
   }
 
-  if (summary) return <WorkoutDone summary={summary} pending={pendingSync} onDone={() => navigate('/history', { replace: true })} />
+  if (summary) return <WorkoutDone summary={summary} pending={pendingSync} onDone={() => navigate('/', { replace: true })} />
 
   // The routine is still on its way: the workout's shape, with a way out.
   if (!ready) {

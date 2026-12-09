@@ -369,7 +369,7 @@ export default function SessionEntryCard({
   }
 
   // Tapping a set's "Previous" copies last session's numbers into that set.
-  function usePrevious(setIdx, data) {
+  function copyPrevious(setIdx, data) {
     applySet(setIdx, data)
     flashFilled([setIdx])
   }
@@ -415,7 +415,7 @@ export default function SessionEntryCard({
   // sets is already visible as rows, so only reps and RIR are worth saying.
   const targetBody = (() => {
     if (isCardio || !entry.targetSets) return null
-    const reps = hasVal(entry.targetReps) ? `${entry.targetSets}×${entry.targetReps}${isTimed ? 's' : ''}` : ''
+    const reps = hasVal(entry.targetReps) ? `${entry.targetSets}×${entry.targetReps}${isTimed ? t('dashboard.secShort') : ''}` : ''
     const rir = entry.targetRir != null ? `RIR ${entry.targetRir}` : ''
     return [reps, rir].filter(Boolean).join(' · ') || null
   })()
@@ -544,7 +544,7 @@ export default function SessionEntryCard({
       <button
         type="button"
         disabled={!!s.done}
-        onClick={() => usePrevious(j, data)}
+        onClick={() => copyPrevious(j, data)}
         aria-label={`${t('sessionCard.copyPrevious')} ${text}`}
         className="num h-11 min-w-0 w-full text-start text-[14px] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150 whitespace-nowrap overflow-hidden text-ellipsis"
       >

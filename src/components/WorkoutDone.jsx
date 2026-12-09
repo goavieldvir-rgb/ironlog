@@ -1,11 +1,35 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Trophy, Check, CloudOff } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { Button, Card } from './ui.jsx'
 import { dateLocale } from '../lib/dates.js'
 import SharePanel from './SharePanel.jsx'
 
+// Left-to-right mark after a Hebrew unit, so what follows (" × 8") keeps its order.
+const LRM = '\u200E'
 const iso = (s) => `⁦${s}⁩`
+
+// The summary is built with Latin units (kg, km, 45s). In Hebrew show them the
+// way History and the routine list do, on the screen and on the share picture.
+function localizeUnits(summary, lang, t) {
+  if (lang !== 'he') return summary
+  const kg = t('dashboard.unitKg')
+  const km = t('sessionCard.kmUnit')
+  const mi = t('sessionCard.miUnit')
+  const unit = (u) => (u === 'kg' ? kg : u === 'km' ? km : u === 'mi' ? mi : u)
+  const text = (s) =>
+    s
+      .replace(/ ?\/(km|mi)\b/g, (_, u) => ` ${u === 'mi' ? t('sessionCard.paceMi') : t('sessionCard.paceKm')}${LRM}`)
+      .replace(/(\d) ?(km|mi)\b/g, (_, n, u) => `${n} ${unit(u)}${LRM}`)
+      .replace(/(\d) ?kg\b/g, (_, n) => `${n} ${kg}${LRM}`)
+      .replace(/(\d)s\b/g, (_, n) => `${n}${t('dashboard.secShort')}${LRM}`)
+  return {
+    ...summary,
+    volumeUnit: unit(summary.volumeUnit),
+    cardioUnit: unit(summary.cardioUnit),
+    rows: summary.rows.map((r) => ({ ...r, text: text(r.text) })),
+  }
+}
 
 function formatDate(date, lang) {
   if (!date) return ''
@@ -18,8 +42,9 @@ function formatDate(date, lang) {
 // a plain card, over their own photo, or as a see-through sticker.
 // fromHistory: opened later from a saved workout, not right after Finish.
 // `pending`: saved on this phone only, waiting for a connection to sync.
-export default function WorkoutDone({ summary, onDone, fromHistory = false, pending = false }) {
+export default function WorkoutDone({ summary: rawSummary, onDone, fromHistory = false, pending = false }) {
   const { t, lang } = useLanguage()
+  const summary = useMemo(() => localizeUnits(rawSummary, lang, t), [rawSummary, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   const dateText = formatDate(summary.date, lang)
 
   const labels = {

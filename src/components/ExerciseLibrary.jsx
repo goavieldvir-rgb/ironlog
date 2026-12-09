@@ -34,17 +34,17 @@ function formatLast(ex, t) {
   if (ex.category === 'cardio') {
     const dist = ex.last_distance != null ? ` · ${ex.last_distance}${ex.unit}` : ''
     const intensityLabel = ex.intensity_type === 'hr_zone' ? `${t('exercises.hrZone')} ${ex.last_reps}` : `${t('exercises.rpe')} ${ex.last_reps}`
-    return `${t('exercises.lastPrefix')} ${ex.last_weight} ${t('sessionCard.minUnit')} · ${intensityLabel}${dist}`
+    return `${ex.last_weight} ${t('sessionCard.minUnit')} · ${intensityLabel}${dist}`
   }
   if (ex.timed) {
     const added = Number(ex.last_weight) > 0 ? `+${ex.last_weight}${ex.unit} · ` : ''
-    return `${t('exercises.lastPrefix')} ${added}${formatSeconds(ex.last_reps, t('dashboard.secShort'))}`
+    return `${added}${formatSeconds(ex.last_reps, t('dashboard.secShort'))}`
   }
   if (ex.bodyweight) {
     const added = Number(ex.last_weight) > 0 ? `+${ex.last_weight}${ex.unit} ` : ''
-    return `${t('exercises.lastPrefix')} ${added}${t('exercises.bodyweightWord')} × ${ex.last_reps}`
+    return `${added}${t('exercises.bodyweightWord')} × ${ex.last_reps}`
   }
-  return `${t('exercises.lastPrefix')} ${ex.last_weight}${ex.unit} × ${ex.last_reps}`
+  return `${ex.last_weight}${ex.unit} × ${ex.last_reps}`
 }
 
 export default function ExerciseLibrary() {
@@ -175,7 +175,7 @@ export default function ExerciseLibrary() {
                     <Badge tone="cardio">{ex.intensity_type === 'hr_zone' ? t('exercises.hrZone') : t('exercises.rpe')}</Badge>
                   )}
                 </div>
-                {formatLast(ex, t) && <p className="num text-chalkdim text-xs mt-1"><bdi dir="ltr">{formatLast(ex, t)}</bdi></p>}
+                {formatLast(ex, t) && <p className="num text-chalkdim text-xs mt-1">{t('exercises.lastPrefix')} <bdi>{formatLast(ex, t)}</bdi></p>}
               </div>
               </div>
               <div className="flex gap-1 shrink-0">

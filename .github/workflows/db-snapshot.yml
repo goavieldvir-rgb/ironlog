@@ -9,6 +9,8 @@ name: Database structure snapshot
 #   a migration, the run fails and GitHub emails the repo owner.
 # - On a pull request that changes this file, it refreshes the snapshot on
 #   that pull request's branch.
+#   (Last refreshed this way on 2026-12-09, after three weekly runs flagged
+#   the saved copy as out of date.)
 #
 # Uses the same SUPABASE_DB_URL secret as the nightly backup.
 

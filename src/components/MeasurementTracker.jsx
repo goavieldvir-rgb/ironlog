@@ -175,7 +175,7 @@ export default function MeasurementTracker({ uid }) {
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} width={40} domain={['dataMin - 2', 'dataMax + 2']} />
+                <YAxis stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} width={40} domain={[(min) => Math.floor(min - 2), (max) => Math.ceil(max + 2)]} tickFormatter={(v) => String(Math.round(v * 10) / 10)} />
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
                   labelStyle={{ color: CHALK }}

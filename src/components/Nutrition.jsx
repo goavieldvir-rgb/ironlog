@@ -6,6 +6,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { fmtDate, toLocalISODate } from '../lib/dates.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { shiftDay } from '../lib/nutritionStats.js'
 import {
   activeMeals,
@@ -323,6 +324,8 @@ function Diary() {
   const requestCloseAll = useCallback(async () => {
     if (await guard.ask()) closeAll()
   }, [guard, closeAll])
+  // Back closes the open sheet (or one view of it) instead of leaving Nutrition.
+  useBackToClose(stack.length > 0 || scanner, () => (scanner ? setScanner(false) : stack.length > 1 ? requestPop() : requestCloseAll()))
   const openAdd = (m) => {
     if (m) setMeal(m)
     setStack([{ type: 'add' }])
@@ -479,7 +482,7 @@ function Diary() {
       : date === tomorrow
         ? t('nutrition.tomorrow')
         : fmtDate(lang, dateObj, { weekday: 'long' })
-  const dateLine = fmtDate(lang, dateObj, { weekday: 'short', day: 'numeric', month: 'long' })
+  const dateLine = fmtDate(lang, dateObj, { weekday: 'short', day: 'numeric', month: 'short' })
   const g = t('nutrition.g')
   const k = t('nutrition.kcalUnit')
   const notSetUp = loadError && isNotSetUp(loadError)
@@ -515,8 +518,8 @@ function Diary() {
         <div className="min-w-0">
           {actingAs && <div className="eyebrow mb-1"><bdi>{actingAs.name || actingAs.email}</bdi></div>}
           <h1 className="text-[30px] leading-9 font-semibold truncate">{dayLabel}</h1>
-          <p className="text-chalkdim text-[15px] flex items-center gap-2">
-            <label className="relative inline-flex items-center gap-1 min-h-[32px] cursor-pointer hover:text-chalk">
+          <p className="text-chalkdim text-[15px] flex items-center flex-wrap gap-x-2">
+            <label className="relative inline-flex items-center gap-1 min-h-[32px] whitespace-nowrap cursor-pointer hover:text-chalk">
               <bdi>{dateLine}</bdi>
               <CalendarDays size={15} aria-hidden="true" />
               {/* The native date picker, laid over the date so a tap opens it. */}
