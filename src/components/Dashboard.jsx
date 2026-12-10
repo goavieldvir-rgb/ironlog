@@ -288,11 +288,18 @@ export default function Dashboard() {
             ? `${effectiveName}${t('dashboard.trainingLog')}`
             : `${t(greetingKey(now.getHours()))}${firstName ? `, ${firstName}` : ''}`}
         </h1>
-        {/* The coach's own name and logo (Coach settings → Your look). */}
-        {!actingAs && !isAdmin && (brand?.name || brand?.logo || brand?.logo_light) && (
-          <p className="flex items-center gap-2 text-sm text-chalkdim mt-1">
-            <BrandLogo brand={brand} className="w-6 h-6 rounded-md object-cover" />
-            {brand.name && <span>{t('brand.coachedByLabel')} <bdi>{brand.name}</bdi></span>}
+        {/* The coach's own name and logo (Coach settings → Your look). A
+            trainee reads "Coached by"; the coach sees the same mark and
+            name, on their own Home and on a trainee's. */}
+        {(brand?.name || brand?.logo || brand?.logo_light) && (
+          <p className="flex items-center gap-2.5 text-sm text-chalkdim mt-1">
+            <BrandLogo brand={brand} className="w-9 h-9 rounded-lg object-cover shrink-0" />
+            {brand.name && (
+              <span className="min-w-0 break-words">
+                {!actingAs && !isAdmin && <>{t('brand.coachedByLabel')} </>}
+                <bdi>{brand.name}</bdi>
+              </span>
+            )}
           </p>
         )}
       </div>
