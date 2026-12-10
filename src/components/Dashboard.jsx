@@ -295,7 +295,7 @@ export default function Dashboard() {
           <p className="flex items-center gap-2.5 text-sm text-chalkdim mt-1">
             <BrandLogo brand={brand} className="w-9 h-9 rounded-lg object-cover shrink-0" />
             {brand.name && (
-              <span className="min-w-0">
+              <span className="min-w-0 break-words">
                 {!actingAs && !isAdmin && <>{t('brand.coachedByLabel')} </>}
                 <bdi>{brand.name}</bdi>
               </span>
