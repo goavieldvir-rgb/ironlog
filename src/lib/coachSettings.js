@@ -18,6 +18,8 @@ export const COACH_DEFAULTS = {
   brand_name: null,
   brand_color: null,
   brand_logo: null,
+  // The logo for the light theme (supabase/migrations 20261210210000). Empty: brand_logo is used in both.
+  brand_logo_light: null,
   // The coach's link name: omes.app/c/<name> (supabase/migrations 20261128230000).
   link_name: null,
   // Trainees this coach turned off in Needs attention (supabase-attention-off.sql).
@@ -38,12 +40,12 @@ export async function fetchCoachSettings(coachId) {
   const { data, error } = await supabase.from('coach_settings').select('*').eq('coach_id', coachId).maybeSingle()
   if (error) {
     if (!['42P01', 'PGRST205'].includes(error.code)) console.error(error)
-    return { settings: COACH_DEFAULTS, available: false, prefsAvailable: false, extrasAvailable: false, checkinAvailable: false, brandAvailable: false, attentionAvailable: false, linkAvailable: false }
+    return { settings: COACH_DEFAULTS, available: false, prefsAvailable: false, extrasAvailable: false, checkinAvailable: false, brandAvailable: false, attentionAvailable: false, linkAvailable: false, logoLightAvailable: false }
   }
   // Before any row exists, ask whether the newer columns are there.
   const has = async (col) => (data ? col in data : !(await supabase.from('coach_settings').select(col).limit(0)).error)
-  const [prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable] = await Promise.all([has('pr_alerts'), has('snippets'), has('checkin_questions'), has('brand_color'), has('priority'), has('link_name')])
-  return { settings: { ...COACH_DEFAULTS, ...(data || {}) }, available: true, prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable }
+  const [prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable, logoLightAvailable] = await Promise.all([has('pr_alerts'), has('snippets'), has('checkin_questions'), has('brand_color'), has('priority'), has('link_name'), has('brand_logo_light')])
+  return { settings: { ...COACH_DEFAULTS, ...(data || {}) }, available: true, prefsAvailable, extrasAvailable, checkinAvailable, brandAvailable, attentionAvailable, linkAvailable, logoLightAvailable }
 }
 
 export function useCoachSettings(coachId) {
