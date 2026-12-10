@@ -25,6 +25,7 @@ import { getFoodStreak } from '../lib/nutritionStats.js'
 import { useStreakCelebration } from '../lib/streakCelebrate.js'
 import { StreakIcon, StreakNum } from './StreakFx.jsx'
 import { HomeStreaksSkeleton, HomeWorkoutSkeleton } from './Skeletons.jsx'
+import BrandLogo from './BrandLogo.jsx'
 
 // Was hard-coded English ("5m ago") even with the app in Hebrew.
 function timeAgo(ts, t) {
@@ -288,9 +289,9 @@ export default function Dashboard() {
             : `${t(greetingKey(now.getHours()))}${firstName ? `, ${firstName}` : ''}`}
         </h1>
         {/* The coach's own name and logo (Coach settings → Your look). */}
-        {!actingAs && !isAdmin && (brand?.name || brand?.logo) && (
+        {!actingAs && !isAdmin && (brand?.name || brand?.logo || brand?.logo_light) && (
           <p className="flex items-center gap-2 text-sm text-chalkdim mt-1">
-            {brand.logo && <img src={brand.logo} alt="" className="w-6 h-6 rounded-md object-cover" />}
+            <BrandLogo brand={brand} className="w-6 h-6 rounded-md object-cover" />
             {brand.name && <span>{t('brand.coachedByLabel')} <bdi>{brand.name}</bdi></span>}
           </p>
         )}

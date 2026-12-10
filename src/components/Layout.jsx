@@ -11,6 +11,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock, resetLockedScroll } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
 import { useMessagesState } from '../lib/messages.js'
+import BrandLogo from './BrandLogo.jsx'
 
 // data-tour keys the first-run walkthrough points at (phone tabs and desktop links).
 const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people' }
@@ -28,7 +29,7 @@ const links = [
 export default function Layout() {
   const { user, logout } = useAuth()
   const { isAdmin, nutritionAllowed, actingAs, setActingAs, brand } = useAdmin()
-  const logoMark = brand?.logo ? <img src={brand.logo} alt="" className="w-7 h-7 rounded-md object-cover" /> : null
+  const logoMark = brand?.logo || brand?.logo_light ? <BrandLogo brand={brand} className="w-7 h-7 rounded-md object-cover" /> : null
   const { t, lang, setLang } = useLanguage()
   const { enabled: messagesOn, unread: unreadMessages } = useMessagesState()
   // Where the unread count shows: People for the coach, Messages (under More

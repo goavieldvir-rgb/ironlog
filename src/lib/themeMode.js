@@ -90,6 +90,12 @@ const subscribe = (fn) => {
   return () => listeners.delete(fn)
 }
 
+// The theme on screen ('light' or 'dark'), for the few things that can't be
+// colored by a CSS variable, such as which of a coach's two logos to show.
+export function useTheme() {
+  return useSyncExternalStore(subscribe, currentTheme, () => 'dark')
+}
+
 // [the saved choice, the setter]
 export function useThemePref() {
   const pref = useSyncExternalStore(subscribe, themePref, () => DEFAULT_PREF)

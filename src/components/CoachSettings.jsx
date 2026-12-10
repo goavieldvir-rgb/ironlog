@@ -77,6 +77,7 @@ export default function CoachSettings() {
         patch.brand_name = form.brand_name?.trim() || null
         patch.brand_color = form.brand_color || null
         patch.brand_logo = form.brand_logo || null
+        if (state.logoLightAvailable) patch.brand_logo_light = form.brand_logo_light || null
       }
       if (state.linkAvailable) {
         const link = cleanLinkName(form.link_name)
@@ -339,35 +340,23 @@ export default function CoachSettings() {
                       <HexField value={isCustomColor(form.brand_color) ? form.brand_color : ''} onValid={(hex) => set({ brand_color: hex })} label={t('brand.hexLabel')} />
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 flex-wrap">
-                    {form.brand_logo ? (
-                      <img src={form.brand_logo} alt={t('brand.logo')} className="w-14 h-14 rounded-xl object-cover" />
-                    ) : (
-                      <div className="w-14 h-14 rounded-xl bg-surface2" />
-                    )}
-                    <label className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-line text-sm cursor-pointer hover:text-chalk">
-                      {form.brand_logo ? t('brand.changeLogo') : t('brand.addLogo')}
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0]
-                          e.target.value = ''
-                          try {
-                            set({ brand_logo: await resizeLogo(file) })
-                          } catch {
-                            toast(t('brand.logoFailed'), 'error')
-                          }
-                        }}
+                  <LogoField
+                    label={state.logoLightAvailable ? t('brand.logoDark') : t('brand.logo')}
+                    value={form.brand_logo}
+                    onChange={(v) => set({ brand_logo: v })}
+                    page={LOGO_PAGE.dark}
+                  />
+                  {state.logoLightAvailable && (
+                    <>
+                      <LogoField
+                        label={t('brand.logoLight')}
+                        value={form.brand_logo_light}
+                        onChange={(v) => set({ brand_logo_light: v })}
+                        page={LOGO_PAGE.light}
                       />
-                    </label>
-                    {form.brand_logo && (
-                      <button type="button" onClick={() => set({ brand_logo: null })} className="text-sm text-chalkdim underline min-h-11">
-                        {t('brand.removeLogo')}
-                      </button>
-                    )}
-                  </div>
+                      <p className="text-xs text-chalkdim">{t('brand.logoLightHint')}</p>
+                    </>
+                  )}
                   <p className="text-xs text-chalkdim">{t('brand.preview', { name: form.brand_name?.trim() || profile?.full_name || '' })}</p>
                   {state.linkAvailable && (
                     <label className="flex flex-col gap-1.5">
@@ -460,6 +449,47 @@ export default function CoachSettings() {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// The page color of each theme (index.css --c-ink), so a white logo is shown
+// on dark and a black one on light, whatever theme the coach is in.
+const LOGO_PAGE = { dark: '#0A0B0C', light: '#F4F2ED' }
+
+function LogoField({ label, value, onChange, page }) {
+  const { t } = useLanguage()
+  const { toast } = useFeedback()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="eyebrow">{label}</span>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="w-14 h-14 rounded-xl border border-line overflow-hidden" style={{ backgroundColor: page }}>
+          {value && <img src={value} alt={label} className="w-full h-full object-cover" />}
+        </div>
+        <label className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-line text-sm cursor-pointer hover:text-chalk">
+          {value ? t('brand.changeLogo') : t('brand.addLogo')}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              try {
+                onChange(await resizeLogo(file))
+              } catch {
+                toast(t('brand.logoFailed'), 'error')
+              }
+            }}
+          />
+        </label>
+        {value && (
+          <button type="button" onClick={() => onChange(null)} className="text-sm text-chalkdim underline min-h-11">
+            {t('brand.removeLogo')}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

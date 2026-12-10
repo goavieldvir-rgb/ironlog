@@ -47,6 +47,11 @@ export const rgbOf = (color) => `rgb(${accentTokens(color, currentTheme()).accen
 export const fgOf = (color) => `rgb(${accentTokens(color, currentTheme()).fg.join(',')})`
 export const isCustomColor = (color) => /^#[0-9a-fA-F]{6}$/.test(color || '')
 
+// A coach can keep a second logo for the light theme (a dark mark that would
+// vanish on the dark page, or the other way round). Without one, the first
+// logo is shown in both.
+export const brandLogoFor = (brand, theme) => (theme === 'light' && brand?.logo_light) || brand?.logo || null
+
 // A picked image as a 160px square (centre crop) data URL, small enough to
 // keep in the settings row.
 export function resizeLogo(file, size = 160) {
