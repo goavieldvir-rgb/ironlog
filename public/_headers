@@ -1,0 +1,5 @@
+# Cloudflare Pages only (GitHub Pages ignores this file).
+# Vite's files under /assets/ carry a hash of their contents in their name, so
+# a phone can keep them for good; a new deploy uses new names.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
