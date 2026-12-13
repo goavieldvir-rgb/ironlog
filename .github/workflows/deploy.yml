@@ -1,4 +1,14 @@
-name: Deploy to GitHub Pages
+name: Deploy
+
+# Builds the app once and publishes it to two places:
+#  - GitHub Pages (the original home), and
+#  - Cloudflare Pages, once the two Cloudflare secrets below exist.
+# Whichever one the omes.app domain points at is the live app; the other is a
+# spare copy. See docs/hosting.md.
+#
+# Cloudflare needs two repository secrets (Settings > Secrets and variables >
+# Actions): CLOUDFLARE_API_TOKEN (permission: Cloudflare Pages, Edit) and
+# CLOUDFLARE_ACCOUNT_ID. Until both are set, the Cloudflare step is skipped.
 
 on:
   push:
@@ -18,9 +28,15 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  CLOUDFLARE_PROJECT: omes-app
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +72,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      # The same dist/ folder, sent to Cloudflare Pages. A run from main is the
+      # live copy; a manual run from any other branch only makes a preview.
+      # The first run creates the Cloudflare project ("already exists" after
+      # that is expected and ignored).
+      # continue-on-error: a Cloudflare problem must not stop the GitHub Pages
+      # deploy below while GitHub Pages is still the live home. Remove it once
+      # omes.app points at Cloudflare, so a failed deploy shows as a red run.
+      - name: Publish to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        continue-on-error: true
+        run: |
+          npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch=main || true
+          npx --yes wrangler@4 pages deploy dist --project-name="$CLOUDFLARE_PROJECT" \
+            --branch="$GITHUB_REF_NAME" --commit-hash="$GITHUB_SHA" --commit-dirty=true
 
   deploy:
     needs: build

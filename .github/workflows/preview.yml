@@ -1,0 +1,105 @@
+name: Preview
+
+# Gives every pull request its own test address on Cloudflare Pages
+# (https://pr-<number>.<project>.pages.dev), so a change can be tried on a
+# phone before it is merged. The address is posted as a comment on the pull
+# request and updated on every push. The address is not listed anywhere, but
+# anyone who has it can open it (the sign-in screen still protects the data).
+#
+# A preview is the pull request's code talking to the REAL database: signing
+# in there shows and changes real data, exactly as the live app would after
+# merging. Database migrations in the pull request are NOT applied to it.
+#
+# Skipped until the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets
+# exist (see deploy.yml), and for pull requests from other people's copies of
+# the repository, which never receive the secrets.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CLOUDFLARE_PROJECT: omes-app
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Is Cloudflare set up?
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Cloudflare secrets are not set yet: no preview."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cf.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.cf.outputs.ready == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build
+        if: steps.cf.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+
+      - name: Publish the preview
+        if: steps.cf.outputs.ready == 'true'
+        id: publish
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          # Creates the project on the very first run; "already exists" is expected after that.
+          npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch=main || true
+          npx --yes wrangler@4 pages deploy dist --project-name="$CLOUDFLARE_PROJECT" \
+            --branch="pr-$PR" --commit-hash="$GITHUB_SHA" --commit-dirty=true | tee wrangler.log
+          # The stable address for this pull request (the "alias"); the one-off
+          # address of this exact build is the fallback.
+          url="$(grep -oE 'https://pr-[0-9]+\.[a-z0-9.-]+\.pages\.dev' wrangler.log | head -n 1 || true)"
+          [ -n "$url" ] || url="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' wrangler.log | head -n 1 || true)"
+          [ -n "$url" ] || { echo "::error::Published, but no preview address was found in the output."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per pull request, edited in place on later pushes.
+      - name: Post the address on the pull request
+        if: steps.cf.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          marker='<!-- omes-preview -->'
+          body="$(printf '%s\n**Preview:** %s\n\nThis is this pull request running against the real database. It is not live for trainees until merged.' "$marker" "$URL")"
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
