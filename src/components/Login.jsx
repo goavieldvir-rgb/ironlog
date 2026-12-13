@@ -29,6 +29,11 @@ export default function Login({ linkProblem }) {
   const [showPassword, setShowPassword] = useState(false)
   const [captchaToken, setCaptchaToken] = useState('')
   const captcha = useRef(null)
+  // Just signed up: logging in as soon as a fresh captcha token arrives.
+  const [finishing, setFinishing] = useState(false)
+  const finishingStarted = useRef(false)
+  // What they signed up with, so later typing can't change what is sent.
+  const finishingWith = useRef(null)
 
   // Opened from an email link that couldn't sign them in.
   useEffect(() => {
@@ -81,7 +86,13 @@ export default function Login({ linkProblem }) {
       if (mode === 'login') {
         await login(email, password, captchaToken)
       } else if (mode === 'signup') {
-        if (await signup(email, password, name, captchaToken)) setMode('confirm')
+        // Sign-up answers the same way for a new account and for an address
+        // that already has one, where no email is sent. A log-in attempt
+        // tells the two apart before anyone goes looking for an email.
+        if (await signup(email, password, name, captchaToken)) {
+          finishingWith.current = { email, password }
+          setFinishing(true)
+        }
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: resetRedirect(),
@@ -105,7 +116,46 @@ export default function Login({ linkProblem }) {
     }
   }
 
+  // Second half of signing up. A captcha token works once, so this waits for
+  // the new one that the reset after sign-up asks for.
+  useEffect(() => {
+    if (!finishing || finishingStarted.current) return
+    if (CAPTCHA_SITE_KEY && !captchaToken) {
+      // The check can't finish: let them log in by hand.
+      const giveUp = setTimeout(() => {
+        setFinishing(false)
+        setMode('login')
+        setError(t('login.errorCaptcha'))
+      }, 25000)
+      return () => clearTimeout(giveUp)
+    }
+    finishingStarted.current = true
+    const who = finishingWith.current || { email, password }
+    login(who.email, who.password, captchaToken)
+      .catch((err) => {
+        if (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(err?.message || '')) {
+          // Not confirmed yet: the link in the email finishes it.
+          setMode('confirm')
+        } else if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(err?.message || '')) {
+          // The address already had an account with another password, so
+          // the sign-up changed nothing and no email is on its way.
+          setMode('login')
+          setError(t('login.errorAlreadyRegistered'))
+        } else {
+          setMode('login')
+          setError(friendlyAuthError(err, t))
+        }
+      })
+      .finally(() => {
+        finishingStarted.current = false
+        setFinishing(false)
+        captcha.current?.reset()
+      })
+  }, [finishing, captchaToken])
+
   function switchMode(next) {
+    // Leaving the form stops a sign-up that hasn't logged in yet.
+    if (!finishingStarted.current) setFinishing(false)
     setMode(next)
     setError('')
     setNotice('')
@@ -291,8 +341,8 @@ export default function Login({ linkProblem }) {
 
               <Captcha ref={captcha} onToken={setCaptchaToken} />
 
-              <Button type="submit" disabled={busy || waitingForCaptcha} className="mt-1 w-full min-h-[52px] text-base">
-                {busy
+              <Button type="submit" disabled={busy || finishing || waitingForCaptcha} className="mt-1 w-full min-h-[52px] text-base">
+                {busy || finishing
                   ? t('login.oneMoment')
                   : mode === 'login'
                     ? t('login.logIn')
