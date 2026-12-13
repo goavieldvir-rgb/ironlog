@@ -252,6 +252,36 @@
   .jump-glow {
     animation: jumpglow 1700ms ease-out;
   }
+  /* Press-and-hold to reorder exercises. On a touch screen a long press
+     would otherwise start selecting the card's text (and, on iPhone, pop the
+     copy bubble) under the finger; number and note boxes keep working. */
+  @media (pointer: coarse) {
+    .reorder-press {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .reorder-press input,
+    .reorder-press textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+  @keyframes reorderin {
+    from {
+      opacity: 0;
+    }
+  }
+  .reorder-overlay {
+    animation: reorderin 140ms ease-out;
+  }
+  .reorder-row {
+    transition: transform 170ms cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: transform;
+  }
+  .reorder-row.reorder-held {
+    transition: none;
+  }
   /* On tap: one accent ring ripples out while the button sinks away. */
   @keyframes jumpleave {
     0% {
@@ -522,6 +552,8 @@
     .flash-fill,
     .pr-pop,
     .jump-pill,
+    .reorder-overlay,
+    .reorder-row,
     .jump-glow,
     .jump-leave,
     .jump-leave::after,
