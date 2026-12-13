@@ -32,6 +32,8 @@ export default function Login({ linkProblem }) {
   // Just signed up: logging in as soon as a fresh captcha token arrives.
   const [finishing, setFinishing] = useState(false)
   const finishingStarted = useRef(false)
+  // What they signed up with, so later typing can't change what is sent.
+  const finishingWith = useRef(null)
 
   // Opened from an email link that couldn't sign them in.
   useEffect(() => {
@@ -86,7 +88,10 @@ export default function Login({ linkProblem }) {
       } else if (mode === 'signup') {
         // An invited address is confirmed on the server straight away, so
         // try logging in before asking anyone to go and find an email.
-        if (await signup(email, password, name, captchaToken)) setFinishing(true)
+        if (await signup(email, password, name, captchaToken)) {
+          finishingWith.current = { email, password }
+          setFinishing(true)
+        }
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: resetRedirect(),
@@ -115,24 +120,29 @@ export default function Login({ linkProblem }) {
   useEffect(() => {
     if (!finishing || finishingStarted.current) return
     if (CAPTCHA_SITE_KEY && !captchaToken) {
-      // The check can't finish: fall back to the confirmation email.
+      // The check can't finish: let them log in by hand.
       const giveUp = setTimeout(() => {
         setFinishing(false)
-        setMode('confirm')
+        setMode('login')
+        setError(t('login.errorCaptcha'))
       }, 25000)
       return () => clearTimeout(giveUp)
     }
     finishingStarted.current = true
-    login(email, password, captchaToken)
+    const who = finishingWith.current || { email, password }
+    login(who.email, who.password, captchaToken)
       .catch((err) => {
-        if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(err?.message || '')) {
+        if (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(err?.message || '')) {
+          // Not confirmed yet: the link in the email finishes it.
+          setMode('confirm')
+        } else if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(err?.message || '')) {
           // The address already had an account with another password, so
           // the sign-up changed nothing and no email is on its way.
           setMode('login')
           setError(t('login.errorAlreadyRegistered'))
         } else {
-          // Not confirmed yet (or anything else): the email link still works.
-          setMode('confirm')
+          setMode('login')
+          setError(friendlyAuthError(err, t))
         }
       })
       .finally(() => {
@@ -143,6 +153,8 @@ export default function Login({ linkProblem }) {
   }, [finishing, captchaToken])
 
   function switchMode(next) {
+    // Leaving the form stops a sign-up that hasn't logged in yet.
+    if (!finishingStarted.current) setFinishing(false)
     setMode(next)
     setError('')
     setNotice('')
