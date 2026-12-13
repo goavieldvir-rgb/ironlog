@@ -287,6 +287,7 @@ const ALIASES = {
   // Library names that now say the equipment. The shorter old names above
   // stay, so exercises already in people's accounts keep their clip.
   'dumbbell rear delt fly': 'rear_delt_fly',
+  'machine rear delt fly': 'rear_delt_fly',
   'chest supported dumbbell row': 'chest_supported_row',
   'dumbbell preacher curl': 'preacher_curl',
   'dumbbell hammer curl': 'hammer_curl',
