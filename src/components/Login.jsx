@@ -86,8 +86,9 @@ export default function Login({ linkProblem }) {
       if (mode === 'login') {
         await login(email, password, captchaToken)
       } else if (mode === 'signup') {
-        // An invited address is confirmed on the server straight away, so
-        // try logging in before asking anyone to go and find an email.
+        // Sign-up answers the same way for a new account and for an address
+        // that already has one, where no email is sent. A log-in attempt
+        // tells the two apart before anyone goes looking for an email.
         if (await signup(email, password, name, captchaToken)) {
           finishingWith.current = { email, password }
           setFinishing(true)
