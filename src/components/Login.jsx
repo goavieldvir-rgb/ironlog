@@ -29,6 +29,9 @@ export default function Login({ linkProblem }) {
   const [showPassword, setShowPassword] = useState(false)
   const [captchaToken, setCaptchaToken] = useState('')
   const captcha = useRef(null)
+  // Just signed up: logging in as soon as a fresh captcha token arrives.
+  const [finishing, setFinishing] = useState(false)
+  const finishingStarted = useRef(false)
 
   // Opened from an email link that couldn't sign them in.
   useEffect(() => {
@@ -81,7 +84,9 @@ export default function Login({ linkProblem }) {
       if (mode === 'login') {
         await login(email, password, captchaToken)
       } else if (mode === 'signup') {
-        if (await signup(email, password, name, captchaToken)) setMode('confirm')
+        // An invited address is confirmed on the server straight away, so
+        // try logging in before asking anyone to go and find an email.
+        if (await signup(email, password, name, captchaToken)) setFinishing(true)
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: resetRedirect(),
@@ -104,6 +109,38 @@ export default function Login({ linkProblem }) {
       setBusy(false)
     }
   }
+
+  // Second half of signing up. A captcha token works once, so this waits for
+  // the new one that the reset after sign-up asks for.
+  useEffect(() => {
+    if (!finishing || finishingStarted.current) return
+    if (CAPTCHA_SITE_KEY && !captchaToken) {
+      // The check can't finish: fall back to the confirmation email.
+      const giveUp = setTimeout(() => {
+        setFinishing(false)
+        setMode('confirm')
+      }, 25000)
+      return () => clearTimeout(giveUp)
+    }
+    finishingStarted.current = true
+    login(email, password, captchaToken)
+      .catch((err) => {
+        if (err?.code === 'invalid_credentials' || /invalid login credentials/i.test(err?.message || '')) {
+          // The address already had an account with another password, so
+          // the sign-up changed nothing and no email is on its way.
+          setMode('login')
+          setError(t('login.errorAlreadyRegistered'))
+        } else {
+          // Not confirmed yet (or anything else): the email link still works.
+          setMode('confirm')
+        }
+      })
+      .finally(() => {
+        finishingStarted.current = false
+        setFinishing(false)
+        captcha.current?.reset()
+      })
+  }, [finishing, captchaToken])
 
   function switchMode(next) {
     setMode(next)
@@ -291,8 +328,8 @@ export default function Login({ linkProblem }) {
 
               <Captcha ref={captcha} onToken={setCaptchaToken} />
 
-              <Button type="submit" disabled={busy || waitingForCaptcha} className="mt-1 w-full min-h-[52px] text-base">
-                {busy
+              <Button type="submit" disabled={busy || finishing || waitingForCaptcha} className="mt-1 w-full min-h-[52px] text-base">
+                {busy || finishing
                   ? t('login.oneMoment')
                   : mode === 'login'
                     ? t('login.logIn')
