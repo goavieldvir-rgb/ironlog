@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEntryReorder } from './EntryReorder.jsx'
+import { moveEntryTo } from '../lib/reorder.js'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { Plus, Library, X, MapPin, ChevronDown, ArrowDown, ArrowUp, Search } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
@@ -779,14 +781,23 @@ export default function WorkoutSession() {
   }
 
   function moveEntry(entryIdx, dir) {
-    setEntries((prev) => {
-      const target = entryIdx + dir
-      if (target < 0 || target >= prev.length) return prev
-      const next = [...prev]
-      ;[next[entryIdx], next[target]] = [next[target], next[entryIdx]]
-      return next
-    })
+    setEntries((prev) => moveEntryTo(prev, entryIdx, entryIdx + dir))
   }
+
+  // Press and hold a card, then drag, to put it anywhere in the workout.
+  // Like swapping or adding, the new order is for this session only: it is
+  // kept in the draft and saved with the workout, and the routine is left as
+  // the coach built it.
+  const reorder = useEntryReorder({
+    items: entries.map((e, i) => ({ key: e.uid || e.exerciseId + i, name: liveName(e), linked: !!supersetPos(entries, i) })),
+    enabled: ready && !saving && !saved,
+    hint: t('workout.reorderHint'),
+    onMove: (from, to) => {
+      setEntries((prev) => moveEntryTo(prev, from, to))
+      // Once the cards have been redrawn in their new order, show where it landed.
+      setTimeout(() => scrollToEntry(to), 60)
+    },
+  })
 
   async function removeEntry(entryIdx) {
     const entry = entries[entryIdx]
@@ -1035,6 +1046,7 @@ export default function WorkoutSession() {
   return (
     <div className="flex flex-col">
       <div className="flex flex-col gap-3 max-w-2xl pb-48">
+        {reorder.overlay}
         <header className="grid grid-cols-[88px_minmax(0,1fr)_88px] items-center -mx-2">
           <Link
             to="/"
@@ -1145,7 +1157,8 @@ export default function WorkoutSession() {
           <div
             key={entry.uid || entry.exerciseId + i}
             ref={(el) => (entryRefs.current[i] = el)}
-            className={`scroll-mt-4 rounded-[22px] ${glowIdx === i ? 'jump-glow' : ''}`}
+            className={`reorder-press scroll-mt-4 rounded-[22px] ${glowIdx === i ? 'jump-glow' : ''}`}
+            {...reorder.pressProps(i)}
           >
           <SessionEntryCard
             entry={entry}
