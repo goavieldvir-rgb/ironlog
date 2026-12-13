@@ -77,8 +77,12 @@ jobs:
       # live copy; a manual run from any other branch only makes a preview.
       # The first run creates the Cloudflare project ("already exists" after
       # that is expected and ignored).
+      # continue-on-error: a Cloudflare problem must not stop the GitHub Pages
+      # deploy below while GitHub Pages is still the live home. Remove it once
+      # omes.app points at Cloudflare, so a failed deploy shows as a red run.
       - name: Publish to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        continue-on-error: true
         run: |
           npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch=main || true
           npx --yes wrangler@4 pages deploy dist --project-name="$CLOUDFLARE_PROJECT" \

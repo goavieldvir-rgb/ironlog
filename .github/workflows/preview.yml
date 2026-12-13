@@ -1,9 +1,10 @@
 name: Preview
 
-# Gives every pull request its own private test address on Cloudflare Pages
+# Gives every pull request its own test address on Cloudflare Pages
 # (https://pr-<number>.<project>.pages.dev), so a change can be tried on a
 # phone before it is merged. The address is posted as a comment on the pull
-# request and updated on every push.
+# request and updated on every push. The address is not listed anywhere, but
+# anyone who has it can open it (the sign-in screen still protects the data).
 #
 # A preview is the pull request's code talking to the REAL database: signing
 # in there shows and changes real data, exactly as the live app would after
@@ -71,6 +72,9 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
         run: |
+          set -o pipefail
+          # Creates the project on the very first run; "already exists" is expected after that.
+          npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch=main || true
           npx --yes wrangler@4 pages deploy dist --project-name="$CLOUDFLARE_PROJECT" \
             --branch="pr-$PR" --commit-hash="$GITHUB_SHA" --commit-dirty=true | tee wrangler.log
           # The stable address for this pull request (the "alias"); the one-off
