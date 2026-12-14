@@ -463,7 +463,7 @@ function FoundCard({ result, lang, meal, setMeal, onAgain, onAdd }) {
           <AmountControl value={a.qty} unit={unitText(a.option, g)} grams={a.option.kind === 'unit' ? a.grams : 0} onChange={a.setQty} onStep={a.step} />
           <UnitChips options={a.options} value={a.unitIdx} onChange={a.setUnit} scroll />
         </div>
-        <MacroPanel macros={a.macros} compact />
+        <MacroPanel macros={a.macros} more={a.more} compact />
         <div className="flex gap-2">
           <Button variant="ghost" className="min-h-[52px] px-4 shrink-0" onClick={onAgain} aria-label={t('nutrition.scanAgain')}>
             <ScanBarcode size={20} />

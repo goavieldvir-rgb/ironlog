@@ -137,6 +137,10 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
   const shown = hasGrams
     ? { protein: scaled('protein'), kcal: scaled('kcal'), carbs: scaled('carbs'), fat: scaled('fat') }
     : null
+  // Fiber and the label extras for the edited amount; null where the entry has none.
+  const shownMore = hasGrams
+    ? { fiber: row.fiber != null ? scaled('fiber') : null, sugar: null, sat_fat: null, sodium: null, ...scaledExtras(row, factor) }
+    : null
 
   return (
     <>
@@ -164,7 +168,7 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
               />
               {options.length > 1 && <UnitChips options={options} value={oi} onChange={pickUnit} />}
             </div>
-            <MacroPanel macros={shown} />
+            <MacroPanel macros={shown} more={shownMore} />
           </>
         ) : (
           <div className="flex flex-col gap-4">
