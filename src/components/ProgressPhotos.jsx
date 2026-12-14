@@ -29,8 +29,8 @@ function shortDate(lang, iso) {
 }
 
 // Progress photos for one person.
-//  - mode 'own': the trainee's own photos, with the opt-in, adding, deleting
-//    and switching off.
+//  - mode 'own': the trainee's own photos: adding, deleting, switching
+//    off and back on.
 //  - mode 'coach': the coach's view (trainee page, or managing the account):
 //    compare and delete only. The coach can never add photos or switch them
 //    on for someone; the database refuses that too.

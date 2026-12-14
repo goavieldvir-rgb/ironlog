@@ -5,13 +5,18 @@
 // Raising TERMS_VERSION asks everyone to accept again next time they open
 // the app. Earlier acceptances stay in the log, so the chain is kept.
 //
+// Version 3 folds progress photos into the adult terms: accepting them also
+// switches photos on (see ConsentGate), so no trainee has to set them up.
+// The photo section sits after "Where it is kept" so "Who can see it"
+// stays section 3, which termsFor() relies on.
+//
 // NOT LEGAL ADVICE. This is a plain-language starting point written to be
 // clear and calm rather than dramatic. Have an Israeli lawyer review it
 // before relying on it — especially the injury and minors sections.
 
 import { COACH_NAME } from './privacy.js'
 
-export const TERMS_VERSION = 2
+export const TERMS_VERSION = 3
 export const TERMS_DOC_KEY = 'training-terms'
 
 export const terms = {
@@ -34,7 +39,7 @@ export const terms = {
         {
           heading: 'What the app stores',
           body:
-            'The workouts you log, the exercises and routines you create, your notes, and your body weight if you choose to record it. Your name and email come from your account. This includes health and fitness information. By accepting, you explicitly agree to it being processed for your training as described in the Privacy notice. It is kept so you can see your own history and so your coach can follow your progress.',
+            'The workouts you log, the exercises and routines you create, your notes, your body weight if you choose to record it, and the progress photos you add. Your name and email come from your account. This includes health and fitness information. By accepting, you explicitly agree to it being processed for your training as described in the Privacy notice. It is kept so you can see your own history and so your coach can follow your progress.',
         },
         {
           heading: 'Who can see it',
@@ -45,6 +50,11 @@ export const terms = {
           heading: 'Where it is kept',
           body:
             'On Supabase, a hosting service, on servers in Japan. It is kept while your account exists. The Privacy notice lists every service involved.',
+        },
+        {
+          heading: 'Progress photos',
+          body:
+            'Progress photos are part of training with your coach and are already switched on in the app, so there is nothing to set up. You decide which photos to add and when: front, side or back, in what you would wear at the gym. The app never takes or adds a photo by itself. Only you and your coach can see them. They are never public, never shared with anyone else, and never used for marketing or social media. They are stored privately on Supabase, on servers in Japan, with your other Omes data, and each photo is resized and its location and camera details removed before upload. Body photos can count as health information. By accepting, you explicitly agree to the photos you add being processed for your training as described here and in the Privacy notice. You can save or delete any photo at any time, and you can turn photos off from the Weight page, which deletes all of them; the rest of the app keeps working without them. If you stop training for 12 months your photos are deleted automatically, and deleting your account deletes them too.',
         },
         {
           heading: 'Your data is yours',
@@ -142,7 +152,7 @@ export const terms = {
         {
           heading: 'מה נשמר באפליקציה',
           body:
-            'האימונים שתיעדתם, התרגילים והתוכניות שיצרתם, ההערות שלכם, ומשקל הגוף אם בחרתם לתעד אותו. השם והאימייל מגיעים מהחשבון שלכם. זה כולל מידע על בריאות וכושר. באישור אתם מסכימים במפורש לעיבוד שלו לצורך האימון שלכם, כמתואר בהודעת הפרטיות. זה נשמר כדי שתוכלו לראות את ההיסטוריה שלכם וכדי שהמאמן יוכל לעקוב אחרי ההתקדמות.',
+            'האימונים שתיעדתם, התרגילים והתוכניות שיצרתם, ההערות שלכם, משקל הגוף אם בחרתם לתעד אותו, ותמונות ההתקדמות שתוסיפו. השם והאימייל מגיעים מהחשבון שלכם. זה כולל מידע על בריאות וכושר. באישור אתם מסכימים במפורש לעיבוד שלו לצורך האימון שלכם, כמתואר בהודעת הפרטיות. זה נשמר כדי שתוכלו לראות את ההיסטוריה שלכם וכדי שהמאמן יוכל לעקוב אחרי ההתקדמות.',
         },
         {
           heading: 'מי יכול לראות',
@@ -152,6 +162,11 @@ export const terms = {
         {
           heading: 'איפה זה נשמר',
           body: 'ב-Supabase, שירות אחסון, על שרתים ביפן. הנתונים נשמרים כל עוד החשבון קיים. הודעת הפרטיות מפרטת את כל השירותים המעורבים.',
+        },
+        {
+          heading: 'תמונות התקדמות',
+          body:
+            'תמונות התקדמות הן חלק מהאימון עם המאמן, והן כבר מופעלות באפליקציה, כך שאין צורך להגדיר דבר. אתם מחליטים אילו תמונות להוסיף ומתי: מקדימה, מהצד או מאחור, בלבוש שהייתם לובשים בחדר הכושר. האפליקציה לעולם אינה מצלמת או מוסיפה תמונה בעצמה. רק אתם והמאמן יכולים לראות אותן. הן לעולם לא ציבוריות, לא משותפות עם אחרים, ולא משמשות לשיווק או לרשתות חברתיות. הן נשמרות באופן פרטי ב-Supabase, בשרתים ביפן, יחד עם שאר המידע שלכם ב-Omes, וכל תמונה מוקטנת ופרטי המיקום והמצלמה נמחקים ממנה לפני ההעלאה. תמונות גוף עשויות להיחשב מידע על בריאות. באישור אתם מסכימים במפורש לעיבוד התמונות שתוסיפו לצורך האימון שלכם, כמתואר כאן ובהודעת הפרטיות. אפשר לשמור או למחוק כל תמונה בכל עת, ואפשר לכבות את התמונות מעמוד המשקל, פעולה שמוחקת את כולן; שאר האפליקציה ממשיך לעבוד גם בלעדיהן. אם לא תתאמנו במשך 12 חודשים, התמונות יימחקו אוטומטית, וגם מחיקת החשבון מוחקת אותן.',
         },
         {
           heading: 'הנתונים שלכם הם שלכם',
