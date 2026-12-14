@@ -22,6 +22,8 @@ const PITCH = 64
 const TOP_PAD = 76 // plus the phone's notch, see safeTop()
 const BOTTOM_PAD = 28
 const EDGE = 56 // how close to the top/bottom the finger scrolls a long list
+const ARM_MS = 110 // a tap or the start of a scroll never shows the press-in
+const SETTLE_MS = 240 // the dropped row gliding into its slot
 const INTERACTIVE =
   'input,textarea,select,button,a,label,summary,video,[role="button"],[role="menu"],[role="menuitem"],[role="dialog"],[contenteditable="true"],[data-no-reorder]'
 
@@ -34,6 +36,31 @@ function bounds(count, top) {
   const a = top
   const b = window.innerHeight - BOTTOM_PAD - total
   return { lo: Math.min(a, b), hi: Math.max(a, b), scrolls: b < a, total }
+}
+
+// A short buzz, where the phone lets a web page make one. Android vibrates.
+// iPhones have no vibration for web pages; a hidden switch gives a tick on
+// some iOS versions (17.4 up to about 26.4) and does nothing on the rest, so
+// the feel there has to come from what is on the screen.
+let hapticLabel = null
+function haptic(ms) {
+  try {
+    if (navigator.vibrate) return void navigator.vibrate(ms)
+    if (!hapticLabel) {
+      hapticLabel = document.createElement('label')
+      hapticLabel.setAttribute('aria-hidden', 'true')
+      hapticLabel.style.display = 'none'
+      const input = document.createElement('input')
+      input.type = 'checkbox'
+      input.setAttribute('switch', '')
+      input.tabIndex = -1
+      hapticLabel.appendChild(input)
+      document.body.appendChild(hapticLabel)
+    }
+    hapticLabel.click()
+  } catch {
+    // No buzz is fine.
+  }
 }
 
 // The held row's top edge inside the list, and the slot it is over.
@@ -65,7 +92,10 @@ function ReorderLayer({ items, hint, bind }) {
     }
   }, [bind])
   if (!drag || drag.from >= items.length) return null
-  const { rowY, over } = place(drag, items.length)
+  const settling = drag.settle != null
+  const placed = place(drag, items.length)
+  const over = settling ? drag.settle : placed.over
+  const rowY = settling ? over * PITCH : placed.rowY
   return createPortal(
     <div className="reorder-overlay fixed inset-0 z-[60] bg-ink/95 backdrop-blur-sm touch-none select-none" data-reorder-overlay>
       <p className="absolute z-20 top-0 inset-x-0 px-6 pt-[calc(env(safe-area-inset-top)+22px)] pb-3 bg-ink text-center text-[13px] leading-[18px] text-chalkdim">{hint}</p>
@@ -76,17 +106,25 @@ function ReorderLayer({ items, hint, bind }) {
           const j = i < drag.from ? i : i - 1
           const y = held ? rowY : (j >= over ? j + 1 : j) * PITCH
           return (
+            // The outer box only travels; the inner one carries the look
+            // (lifted, tilted, settling), so the two never fight.
             <div
               key={it.key}
               data-reorder-row={held ? 'held' : ''}
-              className={`reorder-row absolute inset-x-4 top-0 flex items-center gap-2.5 rounded-2xl ps-3 pe-4 ${
-                held ? 'reorder-held z-10 bg-surface2 ring-2 ring-accent shadow-2xl' : 'bg-surface'
-              }`}
-              style={{ height: ROW, transform: `translateY(${drag.listTop + y}px)${held ? ' scale(1.03)' : ''}` }}
+              className={`reorder-row absolute inset-x-4 top-0 ${held ? 'z-10' : ''} ${held && !settling ? 'reorder-follow' : ''}`}
+              style={{ height: ROW, transform: `translateY(${drag.listTop + y}px)` }}
             >
-              <GripVertical size={18} className={`shrink-0 ${held ? 'text-accent' : 'text-chalkdim'}`} aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-[16px] font-semibold">{it.name}</span>
-              {it.linked && <Link2 size={14} className="shrink-0 text-chalkdim" aria-hidden="true" />}
+              <div
+                className={`reorder-card h-full flex items-center gap-2.5 rounded-2xl ps-3 pe-4 ${
+                  held ? `bg-surface2 ring-2 ring-accent ${settling ? 'reorder-landing' : 'reorder-lifted'}` : 'reorder-in bg-surface'
+                }`}
+                // The others arrive a beat after the held row lifts, nearest first.
+                style={held ? undefined : { animationDelay: `${Math.min(Math.abs(i - drag.from), 6) * 22}ms` }}
+              >
+                <GripVertical size={18} className={`shrink-0 ${held ? 'text-accent' : 'text-chalkdim'}`} aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-[16px] font-semibold">{it.name}</span>
+                {it.linked && <Link2 size={14} className="shrink-0 text-chalkdim" aria-hidden="true" />}
+              </div>
             </div>
           )
         })}
@@ -103,7 +141,8 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
   const dragRef = useRef(null)
   const gesture = useRef(null)
   const live = useRef({})
-  live.current = { items, onMove, enabled }
+  const keys = items.map((it) => it.key).join()
+  live.current = { items, onMove, enabled, keys }
 
   function update(next) {
     dragRef.current = next
@@ -115,32 +154,59 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     if (!g) return
     gesture.current = null
     clearTimeout(g.timer)
+    clearTimeout(g.armTimer)
+    g.el?.classList.remove('reorder-arming')
     cancelAnimationFrame(g.raf)
     g.off.forEach((off) => off())
   }
 
+  // Letting go: the row glides into its slot first, then the list closes and
+  // the workout takes the new order.
+  const settleTimer = useRef(null)
   function finish(commit) {
     const d = dragRef.current
     endGesture()
-    if (!d) return
-    update(null)
+    if (!d || d.settle != null) return
     const count = live.current.items.length
-    if (!commit || d.from >= count) return
-    const { over } = place(d, count)
-    if (over !== d.from) live.current.onMove(d.from, over)
+    const valid = d.from < count
+    const over = commit && valid ? place(d, count).over : d.from
+    if (!valid) return update(null)
+    if (commit) haptic(over !== d.from ? 14 : 6)
+    update({ ...d, settle: over })
+    const keysAtDrop = live.current.keys
+    settleTimer.current = setTimeout(() => {
+      update(null)
+      // If the workout changed while the row was landing, the places no
+      // longer mean what they did: leave the order alone.
+      const now = live.current
+      if (over !== d.from && now.enabled && now.keys === keysAtDrop) now.onMove(d.from, over)
+    }, SETTLE_MS)
+  }
+
+  // Every time the held row crosses into another slot, a small tick.
+  function move(next) {
+    const g = gesture.current
+    const over = place(next, live.current.items.length).over
+    if (g && over !== g.over) {
+      g.over = over
+      haptic(8)
+    }
+    update(next)
   }
 
   function begin(index) {
     const g = gesture.current
     const count = live.current.items.length
     if (!g || !live.current.enabled || index >= count) return endGesture()
+    g.el.classList.remove('reorder-arming')
     // Put the keyboard away: the list covers the page.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     window.getSelection?.()?.removeAllRanges?.()
-    if (navigator.vibrate) navigator.vibrate(12)
+    haptic(18)
     const top = TOP_PAD + safeTop()
     const { lo, hi, scrolls } = bounds(count, top)
     const listTop = clamp(g.y - index * PITCH - ROW / 2, lo, hi)
+    g.over = index
     update({ from: index, startY: g.y, y: g.y, listTop0: listTop, listTop, top })
     if (!scrolls) return
     // A list longer than the screen slides while the finger rests near an edge.
@@ -152,7 +218,7 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
       if (d.y < d.top + EDGE) dy = 7
       else if (d.y > window.innerHeight - BOTTOM_PAD - EDGE) dy = -7
       const next = clamp(d.listTop + dy, b.lo, b.hi)
-      if (next !== d.listTop) update({ ...d, listTop: next })
+      if (next !== d.listTop) move({ ...d, listTop: next })
       gesture.current.raf = requestAnimationFrame(step)
     }
     g.raf = requestAnimationFrame(step)
@@ -168,7 +234,7 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     if (e.target.closest?.(INTERACTIVE)) return
 
     const id = e.pointerId
-    const g = { x: e.clientX, y: e.clientY, off: [], timer: null, raf: 0 }
+    const g = { x: e.clientX, y: e.clientY, off: [], timer: null, raf: 0, el: e.currentTarget, over: index }
     gesture.current = g
     const on = (target, type, fn, opts) => {
       target.addEventListener(type, fn, opts)
@@ -177,7 +243,7 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     on(window, 'pointermove', (ev) => {
       if (ev.pointerId !== id) return
       const d = dragRef.current
-      if (d) return update({ ...d, y: ev.clientY })
+      if (d) return move({ ...d, y: ev.clientY })
       // Moving before the hold is up is a scroll or a swipe, not a drag.
       if (Math.hypot(ev.clientX - g.x, ev.clientY - g.y) > SLOP) endGesture()
     })
@@ -189,12 +255,16 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     on(window, 'scroll', () => !dragRef.current && endGesture(), { passive: true, capture: true })
     // Android's long-press menu would otherwise open on top of the list.
     on(window, 'contextmenu', (ev) => ev.preventDefault(), { capture: true })
+    // The card sinks a little under a resting finger, so the hold is felt
+    // before the list opens.
+    g.armTimer = setTimeout(() => g.el.classList.add('reorder-arming'), ARM_MS)
     g.timer = setTimeout(() => begin(index), HOLD_MS)
   }
 
   // Leaving the screen, or the list changing under the drag, calls it off.
   useEffect(() => () => {
     endGesture()
+    clearTimeout(settleTimer.current)
     dragRef.current = null
   }, [])
   // Once the list is open the finger moves the row, not the page. This has to
@@ -206,7 +276,6 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     document.addEventListener('touchmove', hold, { passive: false })
     return () => document.removeEventListener('touchmove', hold, { passive: false })
   }, [])
-  const keys = items.map((it) => it.key).join()
   useEffect(() => {
     if (dragRef.current) finish(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps

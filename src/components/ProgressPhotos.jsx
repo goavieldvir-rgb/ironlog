@@ -32,8 +32,9 @@ function shortDate(lang, iso) {
 //  - mode 'own': the trainee's own photos: adding, deleting, switching
 //    off and back on.
 //  - mode 'coach': the coach's view (trainee page, or managing the account):
-//    compare and delete only. The coach can never add photos or switch them
-//    on for someone; the database refuses that too.
+//    compare, delete, and add photos the trainee sent them. Adding only
+//    works while the trainee has photos switched on; the coach can never
+//    switch them on for someone. The database enforces both.
 export default function ProgressPhotos({ uid, mode = 'own' }) {
   const own = mode === 'own'
   const { t, lang } = useLanguage()
@@ -219,7 +220,9 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
         <p className="text-sm text-chalkdim">{own ? t('photos.emptyOwn') : t('photos.coachEmpty')}</p>
       )}
 
-      {own && status.enabled && (
+      {!own && status.enabled && <p className="text-xs text-chalkdim">{t('photos.coachAddHint')}</p>}
+
+      {status.enabled && (
         <div className="flex items-end gap-2 flex-wrap">
           <Field label={t('photos.date')}>
             <input type="date" value={form.date} max={toLocalISODate()} onChange={(e) => setForm({ ...form, date: e.target.value })} />
