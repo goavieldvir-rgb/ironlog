@@ -23,7 +23,7 @@ const TOP_PAD = 76 // plus the phone's notch, see safeTop()
 const BOTTOM_PAD = 28
 const EDGE = 56 // how close to the top/bottom the finger scrolls a long list
 const ARM_MS = 110 // a tap or the start of a scroll never shows the press-in
-const SETTLE_MS = 190 // the dropped row gliding into its slot
+const SETTLE_MS = 240 // the dropped row gliding into its slot
 const INTERACTIVE =
   'input,textarea,select,button,a,label,summary,video,[role="button"],[role="menu"],[role="menuitem"],[role="dialog"],[contenteditable="true"],[data-no-reorder]'
 
@@ -141,7 +141,8 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
   const dragRef = useRef(null)
   const gesture = useRef(null)
   const live = useRef({})
-  live.current = { items, onMove, enabled }
+  const keys = items.map((it) => it.key).join()
+  live.current = { items, onMove, enabled, keys }
 
   function update(next) {
     dragRef.current = next
@@ -172,9 +173,13 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     if (!valid) return update(null)
     if (commit) haptic(over !== d.from ? 14 : 6)
     update({ ...d, settle: over })
+    const keysAtDrop = live.current.keys
     settleTimer.current = setTimeout(() => {
       update(null)
-      if (over !== d.from && d.from < live.current.items.length) live.current.onMove(d.from, over)
+      // If the workout changed while the row was landing, the places no
+      // longer mean what they did: leave the order alone.
+      const now = live.current
+      if (over !== d.from && now.enabled && now.keys === keysAtDrop) now.onMove(d.from, over)
     }, SETTLE_MS)
   }
 
@@ -271,7 +276,6 @@ export function useEntryReorder({ items, onMove, enabled = true, hint }) {
     document.addEventListener('touchmove', hold, { passive: false })
     return () => document.removeEventListener('touchmove', hold, { passive: false })
   }, [])
-  const keys = items.map((it) => it.key).join()
   useEffect(() => {
     if (dragRef.current) finish(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
