@@ -220,6 +220,8 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
         <p className="text-sm text-chalkdim">{own ? t('photos.emptyOwn') : t('photos.coachEmpty')}</p>
       )}
 
+      {!own && status.enabled && <p className="text-xs text-chalkdim">{t('photos.coachAddHint')}</p>}
+
       {status.enabled && (
         <div className="flex items-end gap-2 flex-wrap">
           <Field label={t('photos.date')}>
