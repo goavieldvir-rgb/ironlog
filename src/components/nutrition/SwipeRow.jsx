@@ -153,7 +153,7 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
         onPointerCancel={endDrag}
         onClickCapture={onClickCapture}
         style={{ transform: `translateX(${sign * shift}px)`, touchAction: 'pan-y', transition: dragging ? 'none' : 'transform 180ms ease-out' }}
-        className="relative bg-surface"
+        className={`relative ${shut ? '' : 'bg-surface'}`}
       >
         {children}
       </div>

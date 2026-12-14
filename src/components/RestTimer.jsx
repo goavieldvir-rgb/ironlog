@@ -332,7 +332,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
           onClick={() => start()}
           title={t('restTimer.start')}
           aria-label={t('restTimer.start')}
-          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full bg-raised text-chalk text-[15px] font-medium shadow-float"
+          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full glass-bar text-chalk text-[15px] font-medium"
           style={{
             bottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
           }}
@@ -347,7 +347,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
         aria-label={t('restTimer.rest')}
         aria-hidden={!active}
         inert={!active ? '' : undefined}
-        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[20px] bg-raised shadow-pop overflow-hidden transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[26px] glass-bar overflow-hidden transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
           active ? 'translate-y-0 opacity-100' : 'translate-y-[calc(100%+64px)] opacity-0 pointer-events-none'
         }`}
         style={{
@@ -371,7 +371,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
           <button type="button" onClick={() => adjust(15)} className={dockBtn}>
             <bdi dir="ltr">+15</bdi>
           </button>
-          <button type="button" onClick={skip} className={`${dockBtn} px-3.5 bg-raised3`}>
+          <button type="button" onClick={skip} className={`${dockBtn} px-3.5 !rounded-full bg-overlay/10`}>
             {overtime ? t('restTimer.next') : t('restTimer.skip')}
           </button>
         </div>

@@ -56,6 +56,11 @@ export default function Layout() {
     setOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
+  // The soft glow behind the signed-in app (index.css, html.app-glow).
+  useEffect(() => {
+    document.documentElement.classList.add('app-glow')
+    return () => document.documentElement.classList.remove('app-glow')
+  }, [])
   const sheetRef = useRef(null)
   const dialogProps = useDialog(open, () => setOpen(false), sheetRef)
 
@@ -392,11 +397,11 @@ export default function Layout() {
               half-legible behind the blur. The bar (z-25) and this fade
               (z-20) sit below every dialog backdrop (z-30 and up), so an
               open dialog covers them. Toasts (z-50) stay above. */}
-          <div aria-hidden="true" className="md:hidden fixed inset-x-0 bottom-0 z-20 h-32 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/90" />
+          <div aria-hidden="true" className="md:hidden fixed inset-x-0 bottom-0 z-20 h-24 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/60" />
           <nav
             data-tour="tabs"
             aria-label={t('nav.tabs')}
-            className="md:hidden fixed inset-x-4 z-[25] h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-bar/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgb(0_0_0/calc(0.5*var(--shadow-k)))]"
+            className="md:hidden fixed inset-x-4 z-[25] h-16 p-1.5 rounded-full grid grid-cols-5 gap-1 glass-bar"
             style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
           >
             {tabs.map((tab) => (
@@ -406,8 +411,8 @@ export default function Layout() {
                 end={tab.end}
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
-                  `press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium transition-colors duration-150 ${
-                    isActive ? 'bg-overlay/[0.08] text-chalk' : 'text-muted'
+                  `press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium transition-colors duration-150 ${
+                    isActive ? 'glass-lens text-accent' : 'text-muted'
                   }`
                 }
               >
@@ -424,7 +429,7 @@ export default function Layout() {
               data-tour="tab-more"
               aria-expanded={open}
               aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-muted"
+              className="press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium text-muted"
             >
               <span className="relative">
                 <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />

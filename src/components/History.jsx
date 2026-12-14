@@ -179,7 +179,7 @@ export default function History() {
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('history.searchPlaceholder')}
             aria-label={t('history.searchPlaceholder')}
-            className="w-full h-11 ps-11 pe-3.5 bg-surface rounded-[12px] border-0 text-[15px]"
+            className="w-full h-11 ps-11 pe-3.5 bg-card rounded-[12px] border-0 text-[15px]"
           />
         </div>
         <InfoTip text={t('history.searchTip')} />
@@ -196,7 +196,7 @@ export default function History() {
         </div>
       )}
 
-      <div role="tablist" className="grid grid-cols-4 gap-0.5 p-[3px] rounded-[12px] bg-surface">
+      <div role="tablist" className="grid grid-cols-4 gap-0.5 p-[3px] rounded-[12px] bg-card">
         {filterOpts.map((o) => (
           <button
             key={o.id}
@@ -237,7 +237,7 @@ export default function History() {
           <div className="h-[21px] flex items-center px-1">
             <Skeleton className="h-3 w-24" />
           </div>
-          <div className="bg-surface rounded-[18px] overflow-hidden">
+          <div className="bg-card rounded-[18px] overflow-hidden">
             {[0, 1, 2].map((i) => (
               <SkeletonRow key={i} className={`min-h-[76px] ps-4 pe-3.5 py-2 ${i > 0 ? 'border-t border-overlay/[0.06]' : ''}`} />
             ))}
@@ -267,7 +267,7 @@ export default function History() {
               {g.rows.length === 1 ? t('history.sessionCountOne') : t('history.sessionCountMany', { n: g.rows.length })}
             </span>
           </div>
-          <div className="bg-surface rounded-[18px] overflow-hidden">
+          <div className="bg-card rounded-[18px] overflow-hidden">
             {g.rows.map((s, i) => {
               const { dow, day } = dayParts(lang, s.date)
               return (

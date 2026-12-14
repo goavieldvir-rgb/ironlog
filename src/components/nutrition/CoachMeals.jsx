@@ -32,7 +32,7 @@ export function CoachMealCard({ m, onLog }) {
   }
 
   return (
-    <section className="bg-surface rounded-[18px] overflow-hidden" aria-label={`${t('nutrition.fromCoach')}: ${m.name}`}>
+    <section className="bg-card rounded-[18px] overflow-hidden" aria-label={`${t('nutrition.fromCoach')}: ${m.name}`}>
       <div className="flex items-start justify-between gap-3 px-4 pt-3">
         <div className="min-w-0">
           <div className="eyebrow">{t('nutrition.fromCoach')}</div>

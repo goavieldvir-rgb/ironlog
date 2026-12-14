@@ -185,13 +185,13 @@ export default function SessionDetail() {
               to={`/history/${session.id}/share`}
               aria-label={t('share.openShare')}
               title={t('share.openShare')}
-              className="press inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface text-chalk"
+              className="press inline-flex items-center justify-center w-11 h-11 rounded-full glass-bead text-chalk"
             >
               <Share size={16} />
             </Link>
             <Link
               to={`/history/${session.id}/edit`}
-              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface text-sm font-medium text-chalk"
+              className="press inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full glass-bead text-sm font-medium text-chalk"
             >
               <Pencil size={14} /> {t('sessionDetail.edit')}
             </Link>
@@ -235,7 +235,7 @@ export default function SessionDetail() {
         const doneSets = workingSets(entry.sets).length
         let n = 0
         return (
-          <section key={i} className="bg-surface rounded-[20px] overflow-hidden">
+          <section key={i} className="bg-card rounded-[20px] overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
               <ExerciseThumb
                 size={36}

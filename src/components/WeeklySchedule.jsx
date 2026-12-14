@@ -207,7 +207,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
         onClick={() => openDayPanel(today, 'edit')}
         aria-label={t('dashboard.editWeek')}
         title={t('dashboard.editWeek')}
-        className="press absolute end-0 -top-[60px] w-11 h-11 rounded-full flex items-center justify-center text-chalkdim hover:text-chalk bg-surface"
+        className="press absolute end-0 -top-[60px] w-11 h-11 rounded-full flex items-center justify-center text-chalkdim hover:text-chalk glass-bead"
       >
         <Pencil size={17} aria-hidden="true" />
       </button>

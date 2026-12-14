@@ -12,6 +12,9 @@ export default {
         ink: v('ink'),
         surface: v('surface'),
         surface2: v('surface2'),
+        // A content card: a thin see-through material (solid when the phone
+        // asks for less transparency). See the glass tokens in index.css.
+        card: 'rgb(var(--c-card) / calc(<alpha-value> * var(--card-k)))',
         chalk: v('chalk'),
         chalkdim: v('chalkdim'),
         line: v('line'),

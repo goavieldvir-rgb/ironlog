@@ -41,6 +41,20 @@
     --shadow-k: 1;
     --scrim: 5 5 6;
     --form-scheme: dark;
+    /* Glass look. Cards are a thin see-through material over the page's
+       soft glow; floating bars and round buttons are glass. On plain ink
+       the card comes out at the old card grey. */
+    --c-card: 255 255 255;
+    --card-k: 0.046;
+    --mat-rim: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+    --glass-bg: rgb(36 36 40 / 0.5);
+    --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+    --glass-drop: 0 10px 30px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+    --glass-lens: rgb(255 255 255 / 0.12);
+    --glass-bead: rgb(255 255 255 / 0.07);
+    --glass-filter: blur(20px) saturate(180%) brightness(1.1);
+    --glow-a: 0.22;
+    --glow-n: rgb(255 255 255 / 0.06);
   }
   /* Light: warm paper behind white cards, ink text. Set by themeMode.js as
      data-theme on <html>. */
@@ -79,6 +93,17 @@
     --shadow-k: 0.3;
     --scrim: 20 21 23;
     --form-scheme: light;
+    --c-card: 255 255 255;
+    --card-k: 0.62;
+    --mat-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 0.5px rgb(20 21 23 / 0.05), 0 6px 20px rgb(20 21 23 / 0.05);
+    --glass-bg: rgb(255 255 255 / 0.58);
+    --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(20 21 23 / 0.07);
+    --glass-drop: 0 10px 30px rgb(20 21 23 / 0.16), 0 1px 2px rgb(20 21 23 / 0.08);
+    --glass-lens: rgb(255 255 255 / 0.8);
+    --glass-bead: rgb(255 255 255 / 0.72);
+    --glass-filter: blur(20px) saturate(180%) brightness(1.03);
+    --glow-a: 0.2;
+    --glow-n: rgb(20 21 23 / 0.04);
   }
   :root {
     /* The one accent colour, as RGB channels: the fill, the text on it and
@@ -675,7 +700,42 @@
     font-style: normal;
   }
   .card {
-    @apply bg-surface rounded-[20px];
+    @apply bg-card rounded-[20px];
+    box-shadow: var(--mat-rim);
+  }
+  /* Every see-through card gets the same thin lit edge. */
+  .bg-card {
+    box-shadow: var(--mat-rim);
+  }
+  /* Glass: the floating layer (tab bar, rest timer, jump button). What
+     scrolls underneath shows through, blurred. */
+  .glass-bar {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-rim), var(--glass-drop);
+  }
+  /* The picked item on a glass bar: a brighter bubble. */
+  .glass-lens {
+    background: var(--glass-lens);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 6px rgb(0 0 0 / calc(0.14 * var(--shadow-k)));
+  }
+  /* Small round buttons that sit on the page: a glass bead, no blur. */
+  .glass-bead {
+    background: var(--glass-bead);
+    box-shadow: var(--glass-rim), 0 2px 8px rgb(0 0 0 / calc(0.25 * var(--shadow-k)));
+  }
+  /* The main action: a capsule of accent-tinted glass. */
+  .cta {
+    border-radius: 999px !important;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.08));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.18),
+      0 8px 22px rgb(var(--accent) / 0.3);
+  }
+  .cta:disabled {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
   /* A lighter treatment for repeated list rows (a routine, a session, a
      person) — no heavy border, just enough separation to scan a list
@@ -713,4 +773,54 @@
 .lp-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/* The signed-in app sits on a soft glow in the accent colour, so the
+   see-through cards have something to show. Layout.jsx puts .app-glow on
+   <html>; sign-in and the landing page stay flat. A fixed layer of plain
+   gradients: nothing is blurred, so it costs next to nothing to scroll. */
+html.app-glow body {
+  background-color: transparent;
+}
+html.app-glow body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 34% at 12% 4%, rgb(var(--accent) / var(--glow-a)), transparent 70%),
+    radial-gradient(55% 30% at 100% 46%, rgb(var(--accent) / calc(var(--glow-a) * 0.55)), transparent 70%),
+    radial-gradient(70% 32% at 10% 92%, var(--glow-n), transparent 70%);
+}
+/* No blur support: the bars go nearly solid so text never sits on text. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar {
+    background: rgb(var(--c-bar) / 0.96);
+  }
+}
+/* People who ask their phone for less transparency or more contrast get
+   the solid look back: solid cards, solid bars, no glow. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  .theme-dark,
+  :root[data-theme='light'] {
+    --card-k: 1;
+    --mat-rim: 0 0 0 0 transparent;
+  }
+  :root,
+  .theme-dark {
+    --c-card: var(--c-surface);
+  }
+  .glass-bar {
+    background: rgb(var(--c-bar));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-bead {
+    background: rgb(var(--c-surface));
+  }
+  html.app-glow body::after {
+    display: none;
+  }
 }

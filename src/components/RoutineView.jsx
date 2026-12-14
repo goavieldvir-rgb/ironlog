@@ -54,7 +54,7 @@ export default function RoutineView() {
           <h1 className="text-[30px] leading-9 min-w-0 break-words">{routine.name}</h1>
           <Link
             to={`/routines/${routine.id}/edit`}
-            className="press shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface text-sm font-medium text-chalk"
+            className="press shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full glass-bead text-sm font-medium text-chalk"
           >
             <Pencil size={14} /> {t('common.edit')}
           </Link>
@@ -100,7 +100,7 @@ export function RoutineExercises({ routine, nameOf, exerciseOf = () => null, t, 
   const items = routine.exercises || []
   if (items.length === 0) return <p className="text-sm text-chalkdim">{t('routines.noExercisesAdded')}</p>
   return (
-    <ol className={compact ? 'flex flex-col' : 'bg-surface rounded-[20px] overflow-hidden'}>
+    <ol className={compact ? 'flex flex-col' : 'bg-card rounded-[20px] overflow-hidden'}>
       {items.map((it, i) => {
         const inSuperset = it.supersetWithNext || items[i - 1]?.supersetWithNext
         return (
