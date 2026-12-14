@@ -121,7 +121,7 @@ export default function FoodDetail({ food: initial, meal, setMeal, targets, tota
         </div>
       </div>
       <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shrink-0">
-        <Button variant="brass" className="w-full min-h-[52px] text-base justify-between" onClick={add} disabled={!a.valid || busy}>
+        <Button variant="brass" className="w-full min-h-[52px] !px-6 text-base justify-between" onClick={add} disabled={!a.valid || busy}>
           <span className="inline-flex items-center gap-2">
             <Plus size={20} />
             {t('nutrition.addToButton', { meal: mealLabel(t, meal) })}

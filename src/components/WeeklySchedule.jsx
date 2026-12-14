@@ -273,7 +273,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
                         type="button"
                         variant={isTodayOpen ? undefined : 'subtle'}
                         onClick={() => (isTodayOpen ? startRoutine(r.id) : startOtherDay(r, openDay))}
-                        className="justify-between min-h-[44px]"
+                        className="justify-between min-h-[44px] !px-5"
                       >
                         <span className="truncate">{r.name}</span>
                         <Play size={15} className="shrink-0" />

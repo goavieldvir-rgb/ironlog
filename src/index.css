@@ -833,7 +833,8 @@ html.app-glow body::after {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .glass-bead {
+  .glass-bead,
+  .glass-bead:hover {
     background: rgb(var(--c-surface));
   }
   html.app-glow body::after {

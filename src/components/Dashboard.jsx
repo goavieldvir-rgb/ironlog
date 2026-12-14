@@ -473,7 +473,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
-            className="press h-[54px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+            className="press h-[54px] rounded-full bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
           >
             <Play size={16} fill="currentColor" aria-hidden="true" />
             {allDoneToday ? t('dashboard.startSomethingElse') : t('dashboard.startAnyway')}
