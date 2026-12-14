@@ -156,16 +156,23 @@ export async function fetchLatestConsent(uid, docKey) {
 }
 
 export async function recordConsent(uid, consent) {
-  const { error } = await supabase.from('consents').insert({
-    user_id: uid,
-    doc_key: consent.docKey,
-    version: consent.version,
-    variant: consent.variant,
-    lang: consent.lang,
-    text_sha256: consent.textSha256,
-    guardian_name: consent.guardianName || null,
-    guardian_contact: consent.guardianContact || null,
-  })
+  return recordConsents(uid, [consent])
+}
+
+// Several acceptances saved together: either all are recorded or none.
+export async function recordConsents(uid, consents) {
+  const { error } = await supabase.from('consents').insert(
+    consents.map((consent) => ({
+      user_id: uid,
+      doc_key: consent.docKey,
+      version: consent.version,
+      variant: consent.variant,
+      lang: consent.lang,
+      text_sha256: consent.textSha256,
+      guardian_name: consent.guardianName || null,
+      guardian_contact: consent.guardianContact || null,
+    })),
+  )
   if (error) throw error
 }
 

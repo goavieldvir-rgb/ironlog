@@ -13,8 +13,9 @@ export const ANGLES = ['front', 'side', 'back']
 const MAX_SIDE = 1600
 const THUMB_SIDE = 480
 
-// { enabled, minor }: photos are on when the latest photo consent is
-// 'granted', and never offered to anyone who ever signed up as under 18
+// { enabled, withdrawn, minor }: photos are on when the latest photo consent
+// is 'granted' (recorded with the training terms, or by turning them back
+// on), 'withdrawn' when the person switched them off, and never offered to anyone who ever signed up as under 18
 // (the same rule as photos_allowed() in the database).
 export async function fetchPhotoStatus(uid) {
   const [photos, minor] = await Promise.all([
@@ -26,6 +27,7 @@ export async function fetchPhotoStatus(uid) {
   if (minor.error) throw minor.error
   return {
     enabled: photos.data?.[0]?.variant === 'granted',
+    withdrawn: photos.data?.[0]?.variant === 'withdrawn',
     minor: minor.data.length > 0,
   }
 }
