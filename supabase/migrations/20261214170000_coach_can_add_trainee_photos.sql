@@ -29,7 +29,8 @@ as $$
   );
 $$;
 
--- Same check for a storage path: the first folder is the trainee's id.
+-- Same check for a storage path: the first folder is the trainee's id
+-- (lowercase only, the way ids are written in photo paths).
 create or replace function public.can_add_photos_for_folder(folder text)
 returns boolean
 language sql
@@ -38,7 +39,7 @@ security definer
 set search_path to ''
 as $$
   select case
-    when folder ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+    when folder ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
       then public.can_add_photos_for(folder::uuid)
     else false
   end;
