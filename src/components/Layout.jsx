@@ -397,7 +397,7 @@ export default function Layout() {
               half-legible behind the blur. The bar (z-25) and this fade
               (z-20) sit below every dialog backdrop (z-30 and up), so an
               open dialog covers them. Toasts (z-50) stay above. */}
-          <div aria-hidden="true" className="md:hidden fixed inset-x-0 bottom-0 z-20 h-24 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/60" />
+          <div aria-hidden="true" className="md:hidden fixed inset-x-0 bottom-0 z-20 h-28 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/75" />
           <nav
             data-tour="tabs"
             aria-label={t('nav.tabs')}
@@ -412,7 +412,7 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
                   `press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium transition-colors duration-150 ${
-                    isActive ? 'glass-lens text-accent' : 'text-muted'
+                    isActive ? 'glass-lens text-chalk' : 'text-muted'
                   }`
                 }
               >

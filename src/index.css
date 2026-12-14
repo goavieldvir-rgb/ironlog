@@ -50,9 +50,9 @@
     --glass-bg: rgb(36 36 40 / 0.5);
     --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
     --glass-drop: 0 10px 30px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
-    --glass-lens: rgb(255 255 255 / 0.12);
+    --glass-lens: rgb(255 255 255 / 0.14);
     --glass-bead: rgb(255 255 255 / 0.07);
-    --glass-filter: blur(20px) saturate(180%) brightness(1.1);
+    --glass-filter: blur(24px) saturate(180%) brightness(1.1);
     --glow-a: 0.22;
     --glow-n: rgb(255 255 255 / 0.06);
   }
@@ -99,9 +99,9 @@
     --glass-bg: rgb(255 255 255 / 0.58);
     --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(20 21 23 / 0.07);
     --glass-drop: 0 10px 30px rgb(20 21 23 / 0.16), 0 1px 2px rgb(20 21 23 / 0.08);
-    --glass-lens: rgb(255 255 255 / 0.8);
+    --glass-lens: rgb(20 21 23 / 0.07);
     --glass-bead: rgb(255 255 255 / 0.72);
-    --glass-filter: blur(20px) saturate(180%) brightness(1.03);
+    --glass-filter: blur(24px) saturate(180%) brightness(1.03);
     --glow-a: 0.2;
     --glow-n: rgb(20 21 23 / 0.04);
   }
@@ -720,14 +720,21 @@
     background: var(--glass-lens);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 6px rgb(0 0 0 / calc(0.14 * var(--shadow-k)));
   }
+  /* The picked tab keeps its readable label; its icon takes the accent. */
+  .glass-lens svg {
+    color: rgb(var(--accent-text));
+  }
   /* Small round buttons that sit on the page: a glass bead, no blur. */
   .glass-bead {
     background: var(--glass-bead);
     box-shadow: var(--glass-rim), 0 2px 8px rgb(0 0 0 / calc(0.25 * var(--shadow-k)));
   }
+  .glass-bead:hover {
+    background: rgb(var(--overlay) / 0.12);
+  }
   /* The main action: a capsule of accent-tinted glass. */
   .cta {
-    border-radius: 999px !important;
+    border-radius: 999px;
     background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.08));
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.42),
@@ -792,6 +799,15 @@ html.app-glow body::after {
     radial-gradient(60% 34% at 12% 4%, rgb(var(--accent) / var(--glow-a)), transparent 70%),
     radial-gradient(55% 30% at 100% 46%, rgb(var(--accent) / calc(var(--glow-a) * 0.55)), transparent 70%),
     radial-gradient(70% 32% at 10% 92%, var(--glow-n), transparent 70%);
+}
+/* Anything that opens over the page (a dialog, a sheet, the scanner, the
+   reorder screen) is a full-screen `fixed inset-0` layer. Cards inside one
+   go back to solid: see-through there would show the dimmed page or the
+   camera behind the text. */
+.fixed.inset-0 {
+  --c-card: var(--c-surface);
+  --card-k: 1;
+  --mat-rim: 0 0 0 0 transparent;
 }
 /* No blur support: the bars go nearly solid so text never sits on text. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

@@ -163,7 +163,7 @@ export default function History() {
           aria-expanded={showDateFilter}
           title={t('history.dateRange')}
           className={`press inline-flex items-center justify-center w-11 h-11 rounded-full text-chalk transition-colors ${
-            showDateFilter || dateFrom || dateTo ? 'bg-surface2' : 'bg-surface'
+            showDateFilter || dateFrom || dateTo ? 'bg-surface2' : 'glass-bead'
           }`}
         >
           <CalendarDays size={20} strokeWidth={1.75} />
