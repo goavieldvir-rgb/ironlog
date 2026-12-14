@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { fetchLatestConsent, recordConsent } from '../lib/db.js'
+import { fetchLatestConsent, recordConsents } from '../lib/db.js'
+import { fetchPhotoStatus } from '../lib/photos.js'
+import { PHOTOS_DOC_KEY, PHOTOS_VERSION } from '../legal/photos.js'
 import { privacyFor } from '../legal/privacy.js'
 import { termsFor, termsPlainText, hashText, TERMS_VERSION, TERMS_DOC_KEY } from '../legal/terms.js'
 import { Button, Card, Field } from './ui.jsx'
@@ -127,17 +129,31 @@ export default function ConsentGate({ uid, children }) {
   async function accept() {
     setSaving(true)
     try {
-      await recordConsent(uid, {
-        docKey: TERMS_DOC_KEY,
-        version: TERMS_VERSION,
-        variant,
-        lang,
-        // Fingerprint of the exact wording shown, so the record says what
-        // was agreed to, not just that something was.
-        textSha256: await hashText(termsPlainText(lang, variant, coach)),
-        guardianName: guardianName.trim(),
-        guardianContact: guardianContact.trim(),
-      })
+      // Fingerprint of the exact wording shown, so the record says what
+      // was agreed to, not just that something was.
+      const textSha256 = await hashText(termsPlainText(lang, variant, coach))
+      const records = [
+        {
+          docKey: TERMS_DOC_KEY,
+          version: TERMS_VERSION,
+          variant,
+          lang,
+          textSha256,
+          guardianName: guardianName.trim(),
+          guardianContact: guardianContact.trim(),
+        },
+      ]
+      // The adult terms include progress photos, so accepting them switches
+      // photos on in the same step. Not for under-18s (never offered), and
+      // not for someone who switched photos off themselves: that choice
+      // stands until they turn them back on from the Weight page.
+      if (!isMinor) {
+        const photos = await fetchPhotoStatus(uid)
+        if (!photos.minor && !photos.enabled && !photos.withdrawn) {
+          records.push({ docKey: PHOTOS_DOC_KEY, version: PHOTOS_VERSION, variant: 'granted', lang, textSha256 })
+        }
+      }
+      await recordConsents(uid, records)
       writeCachedConsent(uid, TERMS_VERSION)
       setState('ok')
     } catch (err) {

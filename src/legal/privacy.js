@@ -11,7 +11,7 @@
 // before relying on it — especially the health-data, minors and
 // international-transfer parts.
 
-export const PRIVACY_VERSION = 2
+export const PRIVACY_VERSION = 3
 
 // The person responsible for the data and
 // how to reach them. These appear in the notice below.
@@ -21,7 +21,7 @@ export const COACH_CONTACT = 'avieldvir.coaching@gmail.com'
 export const privacy = {
   en: {
     title: 'Privacy notice',
-    updated: 'Version 2',
+    updated: 'Version 3',
     sections: [
       {
         heading: 'Who is responsible',
@@ -30,7 +30,7 @@ export const privacy = {
       {
         heading: 'What is collected',
         body:
-          'Your account email and name. The workouts, sets and notes you log, your body weight if you choose to record it, and progress photos if you turn them on. If you are under 18, the name and contact of your parent or guardian. A record that you accepted the terms, with the date and the wording you saw. Your reminder settings and, if you turn reminders on, the address your phone or browser gives the app so it can send them. Technical error reports when something breaks, which include the page address and the error text. The photo you pick for a share card stays on your phone and is never uploaded.',
+          'Your account email and name. The workouts, sets and notes you log, your body weight if you choose to record it, and the progress photos you add. If you are under 18, the name and contact of your parent or guardian. A record that you accepted the terms, with the date and the wording you saw. Your reminder settings and, if you turn reminders on, the address your phone or browser gives the app so it can send them. Technical error reports when something breaks, which include the page address and the error text. The photo you pick for a share card stays on your phone and is never uploaded.',
       },
       {
         heading: 'Health and fitness data',
@@ -40,7 +40,7 @@ export const privacy = {
       {
         heading: 'Progress photos',
         body:
-          'Progress photos are optional and off until you turn them on, with a separate agreement. Only you and your coach can see them; they are never public, never shared with anyone else, and never used for marketing. Each photo is resized and its location and camera details removed on your phone before upload, and it is shown only through links that expire after a few minutes. You can save or delete any photo, and turning photos off deletes all of them. They are deleted automatically if you stop training for 12 months, and when your account is deleted. Progress photos are not available to anyone under 18.',
+          'Progress photos are on for every adult trainee from the moment the terms are accepted, unless you turned them off yourself, and the terms include your agreement to them. You choose whether and when to add any, and your coach can also add photos that you send them; the app never adds one by itself. Only you and your coach can see them; they are never public, never shared with anyone else, and never used for marketing. Each photo is resized and its location and camera details removed on your phone before upload, and it is shown only through links that expire after a few minutes. You can save or delete any photo, and you can turn photos off from the Weight page, which deletes all of them. They are deleted automatically if you stop training for 12 months, and when your account is deleted. Progress photos are not available to anyone under 18.',
       },
       {
         heading: 'Who can see it',
@@ -80,7 +80,7 @@ export const privacy = {
 
   he: {
     title: 'הודעת פרטיות',
-    updated: 'גרסה 2',
+    updated: 'גרסה 3',
     sections: [
       {
         heading: 'מי אחראי',
@@ -89,7 +89,7 @@ export const privacy = {
       {
         heading: 'מה נאסף',
         body:
-          'האימייל והשם של החשבון. האימונים, הסטים וההערות שתיעדתם, משקל הגוף אם בחרתם לתעד אותו, ותמונות התקדמות אם הפעלתם אותן. אם אתם מתחת לגיל 18 — שם ופרטי קשר של ההורה או האפוטרופוס. רישום על כך שאישרתם את התנאים, עם התאריך והנוסח שראיתם. הגדרות התזכורות שלכם, ואם הפעלתם תזכורות — הכתובת שהטלפון או הדפדפן נותנים לאפליקציה כדי לשלוח אותן. דוחות שגיאה טכניים כשמשהו מתקלקל, שכוללים את כתובת הדף ואת טקסט השגיאה. התמונה שבחרתם לכרטיס שיתוף נשארת בטלפון שלכם ולא מועלית לשום מקום.',
+          'האימייל והשם של החשבון. האימונים, הסטים וההערות שתיעדתם, משקל הגוף אם בחרתם לתעד אותו, ותמונות ההתקדמות שתוסיפו. אם אתם מתחת לגיל 18 — שם ופרטי קשר של ההורה או האפוטרופוס. רישום על כך שאישרתם את התנאים, עם התאריך והנוסח שראיתם. הגדרות התזכורות שלכם, ואם הפעלתם תזכורות — הכתובת שהטלפון או הדפדפן נותנים לאפליקציה כדי לשלוח אותן. דוחות שגיאה טכניים כשמשהו מתקלקל, שכוללים את כתובת הדף ואת טקסט השגיאה. התמונה שבחרתם לכרטיס שיתוף נשארת בטלפון שלכם ולא מועלית לשום מקום.',
       },
       {
         heading: 'מידע על בריאות וכושר',
@@ -99,7 +99,7 @@ export const privacy = {
       {
         heading: 'תמונות התקדמות',
         body:
-          'תמונות התקדמות הן אופציונליות וכבויות עד שתפעילו אותן, בהסכמה נפרדת. רק אתם והמאמן יכולים לראות אותן; הן לעולם לא ציבוריות, לא משותפות עם אחרים ולא משמשות לשיווק. כל תמונה מוקטנת, ופרטי המיקום והמצלמה נמחקים ממנה בטלפון לפני ההעלאה, והיא מוצגת רק דרך קישורים שתוקפם פג אחרי כמה דקות. אפשר לשמור או למחוק כל תמונה, וכיבוי התמונות מוחק את כולן. הן נמחקות אוטומטית אם לא תתאמנו במשך 12 חודשים, וכשהחשבון נמחק. תמונות התקדמות אינן זמינות למי שמתחת לגיל 18.',
+          'תמונות התקדמות מופעלות לכל מתאמן בגיר מרגע אישור התנאים, אלא אם כיביתם אותן בעצמכם, והתנאים כוללים את ההסכמה שלכם להן. אתם בוחרים אם ומתי להוסיף תמונות, והמאמן יכול גם להוסיף תמונות ששלחתם לו; האפליקציה לעולם אינה מוסיפה תמונה בעצמה. רק אתם והמאמן יכולים לראות אותן; הן לעולם לא ציבוריות, לא משותפות עם אחרים ולא משמשות לשיווק. כל תמונה מוקטנת, ופרטי המיקום והמצלמה נמחקים ממנה בטלפון לפני ההעלאה, והיא מוצגת רק דרך קישורים שתוקפם פג אחרי כמה דקות. אפשר לשמור או למחוק כל תמונה, ואפשר לכבות את התמונות מעמוד המשקל, פעולה שמוחקת את כולן. הן נמחקות אוטומטית אם לא תתאמנו במשך 12 חודשים, וכשהחשבון נמחק. תמונות התקדמות אינן זמינות למי שמתחת לגיל 18.',
       },
       {
         heading: 'מי יכול לראות',

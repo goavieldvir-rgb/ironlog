@@ -1,6 +1,8 @@
-// What a trainee agrees to when turning progress photos on. Separate from the
-// training terms on purpose: photos are optional, off by default, and can be
-// switched off again at any time, which deletes them.
+// Progress photos are on for every adult once they accept the training terms
+// (version 3 onward), which carry the photo wording; ConsentGate records the
+// 'granted' row below at that moment. This text is what someone sees when
+// they switched photos off themselves and want them back on. Switching off
+// deletes every photo.
 //
 // Raising PHOTOS_VERSION records new acceptances under the new number; it
 // does not switch anyone off by itself.
@@ -10,7 +12,7 @@
 
 import { hashText } from './terms.js'
 
-export const PHOTOS_VERSION = 1
+export const PHOTOS_VERSION = 2
 export const PHOTOS_DOC_KEY = 'progress-photos'
 // Photos of anyone inactive this long are removed automatically.
 export const PHOTOS_RETENTION_MONTHS = 12
@@ -18,7 +20,7 @@ export const PHOTOS_RETENTION_MONTHS = 12
 export const photosConsent = {
   en: {
     title: 'Progress photos',
-    intro: 'Photos let you and your coach see changes the scale and the numbers miss. They are optional.',
+    intro: 'Photos let you and your coach see changes the scale and the numbers miss. You turned them off, and you can turn them back on here.',
     points: [
       'You choose what to add: front, side or back, whenever you like. Wear what you would wear at the gym.',
       'Only you and your coach can see them. They are never public, never shared with anyone else, and never used for marketing or social media.',
@@ -31,7 +33,7 @@ export const photosConsent = {
   },
   he: {
     title: 'תמונות התקדמות',
-    intro: 'תמונות עוזרות לכם ולמאמן לראות שינויים שהמשקל והמספרים לא מראים. השימוש בהן הוא לבחירתכם.',
+    intro: 'תמונות עוזרות לכם ולמאמן לראות שינויים שהמשקל והמספרים לא מראים. כיביתם אותן, ואפשר להפעיל אותן שוב כאן.',
     points: [
       'אתם בוחרים מה להוסיף: מקדימה, מהצד או מאחור, מתי שתרצו. לבשו את מה שהייתם לובשים בחדר הכושר.',
       'רק אתם והמאמן יכולים לראות אותן. הן לעולם לא ציבוריות, לא משותפות עם אחרים, ולא משמשות לשיווק או לרשתות חברתיות.',
