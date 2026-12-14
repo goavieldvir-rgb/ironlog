@@ -212,8 +212,9 @@ export function AmountControl({ value, unit, grams, onChange, onStep }) {
 
 // What the chosen amount adds: protein first and largest, then the rest on
 // one quiet row. A flat panel, not a bordered card inside a card.
-// `more` (fiber, sugar, sat_fat, sodium for this amount; null where the food
-// doesn't say) stays folded away: tapping the panel opens it.
+// `more` is fiber, sugar, sat_fat and sodium for this amount (null where the
+// food doesn't say). Fiber shows beside fat; the rest stay folded away until
+// the panel is tapped.
 export function MacroPanel({ macros, proteinTarget, dayProtein, compact = false, more = null }) {
   const { t } = useLanguage()
   const g = t('nutrition.g')
@@ -222,7 +223,6 @@ export function MacroPanel({ macros, proteinTarget, dayProtein, compact = false,
   const mg = t('nutrition.mg')
   const moreRows = more
     ? [
-        ['fiber', t('nutrition.fiber'), more.fiber, g, 1],
         ['sugar', t('nutrition.sugar'), more.sugar, g, 1],
         ['sat_fat', t('nutrition.satFat'), more.sat_fat, g, 1],
         ['sodium', t('nutrition.sodium'), more.sodium, mg, 0],
@@ -245,25 +245,34 @@ export function MacroPanel({ macros, proteinTarget, dayProtein, compact = false,
     ['kcal', t('nutrition.calories'), macros.kcal, k, 0],
     ['carbs', t('nutrition.carbs'), macros.carbs, g, 1],
     ['fat', t('nutrition.fat'), macros.fat, g, 1],
+    // Fiber sits beside fat wherever the caller knows it; a dash when the food doesn't say.
+    ...(more ? [['fiber', t('nutrition.fiber'), more.fiber, g, 1]] : []),
   ]
   return (
     <div {...toggle} data-macro-panel className={`rounded-[14px] bg-surface2 ${compact ? 'px-3.5 py-3' : 'p-4'} ${moreRows ? 'cursor-pointer press' : ''}`}>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
+      {/* With fiber there are four columns: if big numbers don't fit beside protein they drop to their own line. */}
+      <div className={`flex items-end justify-between gap-x-3 gap-y-2.5 ${more ? 'flex-wrap' : ''}`}>
+        <div className={more ? 'shrink-0' : 'min-w-0'}>
           <ToneLabel plain>{t('nutrition.protein')}</ToneLabel>
           <div className="flex items-baseline gap-1 mt-0.5" data-macro="protein">
             <N mono className={`text-chalk leading-none ${compact ? 'text-[28px]' : 'text-[34px]'}`}>{fmt(macros.protein, 1)}</N>
             <span className="text-chalkdim text-sm">{g}</span>
           </div>
         </div>
-        <dl className="flex gap-4 text-end shrink-0">
+        <dl className={`flex text-end shrink-0 ${more ? 'gap-3 ms-auto' : 'gap-4'}`}>
           {rest.map(([tone, label, v, u, d]) => (
             <div key={tone} className="min-w-0">
               <dt className="text-chalkdim text-xs inline-flex items-center gap-1.5">
                 {label}
               </dt>
-              <dd className="text-base">
-                <N mono>{fmt(v, d)}</N> <span className="text-chalkdim text-xs">{u}</span>
+              <dd className="text-base whitespace-nowrap" data-macro={tone}>
+                {v == null ? (
+                  <span className="text-chalkdim">—</span>
+                ) : (
+                  <>
+                    <N mono>{fmt(v, d)}</N> <span className="text-chalkdim text-xs">{u}</span>
+                  </>
+                )}
               </dd>
             </div>
           ))}
