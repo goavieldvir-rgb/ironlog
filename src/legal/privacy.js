@@ -40,7 +40,7 @@ export const privacy = {
       {
         heading: 'Progress photos',
         body:
-          'Progress photos are on for every adult trainee from the moment the terms are accepted, unless you turned them off yourself, and the terms include your agreement to them. You choose whether and when to add any; the app never adds one by itself. Only you and your coach can see them; they are never public, never shared with anyone else, and never used for marketing. Each photo is resized and its location and camera details removed on your phone before upload, and it is shown only through links that expire after a few minutes. You can save or delete any photo, and you can turn photos off from the Weight page, which deletes all of them. They are deleted automatically if you stop training for 12 months, and when your account is deleted. Progress photos are not available to anyone under 18.',
+          'Progress photos are on for every adult trainee from the moment the terms are accepted, unless you turned them off yourself, and the terms include your agreement to them. You choose whether and when to add any, and your coach can also add photos that you send them; the app never adds one by itself. Only you and your coach can see them; they are never public, never shared with anyone else, and never used for marketing. Each photo is resized and its location and camera details removed on your phone before upload, and it is shown only through links that expire after a few minutes. You can save or delete any photo, and you can turn photos off from the Weight page, which deletes all of them. They are deleted automatically if you stop training for 12 months, and when your account is deleted. Progress photos are not available to anyone under 18.',
       },
       {
         heading: 'Who can see it',
@@ -99,7 +99,7 @@ export const privacy = {
       {
         heading: 'תמונות התקדמות',
         body:
-          'תמונות התקדמות מופעלות לכל מתאמן בגיר מרגע אישור התנאים, אלא אם כיביתם אותן בעצמכם, והתנאים כוללים את ההסכמה שלכם להן. אתם בוחרים אם ומתי להוסיף תמונות; האפליקציה לעולם אינה מוסיפה תמונה בעצמה. רק אתם והמאמן יכולים לראות אותן; הן לעולם לא ציבוריות, לא משותפות עם אחרים ולא משמשות לשיווק. כל תמונה מוקטנת, ופרטי המיקום והמצלמה נמחקים ממנה בטלפון לפני ההעלאה, והיא מוצגת רק דרך קישורים שתוקפם פג אחרי כמה דקות. אפשר לשמור או למחוק כל תמונה, ואפשר לכבות את התמונות מעמוד המשקל, פעולה שמוחקת את כולן. הן נמחקות אוטומטית אם לא תתאמנו במשך 12 חודשים, וכשהחשבון נמחק. תמונות התקדמות אינן זמינות למי שמתחת לגיל 18.',
+          'תמונות התקדמות מופעלות לכל מתאמן בגיר מרגע אישור התנאים, אלא אם כיביתם אותן בעצמכם, והתנאים כוללים את ההסכמה שלכם להן. אתם בוחרים אם ומתי להוסיף תמונות, והמאמן יכול גם להוסיף תמונות ששלחתם לו; האפליקציה לעולם אינה מוסיפה תמונה בעצמה. רק אתם והמאמן יכולים לראות אותן; הן לעולם לא ציבוריות, לא משותפות עם אחרים ולא משמשות לשיווק. כל תמונה מוקטנת, ופרטי המיקום והמצלמה נמחקים ממנה בטלפון לפני ההעלאה, והיא מוצגת רק דרך קישורים שתוקפם פג אחרי כמה דקות. אפשר לשמור או למחוק כל תמונה, ואפשר לכבות את התמונות מעמוד המשקל, פעולה שמוחקת את כולן. הן נמחקות אוטומטית אם לא תתאמנו במשך 12 חודשים, וכשהחשבון נמחק. תמונות התקדמות אינן זמינות למי שמתחת לגיל 18.',
       },
       {
         heading: 'מי יכול לראות',
