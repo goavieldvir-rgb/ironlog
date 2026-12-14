@@ -110,7 +110,7 @@ export default function FoodDetail({ food: initial, meal, setMeal, targets, tota
           <UnitChips options={a.options} value={a.unitIdx} onChange={a.setUnit} />
         </div>
 
-        <MacroPanel macros={a.macros} proteinTarget={pTarget} dayProtein={dayP} />
+        <MacroPanel macros={a.macros} more={a.more} proteinTarget={pTarget} dayProtein={dayP} />
 
         <div className="flex flex-col gap-1.5">
           <p className="text-chalkdim text-xs">

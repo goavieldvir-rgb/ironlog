@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
-import { buildUnitOptions, parseNum, round1, scaleMacros, startAmount } from '../../lib/nutrition.js'
+import { buildUnitOptions, extrasFor, parseNum, round1, scaleMacros, startAmount } from '../../lib/nutrition.js'
 
 const round2 = (n) => Math.round(n * 100) / 100
 
@@ -17,6 +17,8 @@ export function useAmount(food) {
   const valid = Number.isFinite(q) && q > 0 && round1(q * option.g) > 0
   const grams = valid ? round1(q * option.g) : 0
   const macros = scaleMacros(food, grams)
+  // Fiber and the label extras for this amount; null where the food doesn't say.
+  const more = { fiber: food?.fiber != null ? round1((Number(food.fiber) * grams) / 100) : null, ...extrasFor(food, grams) }
 
   function setUnit(i) {
     setUnitIdx(i)
@@ -30,5 +32,5 @@ export function useAmount(food) {
     if (m === 1) setQty(String(option.def))
     else setQty(String(round2((Number.isFinite(q) ? q : 0) * m)))
   }
-  return { options, unitIdx, option, qty, setQty, valid, q, grams, macros, setUnit, step, mult }
+  return { options, unitIdx, option, qty, setQty, valid, q, grams, macros, more, setUnit, step, mult }
 }

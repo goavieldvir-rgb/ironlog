@@ -1307,7 +1307,7 @@ To change how Omes looks, open "Account" and pick "Phone", "Light" or "Dark" und
 
 Tap "Add food" to search for a food or brand, or scan a barcode, and add it to a meal such as Breakfast, Lunch, Dinner or a snack. The top of the page shows your protein first, then calories, against your daily targets. Your coach may set the targets. If your coach hasn't set them yet, tap "Set my targets" to set your own.
 
-"Week and month averages" shows your daily averages. Only finished days with food logged count. Tap the arrow under the macros there to also see fiber, sugar, saturated fat and sodium.
+"Week and month averages" shows your daily averages. Only finished days with food logged count. Tap the arrow under the macros there to also see fiber, sugar, saturated fat and sodium. A food's screen shows its fiber next to fat. Tap the macros there to also see sugar, saturated fat and sodium for the amount you chose.
 
 If your coach made you a meal plan, "Meal plan" shows the full day, meal by meal, with the options and alternatives. To log one, open the option under its meal on the Nutrition page, and tap Swap there to switch a food.
 
@@ -3606,7 +3606,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 
 הקישו "הוספת אוכל" כדי לחפש מזון או מותג, או לסרוק ברקוד, ולהוסיף אותו לארוחה כמו ארוחת בוקר, צהריים, ערב או חטיף. בראש הדף מוצג קודם החלבון שלכם ואחריו הקלוריות, מול היעדים היומיים. ייתכן שהמאמן קבע את היעדים. אם המאמן עוד לא קבע אותם, הקישו "הגדרת היעדים שלי" כדי להגדיר יעדים משלכם.
 
-"ממוצעים שבועיים וחודשיים" מציג את הממוצעים היומיים שלכם. רק ימים שהסתיימו ויש בהם אוכל מתועד נספרים. הקישו על החץ מתחת לפחמימות ולשומן כדי לראות גם סיבים, סוכר, שומן רווי ונתרן.
+"ממוצעים שבועיים וחודשיים" מציג את הממוצעים היומיים שלכם. רק ימים שהסתיימו ויש בהם אוכל מתועד נספרים. הקישו על החץ מתחת לפחמימות ולשומן כדי לראות גם סיבים, סוכר, שומן רווי ונתרן. במסך של מזון הסיבים מופיעים ליד השומן. הקישו שם על הערכים כדי לראות גם סוכר, שומן רווי ונתרן לכמות שבחרתם.
 
 אם המאמן בנה לכם תפריט, "תפריט" מציג את היום המלא, ארוחה אחר ארוחה, עם האפשרויות והחלופות. כדי לתעד אפשרות, פתחו אותה תחת הארוחה בדף התזונה, ובכרטיס שלה אפשר להחליף מזון.
 
