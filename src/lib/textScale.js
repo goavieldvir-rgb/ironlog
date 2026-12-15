@@ -4,9 +4,9 @@
 // system for its body font and compare it with the normal 17px.
 //
 // --ts is only set on <html> when it is not 1, and removed again when it is.
-// For testing on any browser: localStorage['omes:ts'] = '1.3' forces a value.
-const MIN = 0.85
-const MAX = 1.3
+// For testing on any browser: localStorage['omes:ts'] = '1.2' forces a value.
+const MIN = 1
+const MAX = 1.2
 const clamp = (n) => Math.min(MAX, Math.max(MIN, n))
 
 function measure() {

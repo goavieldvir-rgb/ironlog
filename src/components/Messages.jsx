@@ -237,7 +237,7 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
       <div className="flex items-end gap-2">
         <textarea
           ref={areaRef}
-          enterKeyHint="send"
+          enterKeyHint="enter"
           value={text}
           rows={1}
           onChange={(e) => setText(e.target.value)}

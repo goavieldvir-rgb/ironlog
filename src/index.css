@@ -94,10 +94,12 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
     /* The phone's text-size setting as a number (1 = default), kept between
-       0.85 and 1.3. Chrome on Android 138+ reports it through
+       1 and 1.2 (never smaller than normal: small labels and tap areas
+       must not shrink; not above 1.2 because the whole layout grows with
+       it and names start to be cut). Chrome on Android 138+ reports it through
        env(preferred-text-scale); anywhere that doesn't know it, this is 1.
        On iPhone src/lib/textScale.js sets --ts on <html> itself. */
-    --ts: clamp(0.85, env(preferred-text-scale, 1), 1.3);
+    --ts: clamp(1, env(preferred-text-scale, 1), 1.2);
   }
   :root[data-theme='light'] {
     --accent-text: 201 34 0;
@@ -195,10 +197,10 @@
   html.kb-open .tabbar-fade {
     display: none;
   }
-  /* Five labels share the width of the bar, so these follow the text
-     size hardly at all (it stays 12px, and shrinks only to 11px) or "Nutrition" would be cut. */
+  /* Five labels share the width of the bar, so these do not follow the
+     text size or "Nutrition" would be cut. */
   .tabbar-item {
-    font-size: calc(12px * clamp(0.92, var(--ts, 1), 1));
+    font-size: 12px;
     line-height: calc(4 / 3);
   }
   /* Press feedback. The point is that a control answers the instant it's
