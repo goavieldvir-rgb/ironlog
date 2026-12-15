@@ -128,7 +128,7 @@ export function FeedbackProvider({ children }) {
           so it never covers a header button such as Finish. */}
       <div
         className="fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"
-        style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+        style={{ bottom: 'calc(6rem + var(--live-bar, 0px) + env(safe-area-inset-bottom, 0px))' }}
         role="status"
         aria-live="polite"
       >
@@ -159,7 +159,7 @@ export function FeedbackProvider({ children }) {
 
       <div
         className="fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4 pointer-events-none"
-        style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}
+        style={{ bottom: 'calc(5rem + var(--live-bar, 0px) + env(safe-area-inset-bottom, 0px))' }}
         role="alert"
       >
         {toasts.filter((x) => x.tone === 'error').map((x) => (

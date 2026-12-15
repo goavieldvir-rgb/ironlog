@@ -12,6 +12,7 @@ import { useScrollLock, resetLockedScroll } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
 import { useMessagesState } from '../lib/messages.js'
 import BrandLogo from './BrandLogo.jsx'
+import WorkoutBar, { useLiveWorkout } from './WorkoutBar.jsx'
 
 // data-tour keys the first-run walkthrough points at (phone tabs and desktop links).
 const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people' }
@@ -28,7 +29,7 @@ const links = [
 
 export default function Layout() {
   const { user, logout } = useAuth()
-  const { isAdmin, nutritionAllowed, actingAs, setActingAs, brand } = useAdmin()
+  const { isAdmin, nutritionAllowed, actingAs, setActingAs, brand, effectiveUid } = useAdmin()
   const logoMark = brand?.logo || brand?.logo_light ? <BrandLogo brand={brand} className="w-7 h-7 rounded-md object-cover" /> : null
   const { t, lang, setLang } = useLanguage()
   const { enabled: messagesOn, unread: unreadMessages } = useMessagesState()
@@ -130,6 +131,8 @@ export default function Layout() {
   ]
   const tabPaths = new Set(tabs.map((tab) => tab.to))
   const showTabs = !inWorkout
+  // A workout going on while another page is open (never on the workout itself).
+  const liveWorkout = useLiveWorkout(effectiveUid, !inWorkout)
 
   function toggleLang() {
     setLang(lang === 'en' ? 'he' : 'en')
@@ -378,13 +381,15 @@ export default function Layout() {
         )}
 
       <main
-        className={`flex-1 ${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto w-full px-5 md:px-4 pt-6 ${showTabs ? 'pb-[calc(env(safe-area-inset-bottom,0px)+7.5rem)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]'} md:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]`}
+        className={`flex-1 ${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto w-full px-5 md:px-4 pt-6 ${liveWorkout ? 'pb-[calc(env(safe-area-inset-bottom,0px)+11.5rem)] md:pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)]' : showTabs ? 'pb-[calc(env(safe-area-inset-bottom,0px)+7.5rem)] md:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]'}`}
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)' }}
       >
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>
       </main>
+
+      {liveWorkout && !open && <WorkoutBar live={liveWorkout} />}
 
       {showTabs && (
         <>

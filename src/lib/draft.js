@@ -13,6 +13,7 @@
 
 const PREFIX = 'ironlog:draft:'
 export const FREESTYLE_KEY = 'freestyle'
+export const DRAFTS_CHANGED = 'ironlog:drafts-changed'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 export const STALE_AFTER_DAYS = 3 // worth asking "finish or discard?"
@@ -83,6 +84,12 @@ export function clearDraft(uid, routineKey) {
     localStorage.removeItem(storageKey(uid, routineKey))
   } catch {
     // ignore
+  }
+  // The "workout in progress" bar listens, so it goes the moment its workout does.
+  try {
+    window.dispatchEvent(new Event(DRAFTS_CHANGED))
+  } catch {
+    // no window (tests)
   }
 }
 

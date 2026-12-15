@@ -42,12 +42,12 @@ const RESTORE_OVERTIME_MS = 15 * 60 * 1000
 // A rest running when the workout screen was left (another page, a tapped
 // notification, a reload): restored if it's still running or only recently
 // ended, so leaving during overtime doesn't make the timer vanish.
-function savedEnd() {
+export function savedEnd() {
   const n = Number(load(KEY_ENDS))
   return Number.isFinite(n) && n > Date.now() - RESTORE_OVERTIME_MS ? n : null
 }
 
-function beep() {
+export function beep() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
     const osc = ctx.createOscillator()
@@ -138,9 +138,14 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Leaving the workout mid-rest cancels the server's alert too.
+  // Leaving the workout screen mid-rest keeps the rest going: the bar that
+  // shows on other pages takes over, and the server's alert stays set. Only
+  // a rest that is no longer stored (skipped, paused, or the workout was
+  // finished or discarded) is cancelled.
   useEffect(
     () => () => {
+      const end = savedEnd()
+      if (end && end > Date.now()) return
       if (pushedRef.current) setRestPush(null)
       clearRestNotification()
     },

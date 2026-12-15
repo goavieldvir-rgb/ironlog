@@ -828,6 +828,10 @@ export const translations = {
       exerciseTip: 'The rest timer starts at this length after every set of this exercise. A routine can set its own rest for it, which wins. Leave on Default to use the timer\'s last picked length.',
       needsSetup: "Saving a rest time isn't available yet. Please try again later.",
     },
+    workoutBar: {
+      back: 'Workout in progress: {name}. Back to the workout',
+      inProgress: 'In progress',
+    },
     restTimer: {
       doneTitle: 'Rest over',
       autoStart: 'Auto-start rest',
@@ -3128,6 +3132,10 @@ You can also share a picture of a finished workout (from the recap screen, or th
       exerciseLabel: 'מנוחה בין סטים',
       exerciseTip: 'טיימר המנוחה יתחיל בזמן הזה אחרי כל סט של התרגיל. תוכנית יכולה לקבוע לו מנוחה משלה, והיא קודמת. השאירו על "מנוחה רגילה" כדי להשתמש בזמן האחרון שנבחר בטיימר.',
       needsSetup: 'שמירת זמן מנוחה עדיין לא זמינה. נסו שוב מאוחר יותר.',
+    },
+    workoutBar: {
+      back: 'אימון בתהליך: {name}. חזרה לאימון',
+      inProgress: 'בתהליך',
     },
     restTimer: {
       doneTitle: 'המנוחה נגמרה',

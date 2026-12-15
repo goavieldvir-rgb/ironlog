@@ -10,6 +10,8 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
 import { listDrafts, clearDraft } from '../lib/draft.js'
+import { clearSavedRest, savedEnd } from './RestTimer.jsx'
+import { setRestPush } from '../lib/push.js'
 import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
@@ -174,6 +176,11 @@ export default function Dashboard() {
     })
     if (!ok) return
     clearDraft(effectiveUid, routineKey)
+    // Its rest goes with it (and the alert set for when the rest ends).
+    if (drafts.length <= 1 && savedEnd()) {
+      clearSavedRest()
+      setRestPush(null)
+    }
     setDrafts((prev) => prev.filter((d) => d.routineKey !== routineKey))
   }
 

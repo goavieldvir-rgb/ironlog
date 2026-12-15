@@ -237,6 +237,26 @@
   .jump-pill {
     animation: pilldrop 260ms cubic-bezier(0.23, 1, 0.32, 1);
   }
+  /* The "workout in progress" bar rises into place above the tab bar; its
+     dot breathes slowly to say the workout is still running. */
+  @keyframes workoutbarin {
+    from {
+      transform: translateY(16px) scale(0.97);
+      opacity: 0;
+    }
+  }
+  .workout-bar {
+    animation: workoutbarin 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes livedot {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+  }
+  .live-dot {
+    animation: livedot 2.4s ease-in-out infinite;
+  }
   @keyframes jumpglow {
     0%,
     25% {
@@ -594,6 +614,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .workout-bar,
+    .live-dot,
     .skeleton,
     .skeleton-in,
     .press,
