@@ -549,11 +549,11 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
                 type="button"
                 aria-pressed={m.key === metric.key}
                 onClick={() => setMetricKey(m.key)}
-                className={`press hit shrink-0 rounded-full px-3 min-h-9 text-xs font-medium max-w-[180px] truncate ${
+                className={`press hit shrink-0 rounded-full px-3 min-h-9 text-xs font-medium max-w-[180px] ${
                   m.key === metric.key ? 'bg-accentsoft text-accent' : 'bg-surface2 text-chalkdim'
                 }`}
               >
-                {m.label}
+                <span className="block truncate">{m.label}</span>
               </button>
             ))}
           </div>

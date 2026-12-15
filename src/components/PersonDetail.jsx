@@ -520,7 +520,7 @@ export default function PersonDetail() {
           <div key={s.label} className="min-w-0 px-2 border-s border-line first:border-s-0">
             <div className="num text-[17px] leading-6 text-chalk font-semibold break-words">{s.value}</div>
             <div className="text-[11px] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
-            {s.sub && <div className="text-[11px] leading-4 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
+            {s.sub && <div className="text-[11px] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
           </div>
         ))}
       </div>

@@ -11,7 +11,7 @@
 // `canClose` (optional) can refuse the close, for a form with unsaved edits;
 // the sheet then springs back. Not active from the `sm` breakpoint up, where
 // sheets are centred dialogs.
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 const DISTANCE = 90 // px dragged down that closes
 const FLICK = 0.5 // px per ms that closes after a short drag
@@ -27,8 +27,21 @@ export function useSheetDrag(onClose, { canClose } = {}) {
   const cb = useRef({ onClose, canClose })
   cb.current = { onClose, canClose }
   const st = useRef(null)
+  const timers = useRef(new Set())
+  // A sheet that goes away mid-animation must not close a second time later.
+  useEffect(() => () => {
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current.clear()
+  }, [])
 
   return useMemo(() => {
+    const later = (fn, ms) => {
+      const id = window.setTimeout(() => {
+        timers.current.delete(id)
+        fn()
+      }, ms)
+      timers.current.add(id)
+    }
     const animate = (el, to, done) => {
       if (reduced()) {
         el.style.transition = 'none'
@@ -38,7 +51,7 @@ export function useSheetDrag(onClose, { canClose } = {}) {
       }
       el.style.transition = `transform ${MS}ms ${EASE}`
       el.style.transform = to
-      window.setTimeout(done || (() => {}), MS)
+      if (done) later(done, MS)
     }
     const reset = (el) => {
       if (!el.isConnected) return
@@ -66,15 +79,19 @@ export function useSheetDrag(onClose, { canClose } = {}) {
       s.lastT = e.timeStamp
       // Dragging up never lifts the sheet; a little resistance keeps it alive.
       s.dy = Math.max(0, y - s.y0)
+      // The opening animation would otherwise hold the sheet in place.
+      el.style.animation = 'none'
       el.style.transition = 'none'
       el.style.transform = `translateY(${s.dy}px)`
     }
-    const onTouchEnd = () => {
+    const onTouchEnd = (e) => {
       const s = st.current
       const el = panelRef.current
       if (!s || !el || s.closing) return
       const { onClose: close, canClose: can } = cb.current
-      if (s.dy > DISTANCE || (s.dy > 12 && s.v > FLICK)) {
+      // A touch the phone took away (a call, a system gesture) never closes.
+      const cancelled = e?.type === 'touchcancel'
+      if (!cancelled && (s.dy > DISTANCE || (s.dy > 12 && s.v > FLICK))) {
         if (can && !can()) {
           st.current = null
           reset(el)
@@ -82,12 +99,13 @@ export function useSheetDrag(onClose, { canClose } = {}) {
         }
         s.closing = true
         animate(el, 'translateY(100%)', () => {
-          close()
-          // If the sheet refused to go (a guard in onClose), bring it back.
-          window.setTimeout(() => {
+          // If the sheet refused to go (a guard in onClose) or closing
+          // failed, bring it back.
+          later(() => {
             st.current = null
             if (el.isConnected) reset(el)
           }, 60)
+          close()
         })
       } else {
         st.current = null

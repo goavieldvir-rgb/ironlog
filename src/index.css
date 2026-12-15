@@ -95,7 +95,7 @@
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   }
   :root[data-theme='light'] {
-    --accent-text: 211 35 0;
+    --accent-text: 201 34 0;
   }
   .theme-dark {
     --accent: var(--accent-d);
