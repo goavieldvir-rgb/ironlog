@@ -10,6 +10,10 @@ import { Button, Field } from './ui.jsx'
 import { toLocalISODate } from '../lib/dates.js'
 import { InfoTip } from './InfoTip.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import Tour, { useFirstTour } from './Tour.jsx'
 
 // 0 = Sunday ... 6 = Saturday — matches JS's native Date.getDay() and the
@@ -74,6 +78,10 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
     return sessions.filter((s) => s.date === weekDates[dow])
   }
   useScrollLock(openDay != null)
+  const panelRef = useRef(null)
+  const dialogProps = useDialog(openDay != null, () => backdropClose(), panelRef)
+  useBackToClose(openDay != null, () => backdropClose())
+  const drag = useSheetDrag(() => backdropClose(), { canClose: () => !(mode === 'edit' && dirtyDays.length > 0) })
 
   // The home screen can ask for a day's panel (the rest-day card's link).
   useEffect(() => {
@@ -226,10 +234,10 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
               aria-current={isToday ? 'date' : undefined}
               className="press flex flex-col items-center gap-2 min-h-11 py-1"
             >
-              <span className="text-xs leading-4 text-chalkdim/70">{t(`dashboard.dayShort${dow}`).charAt(0)}</span>
+              <span className="text-xs leading-4 text-chalkdim">{t(`dashboard.dayShort${dow}`).charAt(0)}</span>
               <span
                 className={`w-9 h-9 rounded-full flex items-center justify-center text-[15px] tabular-nums ${
-                  isToday ? 'bg-chalk text-ink font-semibold' : logged ? 'bg-surface2 text-chalk font-medium' : 'text-chalkdim/70 font-medium'
+                  isToday ? 'bg-chalk text-ink font-semibold' : logged ? 'bg-surface2 text-chalk font-medium' : 'text-chalkdim font-medium'
                 }`}
               >
                 {dateNum}
@@ -245,9 +253,17 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
       {/* Rendered at the top level of the page so nothing it sits inside
           (a card, a pressed row) can shift or clip the panel. */}
       {openDay != null && createPortal(
-        <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={backdropClose}>
-          <div className="card p-6 w-full max-w-sm max-h-[85dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))' }} onClick={backdropClose}>
+          <div
+            ref={(el) => { panelRef.current = el; drag.panelRef.current = el }}
+            {...dialogProps}
+            aria-label={t(`dashboard.day${openDay}`)}
+            className="card p-6 pt-0 sm:pt-6 w-full max-w-none sm:max-w-sm max-h-[85dvh] overflow-y-auto rounded-t-[28px] rounded-b-none sm:rounded-[20px] outline-none"
+            style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <SheetGrabber drag={drag} className="-mx-6" />
+            <div className="flex items-center justify-between gap-2 mb-4" {...drag.handleProps}>
               <h2 className="text-xl inline-flex items-center gap-2">
                 {t(`dashboard.day${openDay}`)}
                 {isTodayOpen && <span className="eyebrow">{t('dashboard.today')}</span>}

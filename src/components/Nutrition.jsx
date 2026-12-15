@@ -519,7 +519,7 @@ function Diary() {
           {actingAs && <div className="eyebrow mb-1"><bdi>{actingAs.name || actingAs.email}</bdi></div>}
           <h1 className="text-[30px] leading-9 font-semibold truncate">{dayLabel}</h1>
           <p className="text-chalkdim text-[15px] flex items-center flex-wrap gap-x-2">
-            <label className="relative inline-flex items-center gap-1 min-h-[32px] whitespace-nowrap cursor-pointer hover:text-chalk">
+            <label className="hit relative inline-flex items-center gap-1 min-h-[32px] whitespace-nowrap cursor-pointer hover:text-chalk">
               <bdi>{dateLine}</bdi>
               <CalendarDays size={15} aria-hidden="true" />
               {/* The native date picker, laid over the date so a tap opens it. */}

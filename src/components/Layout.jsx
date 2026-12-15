@@ -10,6 +10,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock, resetLockedScroll } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { useMessagesState } from '../lib/messages.js'
 import BrandLogo from './BrandLogo.jsx'
 
@@ -58,6 +59,7 @@ export default function Layout() {
   }, [location.pathname])
   const sheetRef = useRef(null)
   const dialogProps = useDialog(open, () => setOpen(false), sheetRef)
+  useBackToClose(open, () => setOpen(false))
 
   // Offline notice. The app needs the network for its data, so say why
   // things fail to load instead of leaving people guessing.

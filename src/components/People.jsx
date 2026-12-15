@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Settings, Users, UserPlus, Plus, Copy, Check, Share, Search, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Star, MoreHorizontal, BarChart3 } from 'lucide-react'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
@@ -16,6 +16,8 @@ import Tour, { useFirstTour, tourSeen, markTourSeen, COACH_NEW_TOUR } from './To
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useMessagesState, useMessagesAvailable } from '../lib/messages.js'
 import { translations } from '../i18n/translations.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { fetchRoster, fetchRecentPrs, rosterFlags, attentionScore, adherence, daysSince, recordInvite, fetchMyCoachLimit, fetchOwnerName, fetchPendingInvites, cancelInvite } from '../lib/coach.js'
 
 // The coach's roster: one list of trainees, grouped by who needs a word
@@ -336,19 +338,19 @@ export default function People() {
             />
           </label>
 
-          <div role="group" aria-label={t('roster.filtersAria')} className="flex gap-2 overflow-x-auto scrollbar-thin snap-x snap-mandatory -mx-5 px-5 scroll-ps-5 md:mx-0 md:px-0 md:scroll-ps-0 pb-1">
+          <div role="group" aria-label={t('roster.filtersAria')} className="flex gap-2 overflow-x-auto scrollbar-thin snap-x snap-mandatory -mx-5 px-5 scroll-ps-5 md:mx-0 md:px-0 md:scroll-ps-0 pb-1 pt-0.5 -mt-0.5">
             {chips.map(([key, label, n]) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={chipView === key}
                 onClick={() => setView(key)}
-                className={`press snap-start shrink-0 whitespace-nowrap rounded-full px-4 min-h-10 text-sm font-medium inline-flex items-center gap-1.5 ${
+                className={`press hit snap-start shrink-0 whitespace-nowrap rounded-full px-4 min-h-10 text-sm font-medium inline-flex items-center gap-1.5 ${
                   chipView === key ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'
                 }`}
               >
                 {label}
-                <span className="num opacity-70">{n}</span>
+                <span className="num">{n}</span>
               </button>
             ))}
             {/* Keeps the last chip clear of the screen edge when scrolled to the end. */}
@@ -767,7 +769,7 @@ function RosterRow({ p, today, t, messagesOn, onMore, removed, tourAnchor }) {
   const act = st.key ? ACTION_BY_FLAG[st.key] : null
   const first = (p.full_name || '').trim().split(/\s+/)[0]
   const draft = act ? t(`roster.draft.${act}`)(first) : ''
-  const btn = 'press shrink-0 inline-flex items-center justify-center rounded-full px-3 min-[380px]:px-4 min-h-10 text-sm font-semibold whitespace-nowrap'
+  const btn = 'press hit shrink-0 inline-flex items-center justify-center rounded-full px-3 min-[380px]:px-4 min-h-10 text-sm font-semibold whitespace-nowrap'
   return (
     <li data-tour={tourAnchor ? 'coach-trainee' : undefined} data-row={p.id} className="flex items-center gap-2 ps-3.5 pe-1.5">
       <Link to={`/people/${p.id}`} className="press-row flex items-center gap-2.5 min-[380px]:gap-3 min-w-0 flex-1 py-3 -ms-1 ps-1 rounded-[12px]">
@@ -795,7 +797,7 @@ function RosterRow({ p, today, t, messagesOn, onMore, removed, tourAnchor }) {
       )}
       {kind === 'onTrack' && <WeekBars counts={p.week_counts} planned={p.planned_per_week} className="h-7 shrink-0 me-1" />}
       {!removed && (
-        <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(name)} aria-haspopup="dialog" className="press shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
+        <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(name)} aria-haspopup="dialog" className="press hit shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
           <MoreHorizontal size={20} />
         </button>
       )}
@@ -817,7 +819,7 @@ function InviteRow({ invite, today, t, onResend, onMore }) {
       <button type="button" onClick={onResend} className="press shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold bg-surface2 text-chalk whitespace-nowrap">
         {t('roster.resend')}
       </button>
-      <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(invite.email)} aria-haspopup="dialog" className="press shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
+      <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(invite.email)} aria-haspopup="dialog" className="press hit shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">
         <MoreHorizontal size={20} />
       </button>
     </li>
@@ -838,11 +840,9 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   const { profile } = useAdmin()
   const [coachSettings] = useCoachSettings(profile?.id)
   const ownText = coachSettings?.settings.invite_text?.trim()
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
   const [name, setName] = useState('')
   const [email, setEmail] = useState(initialEmail)
   // Hebrew unless the coach switches it: the link opens the app in this language.
@@ -930,8 +930,8 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   const ready = email.trim() && (initialEmail || name.trim())
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t('people.inviteModalTitle')} className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
-      <div className="card p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
+      <div ref={dialogRef} {...dialogProps} aria-label={t('people.inviteModalTitle')} className="card p-6 w-full max-w-md outline-none" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-2xl mb-1">{t('people.inviteModalTitle')}</h2>
         <p className="text-chalkdim text-sm mb-4">{t('people.inviteModalSubtitle')}</p>
         {notice && (
@@ -1179,8 +1179,8 @@ function SidePanel({ trainees, prs, today, t }) {
           </h2>
           <ul className="divide-y divide-surface2">
             {checkins.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 text-sm py-2">
-                <Link to={`/people/${p.id}`} className="truncate hover:opacity-80">{p.full_name || p.email}</Link>
+              <li key={p.id} className="relative flex items-center justify-between gap-2 text-sm py-2 min-h-[45px]">
+                <Link to={`/people/${p.id}`} className="truncate hover:opacity-80 after:absolute after:inset-0">{p.full_name || p.email}</Link>
                 <span className={`num text-xs shrink-0 ${p.next_checkin <= today ? 'text-accent' : 'text-chalkdim'}`}>
                   {day(p.next_checkin + 'T00:00:00')}
                 </span>
@@ -1196,9 +1196,9 @@ function SidePanel({ trainees, prs, today, t }) {
           </h2>
           <ul className="divide-y divide-surface2">
             {prs.slice(0, 6).map((r, i) => (
-              <li key={i} className="py-2 min-w-0">
+              <li key={i} className="relative py-2 min-w-0 min-h-[45px]">
                 <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <Link to={`/people/${r.trainee_id}`} className="truncate hover:opacity-80">{nameOf[r.trainee_id] || '—'}</Link>
+                  <Link to={`/people/${r.trainee_id}`} className="truncate hover:opacity-80 after:absolute after:inset-0">{nameOf[r.trainee_id] || '—'}</Link>
                   <span className="num text-xs text-chalkdim shrink-0">{day(r.sent_at)}</span>
                 </div>
                 <p className="text-xs text-chalkdim truncate">{r.detail}</p>

@@ -16,6 +16,8 @@ import { InfoTip } from './InfoTip.jsx'
 import Tour, { useFirstTour } from './Tour.jsx'
 import { disambiguateLabels } from '../lib/disambiguate.js'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import RestSelect from './RestSelect.jsx'
 import { cleanRest, formatRest } from '../lib/rest.js'
 
@@ -151,6 +153,9 @@ export default function RoutineBuilder() {
   const [videoUrl, setVideoUrl] = useState('')
   const [videoSaving, setVideoSaving] = useState(false)
   useScrollLock(videoFor != null)
+  const videoDialogRef = useRef(null)
+  const videoDialogProps = useDialog(videoFor != null, () => setVideoFor(null), videoDialogRef)
+  useBackToClose(videoFor != null, () => setVideoFor(null))
 
   function openVideo(exerciseId) {
     const ex = exercises.find((e) => e.id === exerciseId)
@@ -509,7 +514,7 @@ export default function RoutineBuilder() {
 
       {videoFor && (
         <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={() => setVideoFor(null)}>
-          <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+          <div ref={videoDialogRef} {...videoDialogProps} aria-label={t('routines.videoTitle')} className="card p-6 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl mb-1">{t('routines.videoTitle')}</h2>
             <p className="text-chalkdim text-sm mb-4">{t('routines.videoBody')}</p>
             <Field label={t('exercises.videoLink')}>

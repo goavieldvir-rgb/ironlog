@@ -82,7 +82,8 @@ const liftTo = (rgb, min, bg = BG, dir = 1) => {
 //   to show.
 // - fg: text on an accent button, dark or white, whichever reads better.
 // - text: accent-colored words on the page (links, "Records"), shifted
-//   further to 4.5:1.
+//   further to 4.5:1 (5:1 in the light theme, so it also holds up on the
+//   accent-tinted pills and banners).
 // theme: 'dark' (the default, and what the share pictures use) or 'light'.
 export function accentTokens(color, theme = 'dark') {
   const light = theme === 'light'
@@ -90,7 +91,7 @@ export function accentTokens(color, theme = 'dark') {
   const base = light && color === 'mono' ? INK : toRgb(color)
   const accent = liftTo(base, 3, BGS[light ? 'light' : 'dark'], light ? -1 : 1)
   const fg = contrast(accent, INK) >= contrast(accent, WHITE) ? INK : WHITE
-  const text = liftTo(accent, 4.5, light ? LIGHT_PAGE : BG, light ? -1 : 1)
+  const text = liftTo(accent, light ? 5 : 4.5, light ? LIGHT_PAGE : BG, light ? -1 : 1)
   return { accent, fg, text }
 }
 export const hexOf = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()

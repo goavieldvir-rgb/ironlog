@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine } from 'recharts'
 import { Apple, GraduationCap, Undo2, UserX, UserCheck, User, Settings2, MessageSquare, MoreHorizontal, Pin, PinOff, Trash2, CheckCheck, Trophy, ChevronDown, Pencil, Plus, Check } from 'lucide-react'
@@ -54,6 +54,8 @@ import {
   useOwnerName,
 } from '../lib/coach.js'
 import { sessionTitle } from '../lib/names.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { ACCENT_FILL, CHALK, CHALKDIM, MUTED, SURFACE } from '../theme.js'
 
 function shortDate(lang, iso) {
@@ -495,7 +497,7 @@ export default function PersonDetail() {
         </div>
         {p.removed_at && <p className="text-irontext text-sm mt-1">{t('people.removedNotice')}</p>}
         {(goalText || checkinPart) ? (
-          <button type="button" onClick={() => setTab('settings')} className="press-row block w-full text-start text-chalkdim text-[13.5px] leading-5 mt-1 py-1 break-words">
+          <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[13.5px] leading-5 mt-1 py-1 break-words">
             {goalText && (
               <>
                 {t('person2.goalPrefix')}: <bdi>{goalText}</bdi>
@@ -518,7 +520,7 @@ export default function PersonDetail() {
           <div key={s.label} className="min-w-0 px-2 border-s border-line first:border-s-0">
             <div className="num text-[17px] leading-6 text-chalk font-semibold break-words">{s.value}</div>
             <div className="text-[11px] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
-            {s.sub && <div className="text-[10px] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
+            {s.sub && <div className="text-[11px] leading-4 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
           </div>
         ))}
       </div>
@@ -531,7 +533,7 @@ export default function PersonDetail() {
             role="tab"
             aria-selected={cur === key}
             onClick={() => setTab(key)}
-            className={`press flex-auto min-w-0 rounded-[12px] px-1.5 min-h-10 text-[13px] min-[400px]:text-sm font-medium whitespace-nowrap ${cur === key ? 'bg-chalk text-ink' : 'text-chalkdim'}`}
+            className={`press hit flex-auto min-w-0 rounded-[12px] px-1.5 min-h-10 text-[13px] min-[400px]:text-sm font-medium whitespace-nowrap ${cur === key ? 'bg-chalk text-ink' : 'text-chalkdim'}`}
           >
             {label}
           </button>
@@ -905,7 +907,7 @@ function PillButton({ primary, children, ...props }) {
     <button
       type="button"
       {...props}
-      className={`press shrink-0 rounded-full min-h-10 px-5 text-sm font-semibold ${primary ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'}`}
+      className={`press hit shrink-0 rounded-full min-h-10 px-5 text-sm font-semibold ${primary ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'}`}
     >
       {children}
     </button>
@@ -965,20 +967,15 @@ function GiveRoutine({ personId, t, onGiven }) {
 function GiveRoutineSheet({ uid, t, busyId, given, onClose, onPick }) {
   useScrollLock(true)
   const [routines, loading, refresh, loadError] = useCollection(uid, 'routines', 'created_at', 'desc')
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('person.giveRoutine')}
       className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4"
       onClick={onClose}
     >
-      <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} {...dialogProps} aria-label={t('person.giveRoutine')} className="card p-6 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-xl mb-1">{t('person.giveRoutine')}</h2>
         <p className="text-chalkdim text-sm mb-4">{t('person.giveRoutineHint')}</p>
         <div className="flex flex-col gap-1 max-h-72 overflow-y-auto">
@@ -1247,7 +1244,7 @@ function NotesCard({ traineeId, notes, t, lang, confirm, onChange, onError }) {
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base text-chalk">{t('person.notes')}</h2>
         {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className="press shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface2 text-chalk text-sm font-semibold min-h-10 px-4">
+          <button type="button" onClick={() => setAdding(true)} className="press hit shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface2 text-chalk text-sm font-semibold min-h-10 px-4">
             <Plus size={16} /> {t('person2.notesAdd')}
           </button>
         )}

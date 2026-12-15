@@ -583,11 +583,11 @@ function OnboardingChecklist({ steps, t }) {
           <Link
             key={i}
             to={s.to}
-            className={`flex items-center gap-3 py-3 ${s.done ? 'opacity-50' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
+            className={`flex items-center gap-3 py-3 ${s.done ? '' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
           >
             {s.done ? <Check size={18} className="text-chalkdim shrink-0" /> : <Circle size={18} className="text-chalkdim shrink-0" />}
             <div className="min-w-0">
-              <p className={s.done ? 'line-through' : ''}>{s.label}</p>
+              <p className={s.done ? 'line-through text-chalkdim' : ''}>{s.label}</p>
               <p className="text-chalkdim text-xs">{s.body}</p>
             </div>
             {!s.done && <Plus size={16} className="text-chalk ms-auto shrink-0" />}

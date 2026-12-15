@@ -152,7 +152,7 @@ export default function CoachTasks({ trainees, today, attentionOff }) {
       )}
 
       {!showAdd && (
-        <button type="button" onClick={() => setShowAdd(true)} className="press self-start text-sm text-chalkdim flex items-center gap-1.5 min-h-9">
+        <button type="button" onClick={() => setShowAdd(true)} className="press hit self-start text-sm text-chalkdim flex items-center gap-1.5 min-h-9">
           <Plus size={15} /> {t('tasks.addPlaceholder')}
         </button>
       )}

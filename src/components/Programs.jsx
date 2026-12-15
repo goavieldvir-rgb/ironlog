@@ -11,6 +11,9 @@ import { fetchRoster } from '../lib/coach.js'
 import { fmtDate } from '../lib/dates.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { Button, Card, Badge, CategoryTag, EmptyState, Field, LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
@@ -278,6 +281,8 @@ function Sheet({ label, onClose, children, footer, wide = false }) {
   useScrollLock(true)
   const ref = useRef(null)
   const dialogProps = useDialog(true, onClose, ref)
+  useBackToClose(true, onClose)
+  const drag = useSheetDrag(onClose)
   return createPortal(
     <div
       className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center sm:p-4"
@@ -285,15 +290,16 @@ function Sheet({ label, onClose, children, footer, wide = false }) {
       onClick={onClose}
     >
       <div
-        ref={ref}
+        ref={(el) => { ref.current = el; drag.panelRef.current = el }}
         {...dialogProps}
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`card w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} max-h-[92dvh] flex flex-col rounded-b-none sm:rounded-b-[inherit]`}
+        className={`card w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} max-h-[92dvh] flex flex-col rounded-t-[28px] sm:rounded-t-[20px] rounded-b-none sm:rounded-b-[inherit]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3">
+        <SheetGrabber drag={drag} />
+        <div className="flex items-center justify-between gap-2 px-5 pt-1 sm:pt-5 pb-3" {...drag.handleProps}>
           <h2 className="text-xl min-w-0 break-words">{label}</h2>
           <button type="button" onClick={onClose} aria-label={t('common.close')} className="hit text-chalkdim hover:text-chalk shrink-0">
             <X size={18} />

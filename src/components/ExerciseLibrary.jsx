@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Plus, Pencil, Trash2, Lock } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -12,6 +12,8 @@ import { Button, Card, CategoryTag, Badge, EmptyState, LoadError, Field } from '
 import ExercisePicker from './ExercisePicker.jsx'
 import { InfoTip } from './InfoTip.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { formatSeconds } from '../lib/timed.js'
 import RestSelect from './RestSelect.jsx'
 
@@ -294,7 +296,7 @@ export function Tabs({ tab, setTab }) {
           type="button"
           aria-pressed={tab === o.id}
           onClick={() => setTab(o.id)}
-          className={`px-3 min-h-[44px] rounded transition-colors ${
+          className={`px-3 min-w-11 min-h-[44px] rounded transition-colors ${
             tab === o.id ? 'bg-ink text-chalk' : 'text-chalkdim'
           }`}
         >
@@ -317,10 +319,15 @@ export function ExerciseModal({ initial, onClose, onSave, hasHistory = false, on
   const { t, lang } = useLanguage()
   const { confirm, toast } = useFeedback()
   const [form, setForm] = useState({ ...emptyExerciseForm, ...initial })
+  const dialogRef = useRef(null)
   const [saving, setSaving] = useState(false)
   const [clipError, setClipError] = useState(false)
   // A stray backdrop tap must not throw away typed input.
   const dirty = JSON.stringify({ ...emptyExerciseForm, ...initial }) !== JSON.stringify(form)
+  // Escape and Back refuse like a tap outside does while typed input would be lost.
+  const tryClose = () => { if (!dirty) onClose() }
+  const dialogProps = useDialog(true, tryClose, dialogRef)
+  useBackToClose(true, tryClose)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -378,8 +385,8 @@ export function ExerciseModal({ initial, onClose, onSave, hasHistory = false, on
   const locked = hasHistory && !!initial.id
 
   return (
-    <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={() => { if (!dirty) onClose() }}>
-      <div className="card p-6 w-full max-w-md max-h-[85dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={tryClose}>
+      <div ref={dialogRef} {...dialogProps} aria-label={initial.id ? t('exercises.editExercise') : t('exercises.newExercise')} className="card p-6 w-full max-w-md max-h-[85dvh] overflow-y-auto outline-none" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-2xl mb-4">{initial.id ? t('exercises.editExercise') : t('exercises.newExercise')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Field label={t('exercises.name')}>

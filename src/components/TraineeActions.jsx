@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom'
 import { MessageSquare, Check, StickyNote, ListChecks, CalendarCheck, Target, UserRound, Star, X, RotateCw, Trash2, Bell } from 'lucide-react'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
@@ -36,6 +39,8 @@ export default function TraineeActions({
   useScrollLock(true)
   const ref = useRef(null)
   const dialogProps = useDialog(true, onClose, ref)
+  useBackToClose(true, onClose)
+  const drag = useSheetDrag(onClose)
   const [noting, setNoting] = useState(false)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -67,15 +72,15 @@ export default function TraineeActions({
       onClick={onClose}
     >
       <div
-        ref={ref}
+        ref={(el) => { ref.current = el; drag.panelRef.current = el }}
         {...dialogProps}
         aria-label={name}
-        className="card w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-b-none sm:rounded-b-[inherit] px-4 pt-2 animate-sheet motion-reduce:animate-none"
+        className="card w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[28px] sm:rounded-t-[20px] rounded-b-none sm:rounded-b-[inherit] px-4 pt-0 sm:pt-2 animate-sheet motion-reduce:animate-none"
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-chalkdim/40 sm:hidden" aria-hidden="true" />
-        <div className="flex items-center gap-3 pb-3">
+        <SheetGrabber drag={drag} />
+        <div className="flex items-center gap-3 pb-3" {...drag.handleProps}>
           {lead}
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-semibold leading-tight break-words">{name}</h2>

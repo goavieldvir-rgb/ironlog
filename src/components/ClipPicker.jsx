@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search, X, Ban, Sparkles } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -6,6 +6,8 @@ import { useScrollLock } from '../lib/scrollLock.js'
 import { CLIP_SLUGS, NO_CLIP, autoClipFor, clipLabel, exerciseClipFor, suggestClipsFor } from '../lib/exerciseClips.js'
 import { useGlobalExercises } from '../lib/db.js'
 import ExerciseThumb from './ExerciseThumb.jsx'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 
 // "Demo clip" in the exercise editor: shows the clip this exercise will get
 // (tap the picture to play it) and lets the coach pick another one, or none.
@@ -53,16 +55,9 @@ function ClipPickerModal({ value, auto, onPick, onClose, required = false }) {
   const { t } = useLanguage()
   useScrollLock(true)
   const [q, setQ] = useState('')
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  const ref = useRef(null)
+  const dialogProps = useDialog(true, onClose, ref)
+  useBackToClose(true, onClose)
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().replace(/-/g, ' ').split(/\s+/).filter(Boolean)
@@ -77,11 +72,8 @@ function ClipPickerModal({ value, auto, onPick, onClose, required = false }) {
       className="fixed inset-0 z-40 bg-veil/80 backdrop-blur-sm flex items-center justify-center p-4"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('clips.choose')}
     >
-      <div className="card p-4 w-full max-w-lg max-h-full flex flex-col gap-3 animate-sheet" onClick={(e) => e.stopPropagation()}>
+      <div ref={ref} {...dialogProps} aria-label={t('clips.choose')} className="card p-4 w-full max-w-lg max-h-full flex flex-col gap-3 animate-sheet outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{t('clips.choose')}</h2>
           <button

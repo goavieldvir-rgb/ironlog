@@ -19,6 +19,9 @@ import { WorkoutSkeleton } from './Skeletons.jsx'
 import { Skeleton, SkeletonGroup } from './Loading.jsx'
 import SessionEntryCard from './SessionEntryCard.jsx'
 import ExercisePicker, { useDialog } from './ExercisePicker.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import ExerciseSelect from './ExerciseSelect.jsx'
 import { ExerciseModal, emptyExerciseForm } from './ExerciseLibrary.jsx'
 import RestTimer, { clearSavedRest } from './RestTimer.jsx'
@@ -106,6 +109,7 @@ const STALE_DRAFT_MS = 12 * 60 * 60 * 1000
 function ModalShell({ onClose, label, sheet, children }) {
   const ref = useRef(null)
   useDialog(ref, onClose)
+  useBackToClose(true, onClose)
   useScrollLock(true)
   return (
     <div
@@ -127,6 +131,7 @@ function ModalShell({ onClose, label, sheet, children }) {
 // most-used exercises first, then everything else that matches.
 function AddExerciseSheet({ options, recentIds, onPick, onBrowse, onClose, t }) {
   const titleId = useId()
+  const drag = useSheetDrag(onClose)
   const [q, setQ] = useState('')
   const inputRef = useRef(null)
   // Explicit, because the sheet's focus handling runs after this and would
@@ -152,11 +157,13 @@ function AddExerciseSheet({ options, recentIds, onPick, onBrowse, onClose, t }) 
   return (
     <ModalShell onClose={onClose} label={titleId} sheet>
       <div
-        className="card w-full max-w-lg max-h-[85dvh] flex flex-col rounded-b-none px-4 pt-4"
+        ref={drag.panelRef}
+        className="card w-full max-w-lg max-h-[85dvh] flex flex-col rounded-t-[28px] sm:rounded-t-[20px] rounded-b-none px-4 pt-0 sm:pt-4"
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <SheetGrabber drag={drag} className="-mx-4" />
+        <div className="flex items-center justify-between gap-2 mb-3" {...drag.handleProps}>
           <h2 id={titleId} className="text-xl">{t('workout.addExercise')}</h2>
           <button type="button" onClick={onClose} aria-label={t('common.close')} title={t('common.close')} className="press w-11 h-11 -me-2 flex items-center justify-center text-chalkdim hover:text-chalk">
             <X size={20} />

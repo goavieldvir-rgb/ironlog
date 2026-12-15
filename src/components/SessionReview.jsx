@@ -11,6 +11,9 @@ import { Badge, Button, LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
 import CardioTotals from './CardioTotals.jsx'
 import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { formatSet, isEarlier, prSets } from './SessionDetail.jsx'
 
 // How many sets of this workout broke a record, by the same rule as the
@@ -40,6 +43,8 @@ export default function SessionReview({
   const { t, lang } = useLanguage()
   const ref = useRef(null)
   const dialogProps = useDialog(true, onClose, ref)
+  useBackToClose(true, onClose)
+  const drag = useSheetDrag(onClose)
   useScrollLock(true)
   const [busy, setBusy] = useState(false)
 
@@ -70,13 +75,14 @@ export default function SessionReview({
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-veil/80 backdrop-blur-sm" onClick={onClose}>
       <div
-        ref={ref}
+        ref={(el) => { ref.current = el; drag.panelRef.current = el }}
         {...dialogProps}
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-[24px] sm:rounded-[24px] bg-ink border border-line shadow-pop outline-none"
+        className="relative w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-[28px] sm:rounded-[24px] bg-ink border border-line shadow-pop outline-none"
       >
-        <div className="flex items-start gap-3 px-5 pt-5 pb-3">
+        <SheetGrabber drag={drag} />
+        <div className="flex items-start gap-3 px-5 pt-1 sm:pt-5 pb-3" {...drag.handleProps}>
           <div className="min-w-0 flex-1">
             <h2 className="text-[22px] leading-7 break-words">{title}</h2>
             <p className="text-chalkdim text-[13px] mt-0.5 num">{meta.join(' · ')}</p>

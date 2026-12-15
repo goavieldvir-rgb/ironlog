@@ -28,7 +28,9 @@ export function useDialog(open, onClose, ref) {
     const node = ref.current
     const items = () => (node ? [...node.querySelectorAll(SELECTOR)].filter((el) => el.offsetParent !== null || el === document.activeElement) : [])
     if (node && !node.contains(document.activeElement)) {
-      const first = node.querySelector('[data-autofocus]') || items()[0] || node
+      let first = node.querySelector('[data-autofocus]') || items()[0] || node
+      // On a touch screen a text field taking focus pops the keyboard: the dialog itself gets it instead.
+      if (first !== node && !first.hasAttribute('data-autofocus') && first.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea') && window.matchMedia?.('(pointer: coarse)').matches) first = node
       first.focus({ preventScroll: true })
     }
     const onKey = (e) => {

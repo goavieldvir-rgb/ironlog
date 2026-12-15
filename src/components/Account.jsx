@@ -337,10 +337,10 @@ export default function Account({ removed = false }) {
           <span />
         ) : (
           <span className="flex flex-wrap gap-x-5 gap-y-1">
-            <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-10">
+            <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-11">
               {t('privacy.link')}
             </Link>
-            <Link to="/delete-account" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-10">
+            <Link to="/delete-account" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-11">
               {t('deleteInfo.link')}
             </Link>
           </span>
