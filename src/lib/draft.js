@@ -129,6 +129,8 @@ export function clearAllDrafts() {
       if (key && key.startsWith(PREFIX)) keys.push(key)
     }
     keys.forEach((key) => localStorage.removeItem(key))
+    // A rest that was counting down belongs to those workouts.
+    localStorage.removeItem('ironlog:restEndsAt')
   } catch {
     // private mode: nothing was stored
   }

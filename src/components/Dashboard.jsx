@@ -176,8 +176,9 @@ export default function Dashboard() {
     })
     if (!ok) return
     clearDraft(effectiveUid, routineKey)
-    // Its rest goes with it (and the alert set for when the rest ends).
-    if (drafts.length <= 1 && savedEnd()) {
+    // The workout touched last is the one a running rest belongs to: the rest
+    // goes with it (and the alert set for when it ends).
+    if (drafts[0]?.routineKey === routineKey && savedEnd()) {
       clearSavedRest()
       setRestPush(null)
     }

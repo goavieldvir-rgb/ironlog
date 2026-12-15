@@ -389,7 +389,9 @@ export default function Layout() {
         </Suspense>
       </main>
 
-      {liveWorkout && !open && <WorkoutBar live={liveWorkout} />}
+      {/* Stays mounted under the More menu (which covers it), so a rest that
+          ends meanwhile still sounds. */}
+      {liveWorkout && <WorkoutBar live={liveWorkout} />}
 
       {showTabs && (
         <>

@@ -311,6 +311,9 @@ export default function WorkoutSession() {
   const [pausedMs, setPausedMs] = useState(0)
   // When something was last logged or changed here.
   const lastActiveRef = useRef(null)
+  // Goes up while the workout screen is on screen, so the draft's "last
+  // active" time keeps up even when nothing is typed.
+  const [beat, setBeat] = useState(0)
   // This restore runs again when the exercise list arrives. The pause is
   // taken from the draft only the first time, or a later run would put back
   // the stored value over one that was just worked out and not saved yet.
@@ -500,12 +503,23 @@ export default function WorkoutSession() {
       ...(gymChoice !== undefined ? { gymId: gymChoice } : {}),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, date, notes, ready, saved, startedAt, pausedMs, gymChoice, sessionId])
+  }, [entries, date, notes, ready, saved, startedAt, pausedMs, gymChoice, sessionId, beat])
 
   // Ticks the elapsed-time display. Once a minute is plenty for a workout.
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30000)
-    return () => clearInterval(id)
+    // The workout screen on screen is the workout going on, whether or not
+    // anything is typed (a long run, a long set): each tick counts as
+    // activity. Away from it, or with the phone locked, nothing ticks.
+    const tick = () => {
+      setNow(Date.now())
+      if (document.visibilityState === 'visible') setBeat((n) => n + 1)
+    }
+    const id = setInterval(tick, 30000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [])
 
   // iOS often reopens the PWA at the top of the page (or reloads it) after
@@ -1143,6 +1157,7 @@ export default function WorkoutSession() {
                   // Time since now, so a long-abandoned start doesn't skew the duration.
                   setStartedAt(Date.now())
                   setPausedMs(0)
+                  lastActiveRef.current = Date.now()
                   setStaleSince(null)
                 }}
                 className="press min-h-[44px] px-3 font-semibold text-accent"
