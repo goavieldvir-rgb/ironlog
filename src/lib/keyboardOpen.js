@@ -23,7 +23,10 @@ export function startKeyboardOpen() {
   let wide = window.innerWidth > window.innerHeight
   const typing = () => {
     const el = document.activeElement
-    return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+    if (!el) return false
+    if (el.isContentEditable || el.tagName === 'TEXTAREA') return true
+    // Only fields that bring up a keyboard: not a tick box, slider or picker.
+    return el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|image|range|color|file|date|time|datetime-local|month|week)$/.test(el.type)
   }
   const check = () => {
     const isWide = window.innerWidth > window.innerHeight
