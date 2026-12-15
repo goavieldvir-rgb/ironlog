@@ -54,7 +54,7 @@ export default function Reports() {
   const who = (name) => name || t('reports.unknown')
   return (
     <div className="flex flex-col gap-4 max-w-2xl">
-      <Link to="/people" className="text-chalkdim text-xs hover:text-chalk w-fit inline-flex items-center min-h-[44px]">
+      <Link to="/people" data-page-back className="text-chalkdim text-xs hover:text-chalk w-fit inline-flex items-center min-h-[44px]">
         {t('reports.back')}
       </Link>
       <div>

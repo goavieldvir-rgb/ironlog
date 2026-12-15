@@ -94,7 +94,7 @@ export function Track({ value, max, size = 'md', tone = 'fat' }) {
   return (
     <div className={`${h} rounded-full bg-track overflow-hidden`} aria-hidden="true">
       <div
-        className={`${(TONE[tone] || TONE.fat).bar} h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none`}
+        className={`${(TONE[tone] || TONE.fat).bar} h-full rounded-full transition-[width] duration-slow ease-[var(--ease-out)] motion-reduce:transition-none`}
         style={{ width: `${pct}%` }}
       />
     </div>

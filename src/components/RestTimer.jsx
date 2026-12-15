@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Play, Pause, RotateCcw, Bell, BellOff, Timer } from 'lucide-react'
 import { InfoTip } from './InfoTip.jsx'
+import { vibrate } from '../lib/haptics.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { clearRestNotification, isIOS, setRestPush, showRestNotification, swRegistration } from '../lib/push.js'
 
@@ -165,7 +166,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
       alertedRef.current = true
       setFinished(true)
       beep()
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200])
+      vibrate([200, 100, 200])
       // Seen on screen already, or about to sound from the app's own
       // notification below, so the server's push would only repeat it.
       if (!away || (liveLockScreen && notifyOn)) pushRest(null)
@@ -347,7 +348,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
         aria-label={t('restTimer.rest')}
         aria-hidden={!active}
         inert={!active ? '' : undefined}
-        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[20px] bg-raised shadow-pop overflow-hidden transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+        className={`fixed inset-x-4 mx-auto max-w-[460px] z-20 rounded-[20px] bg-raised shadow-pop overflow-hidden transition-[transform,opacity] duration-base ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
           active ? 'translate-y-0 opacity-100' : 'translate-y-[calc(100%+64px)] opacity-0 pointer-events-none'
         }`}
         style={{

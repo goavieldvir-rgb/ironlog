@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GripVertical, Link2 } from 'lucide-react'
+import { tick as haptic } from '../lib/haptics.js'
 
 // Press and hold an exercise card, then drag, to change the order of the
 // workout.
@@ -23,7 +24,7 @@ const TOP_PAD = 76 // plus the phone's notch, see safeTop()
 const BOTTOM_PAD = 28
 const EDGE = 56 // how close to the top/bottom the finger scrolls a long list
 const ARM_MS = 110 // a tap or the start of a scroll never shows the press-in
-const SETTLE_MS = 240 // the dropped row gliding into its slot
+const SETTLE_MS = 220 // = --dur-base: the dropped row gliding into its slot
 const INTERACTIVE =
   'input,textarea,select,button,a,label,summary,video,[role="button"],[role="menu"],[role="menuitem"],[role="dialog"],[contenteditable="true"],[data-no-reorder]'
 
@@ -36,31 +37,6 @@ function bounds(count, top) {
   const a = top
   const b = window.innerHeight - BOTTOM_PAD - total
   return { lo: Math.min(a, b), hi: Math.max(a, b), scrolls: b < a, total }
-}
-
-// A short buzz, where the phone lets a web page make one. Android vibrates.
-// iPhones have no vibration for web pages; a hidden switch gives a tick on
-// some iOS versions (17.4 up to about 26.4) and does nothing on the rest, so
-// the feel there has to come from what is on the screen.
-let hapticLabel = null
-function haptic(ms) {
-  try {
-    if (navigator.vibrate) return void navigator.vibrate(ms)
-    if (!hapticLabel) {
-      hapticLabel = document.createElement('label')
-      hapticLabel.setAttribute('aria-hidden', 'true')
-      hapticLabel.style.display = 'none'
-      const input = document.createElement('input')
-      input.type = 'checkbox'
-      input.setAttribute('switch', '')
-      input.tabIndex = -1
-      hapticLabel.appendChild(input)
-      document.body.appendChild(hapticLabel)
-    }
-    hapticLabel.click()
-  } catch {
-    // No buzz is fine.
-  }
 }
 
 // The held row's top edge inside the list, and the slot it is over.

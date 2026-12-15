@@ -50,6 +50,7 @@ import { CoachLibraryView, CoachMealCard, CoachMealDone } from './nutrition/Coac
 import { ImportPlanView, MealPlanView } from './nutrition/MealPlan.jsx'
 import { ShareMealView } from './nutrition/ShareMeal.jsx'
 import SwipeRow from './nutrition/SwipeRow.jsx'
+import { haptics } from '../lib/haptics.js'
 
 // Nutrition diary. Scanner and sheets are overlays inside this page on
 // purpose: changing the URL hash while the camera is open makes iOS WebKit ask
@@ -254,6 +255,7 @@ function Diary() {
       // Rows for another day (copy to today) make that day's cache stale.
       for (const r of rows) if (r.date !== date) dayCache.delete(`${uid}|${r.date}`)
       showToast(message, inserted.map((r) => r.id))
+      haptics.tap()
       reload()
       return true
     } catch (err) {

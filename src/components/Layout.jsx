@@ -13,6 +13,7 @@ import { useDialog } from './Modal.jsx'
 import { useBackToClose } from '../lib/useBackToClose.js'
 import { useMessagesState } from '../lib/messages.js'
 import BrandLogo from './BrandLogo.jsx'
+import CompactTitle from './CompactTitle.jsx'
 
 // data-tour keys the first-run walkthrough points at (phone tabs and desktop links).
 const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people' }
@@ -57,6 +58,17 @@ export default function Layout() {
     setOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
+  const mainRef = useRef(null)
+  const statusRef = useRef(null)
+  // A quiet fade when the page itself changes (the path), not when a sheet
+  // opens (the path is untouched), a tab inside a page changes (query/state)
+  // or the app first opens (it has its own opening animation). The wrapper
+  // is keyed by the path, so each page starts fresh. Opacity only: a
+  // transform would make the page's fixed children (rest timer, floating
+  // buttons, sheets) position against the wrapper while it plays.
+  const firstPath = useRef(location.pathname)
+  const pageChanged = useRef(false)
+  if (firstPath.current !== location.pathname) pageChanged.current = true
   const sheetRef = useRef(null)
   const dialogProps = useDialog(open, () => setOpen(false), sheetRef)
   useBackToClose(open, () => setOpen(false))
@@ -140,14 +152,14 @@ export default function Layout() {
   return (
     <div className="min-h-dvh flex flex-col">
       {/* Always mounted so screen readers announce it when it fills in. */}
-      <div role="status" aria-live="polite">
+      <div ref={statusRef} role="status" aria-live="polite">
         {/* Offline notice, and finished workouts still waiting to sync. */}
         <PendingSync online={online} />
       </div>
       {/* On phones the brand bar is gone: navigation lives in the floating
           tab bar at the bottom, and each screen carries its own title. */}
       {actingAs && (
-        <div className="md:hidden sticky top-0 z-20 bg-surface text-chalk text-sm" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+        <div data-sticky-top className="md:hidden sticky top-0 z-20 bg-surface text-chalk text-sm" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
           <div className="px-4 py-1.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 min-w-0">
               <UserCheck size={15} className="shrink-0 text-chalkdim" />
@@ -379,13 +391,18 @@ export default function Layout() {
           document.body,
         )}
 
+      <CompactTitle mainRef={mainRef} statusRef={statusRef} disabled={inWorkout} stickKey={actingAs ? 1 : 0} />
+
       <main
+        ref={mainRef}
         className={`flex-1 ${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto w-full px-5 md:px-4 pt-6 ${showTabs ? 'pb-[calc(env(safe-area-inset-bottom,0px)+7.5rem)]' : 'pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]'} md:pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]`}
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)' }}
       >
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <div key={location.pathname} className={pageChanged.current ? 'page-in' : undefined}>
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
 
       {showTabs && (
@@ -408,7 +425,7 @@ export default function Layout() {
                 end={tab.end}
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
-                  `press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium transition-colors duration-150 ${
+                  `press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium transition-colors duration-fast ${
                     isActive ? 'bg-overlay/[0.08] text-chalk' : 'text-muted'
                   }`
                 }

@@ -8,7 +8,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 export default function CoachTabs() {
   const { t } = useLanguage()
   return (
-    <Link to="/people" className="press inline-flex items-center gap-1 min-h-11 -ms-1 pe-2 text-sm text-chalkdim hover:text-chalk w-fit">
+    <Link to="/people" data-page-back className="press inline-flex items-center gap-1 min-h-11 -ms-1 pe-2 text-sm text-chalkdim hover:text-chalk w-fit">
       <BackChevron size={16} /> {t('roster.title')}
     </Link>
   )

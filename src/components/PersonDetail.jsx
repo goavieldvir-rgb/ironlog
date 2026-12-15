@@ -468,7 +468,7 @@ export default function PersonDetail() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link to="/people" className="hit eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
+        <Link to="/people" data-page-back className="hit eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
           <BackChevron size={14} /> {t('roster.title')}
         </Link>
         <div className="flex items-center gap-3">
@@ -917,7 +917,7 @@ function PillButton({ primary, children, ...props }) {
 // Leads from a view that has no tab (messages, settings) back to the overview.
 function BackRow({ label, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="press self-start inline-flex items-center gap-1 min-h-[44px] -mb-2 text-sm text-chalkdim">
+    <button type="button" onClick={onClick} data-page-back className="press self-start inline-flex items-center gap-1 min-h-[44px] -mb-2 text-sm text-chalkdim">
       <BackChevron size={16} /> {label}
     </button>
   )

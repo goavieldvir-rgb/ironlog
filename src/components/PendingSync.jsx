@@ -20,13 +20,13 @@ export default function PendingSync({ online }) {
   if (!count && online) return null
   const bar = 'sticky top-0 z-30 bg-surface text-chalkdim text-xs px-4 py-2 border-b border-line'
   const pad = { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }
-  if (!count) return <div className={`${bar} text-center`} style={pad}>{t('layout.offline')}</div>
+  if (!count) return <div data-sticky-top className={`${bar} text-center`} style={pad}>{t('layout.offline')}</div>
   const Icon = online ? CloudUpload : CloudOff
   const label = online
     ? count === 1 ? t('sync.waitingOne') : t('sync.waitingMany', { n: count })
     : count === 1 ? t('sync.offlineOne') : t('sync.offlineMany', { n: count })
   return (
-    <div className={`${bar} flex items-center justify-center gap-2`} style={pad}>
+    <div data-sticky-top className={`${bar} flex items-center justify-center gap-2`} style={pad}>
       <Icon size={14} strokeWidth={2.25} className={`shrink-0 ${syncing ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true" />
       <span>{syncing ? t('sync.syncing') : label}</span>
       {online && !syncing && (

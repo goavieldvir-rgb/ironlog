@@ -64,7 +64,7 @@ export default function ErrorLogs() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/coach-settings" className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px]">
+      <Link to="/coach-settings" data-page-back className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px]">
         <BackChevron size={15} /> {t('coachSettings.title')}
       </Link>
 

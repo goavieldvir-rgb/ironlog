@@ -232,7 +232,7 @@ export default function Tour({ steps, onClose }) {
     else if (above >= EDGE) cardTop = above
     else cardTop = vh - (rect.top + rect.height) > rect.top ? vh - cardH - EDGE : EDGE
   }
-  const glide = reduce ? 'none' : 'top 320ms cubic-bezier(.2,.8,.2,1), left 320ms cubic-bezier(.2,.8,.2,1), width 320ms cubic-bezier(.2,.8,.2,1), height 320ms cubic-bezier(.2,.8,.2,1)'
+  const glide = reduce ? 'none' : 'top var(--dur-slow) cubic-bezier(.2,.8,.2,1), left var(--dur-slow) cubic-bezier(.2,.8,.2,1), width var(--dur-slow) cubic-bezier(.2,.8,.2,1), height var(--dur-slow) cubic-bezier(.2,.8,.2,1)'
   const radius = rect && rect.height < 90 ? 20 : 26
 
   return createPortal(
@@ -264,7 +264,7 @@ export default function Tour({ steps, onClose }) {
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
         className="outline-none absolute inset-x-4 mx-auto max-w-[380px] rounded-[22px] bg-surface2 p-5 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12),0_18px_48px_rgb(0_0_0/calc(0.55*var(--shadow-k)))]"
-        style={{ top: cardTop, transition: reduce ? 'none' : 'top 320ms cubic-bezier(.2,.8,.2,1)' }}
+        style={{ top: cardTop, transition: reduce ? 'none' : 'top var(--dur-slow) cubic-bezier(.2,.8,.2,1)' }}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="eyebrow !text-accent">{step.eyebrow}</div>
@@ -288,7 +288,7 @@ export default function Tour({ steps, onClose }) {
             {shown.map((_, n) => (
               <span
                 key={n}
-                className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? 'w-5 bg-accent' : 'w-1.5 bg-overlay/20'}`}
+                className={`h-1.5 rounded-full transition-all duration-slow ${n === i ? 'w-5 bg-accent' : 'w-1.5 bg-overlay/20'}`}
               />
             ))}
           </div>

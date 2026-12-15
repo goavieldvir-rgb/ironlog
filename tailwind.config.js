@@ -75,13 +75,21 @@ export default {
       letterSpacing: {
         widest2: '0',
       },
+      // The three motion speeds (--dur-* in index.css). DEFAULT is what a bare
+      // `transition-colors` uses; it was 150ms already.
+      transitionDuration: {
+        DEFAULT: 'var(--dur-fast)',
+        fast: 'var(--dur-fast)',
+        base: 'var(--dur-base)',
+        slow: 'var(--dur-slow)',
+      },
       keyframes: {
         sheet: { from: { transform: 'translateY(16px)', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
         toast: { from: { transform: 'translateY(-12px) scale(0.98)', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
       },
       animation: {
         sheet: 'sheet 500ms cubic-bezier(0.32, 0.72, 0, 1)',
-        toast: 'toast 260ms cubic-bezier(0.23, 1, 0.32, 1)',
+        toast: 'toast var(--dur-base) cubic-bezier(0.23, 1, 0.32, 1)',
       },
     },
   },
