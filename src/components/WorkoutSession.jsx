@@ -481,7 +481,7 @@ export default function WorkoutSession() {
     // must not bring the draft back for a session that's already logged.
     if (!ready || saved || entries.length === 0) return
     // Carrying on after the workout stood stopped: that time doesn't count.
-    const gap = idleGap(lastActiveRef.current)
+    const gap = idleGap(lastActiveRef.current, category)
     lastActiveRef.current = Date.now()
     if (gap) {
       // Saved by the run this state change brings.
@@ -641,10 +641,10 @@ export default function WorkoutSession() {
   const isLive = startedAt && date === todayISO()
   // The clock stops at the last thing logged once the workout has stood
   // untouched for a long while, so a workout left open doesn't run forever.
-  const elapsedMin = isLive ? Math.max(0, Math.round((clockNow(lastActiveRef.current, now) - startedAt - pausedMs) / 60000)) : null
+  const elapsedMin = isLive ? Math.max(0, Math.round((clockNow(lastActiveRef.current, category, now) - startedAt - pausedMs) / 60000)) : null
   function finalDuration() {
     if (!isLive) return null
-    const m = Math.round((clockNow(lastActiveRef.current) - startedAt - pausedMs) / 60000)
+    const m = Math.round((clockNow(lastActiveRef.current, category) - startedAt - pausedMs) / 60000)
     return m >= 1 && m <= MAX_ELAPSED_MIN ? m : null
   }
 
