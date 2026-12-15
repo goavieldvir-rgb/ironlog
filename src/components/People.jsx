@@ -330,6 +330,7 @@ export default function People() {
             <Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3.5 text-chalkdim pointer-events-none" />
             <input
               type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('roster.search')}
@@ -413,7 +414,7 @@ export default function People() {
 
           {/* On a desktop the to-do list and the side panel (check-ins coming up,
               the week's records) sit next to each other under the table. */}
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:[&>*:only-child]:col-span-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:[&>*:only-child]:col-span-2">
             {trainees.length > 0 && <CoachTasks trainees={trainees} today={today} attentionOff={offIds} />}
             <SidePanel trainees={trainees} prs={recentPrs} today={today} t={t} />
           </div>
@@ -691,7 +692,7 @@ function Kpi({ value, label, warn }) {
   return (
     <div className="px-2 text-center min-w-0">
       <div className={`num text-2xl lg:text-3xl leading-none ${warn ? 'text-accent' : 'text-chalk'}`}>{value}</div>
-      <div className="text-[11px] lg:text-xs text-chalkdim leading-tight mt-1.5">{label}</div>
+      <div className="text-[0.6875rem] lg:text-xs text-chalkdim leading-tight mt-1.5">{label}</div>
     </div>
   )
 }
@@ -730,7 +731,7 @@ export function FlagChips({ flags, t, wrap = false }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {flags.map((f) => (
-        <span key={f.key} className={`text-[11px] rounded-full px-2 py-0.5 font-medium ${wrap ? 'leading-snug' : 'whitespace-nowrap'} ${FLAG_TONES[f.tone]}`}>
+        <span key={f.key} className={`text-[0.6875rem] rounded-full px-2 py-0.5 font-medium ${wrap ? 'leading-snug' : 'whitespace-nowrap'} ${FLAG_TONES[f.tone]}`}>
           {t(`people.flag.${f.key}`)(f.n)}
         </span>
       ))}
@@ -749,12 +750,12 @@ function Ring({ pct }) {
   const c = 2 * Math.PI * r
   const low = pct < 60
   return (
-    <span className="relative w-11 h-11 shrink-0" dir="ltr" aria-hidden="true">
+    <span className="relative w-[44px] h-[44px] shrink-0" dir="ltr" aria-hidden="true">
       <svg width="44" height="44" className="-rotate-90">
         <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
         {pct > 0 && <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} className={low ? 'stroke-accent' : 'stroke-good'} />}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center num text-xs font-semibold">{pct}</span>
+      <span className="absolute inset-0 flex items-center justify-center num text-[length:12px] font-semibold">{pct}</span>
     </span>
   )
 }
@@ -782,7 +783,7 @@ function RosterRow({ p, today, t, messagesOn, onMore, removed, tourAnchor }) {
             {p.removed && <Badge>{t('people.removedBadge')}</Badge>}
             {p.unread > 0 && <UnreadBadge n={p.unread} t={t} />}
           </div>
-          <p className={`text-[13px] leading-snug mt-0.5 ${st.warn ? 'text-accent' : 'text-chalkdim'} num`}>{st.text}</p>
+          <p className={`text-[0.8125rem] leading-snug mt-0.5 ${st.warn ? 'text-accent' : 'text-chalkdim'} num`}>{st.text}</p>
         </div>
       </Link>
       {kind === 'needs' && act && (messagesOn ? (
@@ -814,7 +815,7 @@ function InviteRow({ invite, today, t, onResend, onMore }) {
       <Avatar name={invite.email} size="w-11 h-11" dashed />
       <div className="min-w-0 flex-1">
         <p className="font-medium leading-tight break-words" dir="ltr">{invite.email.split('@')[0]}<wbr />@{invite.email.split('@').slice(1).join('@')}</p>
-        <p className="text-[13px] leading-snug mt-0.5 text-chalkdim">{t('roster.invitedAgo')(days)}</p>
+        <p className="text-[0.8125rem] leading-snug mt-0.5 text-chalkdim">{t('roster.invitedAgo')(days)}</p>
       </div>
       <button type="button" onClick={onResend} className="press shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold bg-surface2 text-chalk whitespace-nowrap">
         {t('roster.resend')}
@@ -828,7 +829,7 @@ function InviteRow({ invite, today, t, onResend, onMore }) {
 
 function UnreadBadge({ n, t }) {
   return (
-    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[11px] rounded-full px-1.5 py-0.5 font-medium bg-accent text-onaccent num">
+    <span role="img" aria-label={t('messages.unreadLabel')(n)} title={t('messages.unreadLabel')(n)} className="shrink-0 inline-flex items-center gap-1 text-[0.6875rem] rounded-full px-1.5 py-0.5 font-medium bg-accent text-onaccent num">
       <MessageSquare size={11} aria-hidden="true" /> {n}
     </span>
   )
@@ -1171,7 +1172,7 @@ function SidePanel({ trainees, prs, today, t }) {
   if (checkins.length === 0 && prs.length === 0) return null
   return (
     <aside data-panel="">
-    <Card className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+    <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
       {checkins.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-base text-chalk inline-flex items-center gap-2">

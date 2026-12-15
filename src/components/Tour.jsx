@@ -271,16 +271,16 @@ export default function Tour({ steps, onClose }) {
           <button
             type="button"
             onClick={() => finish(false)}
-            className="press -mt-2 -me-2 inline-flex items-center gap-1 rounded-full px-3 min-h-9 text-[13px] text-chalkdim hover:text-chalk"
+            className="press -mt-2 -me-2 inline-flex items-center gap-1 rounded-full px-3 min-h-9 text-[0.8125rem] text-chalkdim hover:text-chalk"
           >
             {t('tour.skip')}
             <X size={14} aria-hidden="true" />
           </button>
         </div>
-        <h2 id="tour-title" className="text-[21px] leading-[26px] font-semibold tracking-[-0.01em] mt-1">
+        <h2 id="tour-title" className="text-[1.3125rem] leading-[1.625rem] font-semibold tracking-[-0.01em] mt-1">
           {step.title}
         </h2>
-        <p id="tour-body" className="text-[14px] leading-5 text-chalkdim mt-2">
+        <p id="tour-body" className="text-[0.875rem] leading-5 text-chalkdim mt-2">
           {step.body}
         </p>
         <div className="flex items-center justify-between gap-3 mt-5">
@@ -294,14 +294,14 @@ export default function Tour({ steps, onClose }) {
           </div>
           <div className="flex items-center gap-1">
             {i > 0 && (
-              <button type="button" onClick={back} className="press rounded-full px-4 min-h-11 text-[14px] text-chalkdim hover:text-chalk">
+              <button type="button" onClick={back} className="press rounded-full px-4 min-h-11 text-[0.875rem] text-chalkdim hover:text-chalk">
                 {t('tour.back')}
               </button>
             )}
             <button
               type="button"
               onClick={next}
-              className="press inline-flex items-center gap-1.5 rounded-full bg-accent text-onaccent font-semibold px-5 min-h-11 text-[15px] hover:bg-accent/90"
+              className="press inline-flex items-center gap-1.5 rounded-full bg-accent text-onaccent font-semibold px-5 min-h-11 text-[0.9375rem] hover:bg-accent/90"
             >
               {last ? t('tour.done') : t('tour.next')}
               {!last && <ForwardChevron size={16} aria-hidden="true" />}

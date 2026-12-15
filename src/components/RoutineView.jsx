@@ -51,7 +51,7 @@ export default function RoutineView() {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-[30px] leading-9 min-w-0 break-words">{routine.name}</h1>
+          <h1 className="text-[1.875rem] leading-9 min-w-0 break-words">{routine.name}</h1>
           <Link
             to={`/routines/${routine.id}/edit`}
             className="press shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-surface text-sm font-medium text-chalk"
@@ -59,7 +59,7 @@ export default function RoutineView() {
             <Pencil size={14} /> {t('common.edit')}
           </Link>
         </div>
-        <p className="text-chalkdim text-[13px]">
+        <p className="text-chalkdim text-[0.8125rem]">
           {t('routines.exerciseCount')(routine.exercises?.length || 0)} · {t('routines.viewOnly')}
         </p>
         <div className="mt-1">
@@ -109,7 +109,7 @@ export function RoutineExercises({ routine, nameOf, exerciseOf = () => null, t, 
             className={`flex flex-col gap-0.5 ${compact ? 'py-2 border-t border-overlay/[0.06] first:border-t-0' : 'px-4 py-3 border-t border-overlay/[0.06] first:border-t-0'}`}
           >
             <div className="flex items-center gap-3">
-              <span className="w-5 shrink-0 text-chalkdim text-[13px] tabular-nums">{i + 1}</span>
+              <span className="w-5 shrink-0 text-chalkdim text-[0.8125rem] tabular-nums">{i + 1}</span>
               <ExerciseThumb
                 size={compact ? 36 : 40}
                 chosen={exerciseOf(it)?.clip}
@@ -117,7 +117,7 @@ export function RoutineExercises({ routine, nameOf, exerciseOf = () => null, t, 
                 videoUrl={exerciseOf(it)?.video_url || it.videoUrl}
                 label={nameOf(it)}
               />
-              <span className={`flex-1 min-w-0 ${compact ? 'text-sm' : 'text-[15px]'} truncate`}>{nameOf(it)}</span>
+              <span className={`flex-1 min-w-0 ${compact ? 'text-sm' : 'text-[0.9375rem]'} truncate`}>{nameOf(it)}</span>
               <bdi dir="ltr" className="num shrink-0 text-sm text-chalkdim">
                 {itemTarget(routine, it, t)}
               </bdi>

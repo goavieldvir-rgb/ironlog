@@ -8,10 +8,14 @@ import { LanguageProvider } from './context/LanguageContext.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { FeedbackProvider } from './context/FeedbackContext.jsx'
 import { captureInstallPrompt } from './lib/install.js'
+import { startTextScale } from './lib/textScale.js'
+import { startKeyboardOpen } from './lib/keyboardOpen.js'
 import UpdateBanner from './components/UpdateBanner.jsx'
 import './index.css'
 
 captureInstallPrompt()
+startTextScale()
+startKeyboardOpen()
 
 // The worker also serves the app offline, so it is registered for everyone,
 // not only people who turned reminders on (same URL and scope as push.js).

@@ -237,6 +237,7 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
       <div className="flex items-end gap-2">
         <textarea
           ref={areaRef}
+          enterKeyHint="send"
           value={text}
           rows={1}
           onChange={(e) => setText(e.target.value)}
@@ -270,10 +271,10 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
 function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, onReport, t }) {
   return (
     <div className={`flex flex-col gap-0.5 ${own ? 'items-end' : 'items-start'}`}>
-      <div className={`max-w-[85%] rounded-[18px] px-3.5 py-2 text-[15px] leading-5 whitespace-pre-wrap break-words ${own ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'} ${failed ? 'opacity-60' : ''}`}>
+      <div className={`max-w-[85%] rounded-[18px] px-3.5 py-2 text-[0.9375rem] leading-5 whitespace-pre-wrap break-words ${own ? 'bg-accent text-onaccent' : 'bg-surface2 text-chalk'} ${failed ? 'opacity-60' : ''}`}>
         <bdi dir="auto">{body}</bdi>
       </div>
-      <div className="flex items-center gap-2 px-1 text-[11px] text-chalkdim">
+      <div className="flex items-center gap-2 px-1 text-[0.6875rem] text-chalkdim">
         <span className={failed ? 'text-accent' : ''}>
           <bdi>{meta}</bdi>
           {seen && <> · {t('messages.seen')}</>}
@@ -312,7 +313,7 @@ export default function Messages() {
     <div className="flex flex-col gap-4">
       <div>
         <div className="eyebrow mb-1">{t('messages.coach')}</div>
-        <h1 className="text-[30px] leading-9">{t('messages.title')}</h1>
+        <h1 className="text-[1.875rem] leading-9">{t('messages.title')}</h1>
       </div>
       <NotifyHint t={t} />
       <MessageThread traineeId={user.uid} viewerId={user.uid} side="trainee" listClass="min-h-[40dvh] max-h-[calc(100dvh-22rem)]" />
@@ -348,9 +349,9 @@ function NotifyHint({ t }) {
     <Link to="/notifications" className="press-row card !p-3.5 flex items-start gap-3">
       <BellRing size={18} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold leading-5">{t('messages.notifyTitle')}</span>
-        <span className="block text-[13px] text-chalkdim leading-5 mt-0.5">{t('messages.notifyBody')}</span>
-        <span className="block text-[13px] text-accent font-medium mt-1">{t('messages.notifyAction')}</span>
+        <span className="block text-[0.875rem] font-semibold leading-5">{t('messages.notifyTitle')}</span>
+        <span className="block text-[0.8125rem] text-chalkdim leading-5 mt-0.5">{t('messages.notifyBody')}</span>
+        <span className="block text-[0.8125rem] text-accent font-medium mt-1">{t('messages.notifyAction')}</span>
       </span>
     </Link>
   )

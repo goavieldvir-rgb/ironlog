@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 // an <a> is invalid HTML and breaks keyboard/screen-reader behavior.
 export function Button({ children, variant = 'primary', className = '', to, ...props }) {
   const base =
-    'inline-flex items-center justify-center gap-1.5 rounded-[14px] px-4 py-2 min-h-[44px] text-[15px] font-semibold transition-colors press disabled:opacity-40 disabled:pointer-events-none'
+    'inline-flex items-center justify-center gap-1.5 rounded-[14px] px-4 py-2 min-h-[44px] text-[0.9375rem] font-semibold transition-colors press disabled:opacity-40 disabled:pointer-events-none'
   const variants = {
     primary: 'bg-accent text-onaccent hover:bg-accent/90',
     save: 'bg-goodbtn text-onfill hover:bg-goodbtn/90',

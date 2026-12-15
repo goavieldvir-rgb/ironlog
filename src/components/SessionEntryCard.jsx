@@ -123,7 +123,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         aria-label={label}
         // Suggestions (placeholders) are lighter than typed values so a
         // number that is only a suggestion never reads as logged.
-        className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
+        className={`num text-center !px-0.5 min-w-0 w-full text-[1.0625rem] font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
           adorn ? '!pe-6' : ''
         } ${done ? '!bg-transparent' : ''}`}
       />
@@ -498,7 +498,7 @@ export default function SessionEntryCard({
     <OverflowMenu
       label={`${t('sessionCard.moreSetActions')} ${setLabels[j]}`}
       align="start"
-      triggerClassName={`hit press num text-[15px] leading-none font-medium min-h-[44px] w-7 inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] hover:text-chalk ${
+      triggerClassName={`hit press num text-[0.9375rem] leading-none font-medium min-h-[44px] w-7 inline-flex flex-col items-center justify-center gap-0.5 rounded-[10px] hover:text-chalk ${
         isWarmup(entry.sets[j]) ? 'text-muted2' : 'text-chalkdim'
       }`}
       trigger={
@@ -538,7 +538,7 @@ export default function SessionEntryCard({
         </Delayed>
       )
     }
-    if (!data) return <span className="text-[14px] text-chalkdim">—</span>
+    if (!data) return <span className="text-[0.875rem] text-chalkdim">—</span>
     const text = numbersText(data)
     return (
       <button
@@ -546,7 +546,7 @@ export default function SessionEntryCard({
         disabled={!!s.done}
         onClick={() => copyPrevious(j, data)}
         aria-label={`${t('sessionCard.copyPrevious')} ${text}`}
-        className="num h-11 min-w-0 w-full text-start text-[14px] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150 whitespace-nowrap overflow-hidden text-ellipsis"
+        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150 whitespace-nowrap overflow-hidden text-ellipsis"
       >
         <bdi dir="ltr">{text}</bdi>
       </button>
@@ -572,7 +572,7 @@ export default function SessionEntryCard({
     )
   }
 
-  const headLabel = 'text-[12px] leading-4 text-chalkdim'
+  const headLabel = 'text-[0.75rem] leading-4 text-chalkdim'
   // Timed sets give the seconds box the room, since it also holds the clock button.
   const cols = isTimed
     ? showRir
@@ -617,7 +617,7 @@ export default function SessionEntryCard({
         </span>
         <div className="min-w-0 flex-1 pt-1.5 px-0.5 flex flex-col gap-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-[17px] leading-[22px] font-semibold">{displayName}</h2>
+            <h2 className="text-[1.0625rem] leading-[1.375rem] font-semibold">{displayName}</h2>
             {weightPr != null && (
               <span
                 className="pr-pop inline-flex items-center gap-1 rounded-full bg-accentsoft text-accent px-2 h-[22px] text-xs font-semibold"
@@ -658,7 +658,7 @@ export default function SessionEntryCard({
               matchNames={[liveExercise?.name, entry.nameEn]}
               videoUrl={entry.videoUrl}
               chosenClip={liveExercise?.clip}
-              className="text-[13px] !text-chalkdim hover:!text-chalk"
+              className="text-[0.8125rem] !text-chalkdim hover:!text-chalk"
             />
             </span>
           </div>
@@ -666,12 +666,12 @@ export default function SessionEntryCard({
               label in primary text so it isn't mistaken for the lifter's own
               saved note beneath it. */}
           {entry.coachNote && (
-            <p className="text-[13px] leading-[18px] text-chalkdim">
+            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim">
               <span className="font-medium text-chalk">{t('workout.coachLabel')}</span> {entry.coachNote}
             </p>
           )}
           {(targetBody || (!isCardio && entry.restSeconds)) && (
-            <p className="num text-[13px] leading-[18px] text-chalkdim">
+            <p className="num text-[0.8125rem] leading-[1.125rem] text-chalkdim">
               {targetBody && (
                 <>
                   {t('workout.targetLine')} <bdi dir="ltr">{targetBody}</bdi>
@@ -687,13 +687,13 @@ export default function SessionEntryCard({
             </p>
           )}
           {previousFrom && (
-            <p className="text-[13px] leading-[18px] text-chalkdim">{t('gyms.previousFrom', { gym: previousFrom })}</p>
+            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim">{t('gyms.previousFrom', { gym: previousFrom })}</p>
           )}
           {/* The last note written on this exercise — "seat on 4", "left
               knee sore" — resurfaced the next time it comes up, which is
               when it's actually useful. */}
           {liveExercise?.last_note && (
-            <p className="text-[13px] leading-[18px] text-chalkdim">
+            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim">
               {liveExercise.last_note_date && (
                 <>
                   {fmtDate(lang, new Date(liveExercise.last_note_date + 'T00:00:00'), { day: 'numeric', month: 'short' })}
@@ -729,7 +729,7 @@ export default function SessionEntryCard({
       {/* Body weight counts as the base load; the weight column is only for
           what's added on top (dip belt, vest). */}
       {bwInfo && !bwInfo.loading && (bwInfo.value > 0 ? (
-        <p className="flex items-start gap-1.5 px-0.5 text-[13px] leading-[18px] text-chalkdim" data-testid="bw-line">
+        <p className="flex items-start gap-1.5 px-0.5 text-[0.8125rem] leading-[1.125rem] text-chalkdim" data-testid="bw-line">
           <Scale size={14} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
           <span>
             {t('sessionCard.bwBase')}{' '}
@@ -747,7 +747,7 @@ export default function SessionEntryCard({
           </span>
         </p>
       ) : onLogBodyWeight ? (
-        <form onSubmit={saveBodyWeight} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface2 px-3 py-2 text-[13px]" data-testid="bw-missing">
+        <form onSubmit={saveBodyWeight} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface2 px-3 py-2 text-[0.8125rem]" data-testid="bw-missing">
           <Scale size={14} className="shrink-0 text-accent" aria-hidden="true" />
           <span className="text-chalk flex-1 min-w-[180px]">{t('sessionCard.bwMissing')}</span>
           <span className="inline-flex items-center gap-1.5">
@@ -771,7 +771,7 @@ export default function SessionEntryCard({
 
       {showFillRow && (
         <div className="flex flex-wrap items-center gap-2 px-0.5" data-tour={tourAnchors ? 'ws-prev' : undefined}>
-          {hasChoice && <span className="hidden min-[560px]:inline text-[13px] text-chalkdim">{t('sessionCard.fillFrom')}</span>}
+          {hasChoice && <span className="hidden min-[560px]:inline text-[0.8125rem] text-chalkdim">{t('sessionCard.fillFrom')}</span>}
           {nextWeight != null && (
             <button
               type="button"
@@ -780,7 +780,7 @@ export default function SessionEntryCard({
                 flashFilled([firstOpenIdx])
               }}
               title={t('sessionCard.tryHeavierTitle', { weight: `${nextWeight} ${entry.unit}` })}
-              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[13px] font-semibold num"
+              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[0.8125rem] font-semibold num"
             >
               <ArrowUp size={13} />
               {t('sessionCard.tryHeavier')}{' '}
@@ -797,7 +797,7 @@ export default function SessionEntryCard({
               key={key}
               type="button"
               onClick={() => fillAll(data)}
-              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[13px] font-medium num"
+              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[0.8125rem] font-medium num"
             >
               {t(key)}{' '}
               <b className="text-chalk font-semibold">
@@ -870,7 +870,7 @@ export default function SessionEntryCard({
           const plan = canPlates && focusSet === j ? platesPerSide(wNow, entry.unit) : null
           const showStrip = focusSet === j && !isCardio && !entry.bodyweight && !done
           const chip =
-            'press inline-flex items-center justify-center h-11 min-w-[64px] px-3 rounded-full bg-surface2 text-chalk text-[14px] font-medium num select-none'
+            'press inline-flex items-center justify-center h-11 min-w-[64px] px-3 rounded-full bg-surface2 text-chalk text-[0.875rem] font-medium num select-none'
           const bumpW = (d) => onUpdateSet(j, { weight: String(Math.max(0, Math.round((wNow + d) * 100) / 100)) })
           // Warm-ups are muted cell by cell, not on the whole row: opacity
           // on the row also faded the set menu inside it and trapped it
@@ -916,7 +916,7 @@ export default function SessionEntryCard({
                   <bdi dir="ltr">+{weightStep}</bdi>
                 </button>
                 {plan && (
-                  <span className="num text-[13px] text-chalkdim" aria-live="polite">
+                  <span className="num text-[0.8125rem] text-chalkdim" aria-live="polite">
                     {t('sessionCard.plateEach')}{' '}
                     <bdi dir="ltr" className="text-chalk">
                       {plan.plates.length ? plan.plates.join(' + ') : '—'}
@@ -968,7 +968,7 @@ export default function SessionEntryCard({
             value={entry.notes || ''}
             onChange={(e) => onUpdateNote(e.target.value)}
             placeholder={t('sessionCard.notePlaceholder')}
-            className="text-sm"
+            className="text-base"
           />
         </div>
       )}

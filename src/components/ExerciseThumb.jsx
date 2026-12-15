@@ -272,7 +272,7 @@ export function ClipPlayer({ clip, name, onClose, deepDive = false, onDeepDive }
           <button
             type="button"
             onClick={onDeepDive}
-            className="self-center inline-flex items-center gap-1 min-h-[44px] px-2 text-[13px] text-chalkdim hover:text-chalk"
+            className="self-center inline-flex items-center gap-1 min-h-[44px] px-2 text-[0.8125rem] text-chalkdim hover:text-chalk"
           >
             {t('clips.deepDive')}
             <ChevronRight size={14} className="rtl:rotate-180" aria-hidden="true" />

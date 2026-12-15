@@ -217,8 +217,8 @@ export default function Login({ linkProblem }) {
               <MailCheck size={22} strokeWidth={1.75} />
             </span>
             <div className="flex flex-col gap-2">
-              <h1 className="text-[30px] leading-9">{t('login.confirmTitle')}</h1>
-              <p className="text-chalkdim text-[15px]">
+              <h1 className="text-[1.875rem] leading-9">{t('login.confirmTitle')}</h1>
+              <p className="text-chalkdim text-[0.9375rem]">
                 {t('login.confirmBody')} {email && <bdi className="text-chalk">{email}</bdi>}
               </p>
             </div>
@@ -242,8 +242,8 @@ export default function Login({ linkProblem }) {
               <MailCheck size={22} strokeWidth={1.75} />
             </span>
             <div className="flex flex-col gap-2">
-              <h1 className="text-[30px] leading-9">{t('login.confirmTitle')}</h1>
-              <p className="text-chalkdim text-[15px]">
+              <h1 className="text-[1.875rem] leading-9">{t('login.confirmTitle')}</h1>
+              <p className="text-chalkdim text-[0.9375rem]">
                 {t('login.resetSentTitle')} <bdi className="text-chalk">{email}</bdi>
               </p>
             </div>
@@ -252,8 +252,8 @@ export default function Login({ linkProblem }) {
         ) : (
           <>
             <header className="flex flex-col gap-2">
-              <h1 className="text-[30px] leading-9">{heading[0]}</h1>
-              <p className="text-chalkdim text-[15px]">{heading[1]}</p>
+              <h1 className="text-[1.875rem] leading-9">{heading[0]}</h1>
+              <p className="text-chalkdim text-[0.9375rem]">{heading[1]}</p>
             </header>
 
             {(mode === 'login' || mode === 'signup') && (
@@ -285,6 +285,7 @@ export default function Login({ linkProblem }) {
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t('login.namePlaceholder')}
                     autoComplete="name"
+                    enterKeyHint="next"
                     required
                   />
                 </Field>
@@ -298,6 +299,7 @@ export default function Login({ linkProblem }) {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
+                  enterKeyHint={mode === 'reset' ? 'done' : 'next'}
                   readOnly={mode === 'signup' && inviteEmailLocked}
                   className={mode === 'signup' && inviteEmailLocked ? 'opacity-70' : undefined}
                   required
@@ -316,6 +318,7 @@ export default function Login({ linkProblem }) {
                       autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                       minLength={mode === 'signup' ? 8 : undefined}
                       className="w-full pe-12"
+                      enterKeyHint="done"
                       required
                     />
                     <button

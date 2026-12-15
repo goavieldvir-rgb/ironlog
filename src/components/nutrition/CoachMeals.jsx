@@ -36,11 +36,11 @@ export function CoachMealCard({ m, onLog }) {
       <div className="flex items-start justify-between gap-3 px-4 pt-3">
         <div className="min-w-0">
           <div className="eyebrow">{t('nutrition.fromCoach')}</div>
-          <h3 dir="auto" className="text-[15px] leading-5 font-medium mt-0.5 text-start truncate">{m.name}</h3>
+          <h3 dir="auto" className="text-[0.9375rem] leading-5 font-medium mt-0.5 text-start truncate">{m.name}</h3>
         </div>
-        <div className="text-end shrink-0 text-[13px] text-chalkdim whitespace-nowrap">
+        <div className="text-end shrink-0 text-[0.8125rem] text-chalkdim whitespace-nowrap">
           <div>
-            <N mono className="text-chalk font-semibold text-[15px]">{fmt(tot.protein, 1)}</N> {g}
+            <N mono className="text-chalk font-semibold text-[0.9375rem]">{fmt(tot.protein, 1)}</N> {g}
           </div>
           <div>
             <N mono>{fmt(tot.kcal, 0)}</N> {t('nutrition.kcalUnit')}
@@ -54,7 +54,7 @@ export function CoachMealCard({ m, onLog }) {
           return (
             <li key={i} className="flex items-center justify-between gap-2 min-h-[40px]">
               <div className="min-w-0 flex-1">
-                <span dir="auto" className={`block truncate text-[13px] leading-[18px] text-start ${swapped ? 'text-chalk' : 'text-chalkdim'}`}>
+                <span dir="auto" className={`block truncate text-[0.8125rem] leading-[1.125rem] text-start ${swapped ? 'text-chalk' : 'text-chalkdim'}`}>
                   {logName(it, lang)}
                   {it.grams != null && (
                     <span className="text-chalkdim">
@@ -93,7 +93,7 @@ export function CoachMealCard({ m, onLog }) {
 export function CoachMealDone({ name }) {
   const { t } = useLanguage()
   return (
-    <p className="text-chalkdim text-[13px] flex items-center gap-1.5 -mt-1">
+    <p className="text-chalkdim text-[0.8125rem] flex items-center gap-1.5 -mt-1">
       <Check size={14} className="text-good shrink-0" aria-hidden="true" />
       <span className="truncate">
         {t('nutrition.coachMealLogged')} <bdi>{name}</bdi>
@@ -152,8 +152,8 @@ export function CoachLibraryView({ uid, meal, setMeal, onBack, onClose }) {
           return (
             <div key={m.id} className="card flex items-center gap-3 px-4 py-2 min-h-[64px]">
               <div className="min-w-0 flex-1">
-                <span dir="auto" className="block truncate text-[15px] font-medium text-start">{m.name}</span>
-                <span dir="auto" className="block truncate text-chalkdim text-[13px] text-start">{items.map((it) => logName(it, lang)).join(', ')}</span>
+                <span dir="auto" className="block truncate text-[0.9375rem] font-medium text-start">{m.name}</span>
+                <span dir="auto" className="block truncate text-chalkdim text-[0.8125rem] text-start">{items.map((it) => logName(it, lang)).join(', ')}</span>
                 <span className="block text-chalkdim text-xs">
                   {m.meal ? `${mealLabel(t, m.meal)} · ` : ''}
                   <N mono>{fmt(tot.protein, 1)}</N> {g} · <N mono>{fmt(tot.kcal, 0)}</N> {t('nutrition.kcalUnit')}

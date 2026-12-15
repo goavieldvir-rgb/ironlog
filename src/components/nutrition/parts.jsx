@@ -193,7 +193,7 @@ export function AmountControl({ value, unit, grams, onChange, onStep }) {
           onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
           onFocus={(e) => e.target.select()}
           style={{ width: `${Math.min(len, 6) + 1}ch` }}
-          className="num !bg-transparent !border-0 !border-b !border-transparent focus:!border-accent !rounded-none !px-0 !py-0 !min-h-[52px] text-center !text-[40px] leading-none"
+          className="num !bg-transparent !border-0 !border-b !border-transparent focus:!border-accent !rounded-none !px-0 !py-0 !min-h-[52px] text-center !text-[2.5rem] leading-none"
         />
         <button type="button" aria-label={t('nutrition.more')} onClick={() => onStep(1)} className={b}>
           <Plus size={20} />
@@ -257,7 +257,7 @@ export function MacroPanel({ macros, proteinTarget, dayProtein, compact = false,
         <div className={more ? 'shrink-0' : 'min-w-0'}>
           <ToneLabel plain>{t('nutrition.protein')}</ToneLabel>
           <div className="flex items-baseline gap-1 mt-0.5" data-macro="protein">
-            <N mono className={`text-chalk leading-none ${compact ? 'text-[28px]' : 'text-[34px]'}`}>{fmt(macros.protein, 1)}</N>
+            <N mono className={`text-chalk leading-none ${compact ? 'text-[1.75rem]' : 'text-[2.125rem]'}`}>{fmt(macros.protein, 1)}</N>
             <span className="text-chalkdim text-sm">{g}</span>
           </div>
         </div>
@@ -395,7 +395,7 @@ export function Stepper({ value, unit, onChange, onStep }) {
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
           style={{ width: `${len + 1.5}ch` }}
-          className="num !bg-transparent !border-0 !p-0 !min-h-0 text-center text-[22px] !rounded-none"
+          className="num !bg-transparent !border-0 !p-0 !min-h-0 text-center text-[1.375rem] !rounded-none"
         />
         {unit && (
           <span className="text-chalkdim text-sm truncate max-w-[45%]">
@@ -504,7 +504,7 @@ export function SheetHeader({ title, onBack, onClose, right }) {
           <Backward size={22} />
         </button>
       )}
-      <h2 className={`text-[17px] flex-1 min-w-0 truncate ${onBack ? '' : 'ps-2'}`}>{title}</h2>
+      <h2 className={`text-[1.0625rem] flex-1 min-w-0 truncate ${onBack ? '' : 'ps-2'}`}>{title}</h2>
       {right}
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('nutrition.close')} className="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface2 shrink-0">

@@ -361,7 +361,7 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
                     maxLength={30}
                     dir="ltr"
                     disabled={!r.on}
-                    className="flex-1 min-w-0 !text-sm"
+                    className="flex-1 min-w-0 !text-base"
                     aria-label={t('nutrition.mealNameEn')}
                   />
                   <input
@@ -371,7 +371,7 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
                     maxLength={30}
                     dir="rtl"
                     disabled={!r.on}
-                    className="flex-1 min-w-0 !text-sm"
+                    className="flex-1 min-w-0 !text-base"
                     aria-label={t('nutrition.mealNameHe')}
                   />
                 </div>
@@ -430,7 +430,7 @@ export function SaveMealView({ defaultName, count, coachSlot = '', onBack, onClo
             <label className="card flex items-start gap-3 p-4 cursor-pointer">
               <input type="checkbox" className="mt-1 shrink-0" checked={asCoach} onChange={(e) => setAsCoach(e.target.checked)} />
               <span className="min-w-0">
-                <span className="block text-[15px] font-medium">{t('nutrition.asCoachOption', { meal: coachSlot })}</span>
+                <span className="block text-[0.9375rem] font-medium">{t('nutrition.asCoachOption', { meal: coachSlot })}</span>
                 <span className="block text-chalkdim text-sm mt-0.5">{t('nutrition.asCoachOptionHint')}</span>
               </span>
             </label>
@@ -666,7 +666,7 @@ export function MyMealsView({ uid, date, meal, setMeal, onBack, onClose, onLog, 
                 ].map(([label, v, d = 1]) => (
                   <div key={label} className="py-2.5 min-w-0 px-1">
                     <dd className="text-lg"><N mono>{fmt(v, d)}</N></dd>
-                    <dt className="text-chalkdim text-[11px] truncate">{label}</dt>
+                    <dt className="text-chalkdim text-[0.6875rem] truncate">{label}</dt>
                   </div>
                 ))}
               </dl>

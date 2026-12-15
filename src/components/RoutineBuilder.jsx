@@ -468,7 +468,7 @@ export default function RoutineBuilder() {
                   onChange={(e) => updateItem(i, { coachNote: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                   maxLength={140}
-                  className="w-full text-sm resize-none overflow-hidden"
+                  className="w-full text-base resize-none overflow-hidden"
                   placeholder={t('routines.coachNotePlaceholder')}
                   aria-label={t('routines.coachNoteLabel')}
                 />

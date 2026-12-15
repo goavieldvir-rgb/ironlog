@@ -317,7 +317,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
   )
   const pct = overtime ? 100 : totalDuration > 0 ? Math.min(100, Math.max(0, (1 - secondsLeft / totalDuration) * 100)) : 0
 
-  const dockBtn = 'press h-11 min-w-[52px] rounded-xl text-chalk text-[15px] font-medium'
+  const dockBtn = 'press h-11 min-w-[52px] rounded-xl text-chalk text-[0.9375rem] font-medium'
   const smallBtn = 'press inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-chalkdim hover:text-chalk'
 
   return (
@@ -332,7 +332,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
           onClick={() => start()}
           title={t('restTimer.start')}
           aria-label={t('restTimer.start')}
-          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full bg-raised text-chalk text-[15px] font-medium shadow-float"
+          className="press fixed end-4 z-20 h-12 ps-3.5 pe-4 inline-flex items-center gap-2 rounded-full bg-raised text-chalk text-[0.9375rem] font-medium shadow-float"
           style={{
             bottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
           }}
@@ -398,7 +398,7 @@ const RestTimer = forwardRef(function RestTimer(_props, ref) {
               role="switch"
               aria-checked={auto}
               onClick={toggleAuto}
-              className="press inline-flex items-center gap-2 min-h-[44px] px-2 text-[13px] text-chalkdim"
+              className="press inline-flex items-center gap-2 min-h-[44px] px-2 text-[0.8125rem] text-chalkdim"
             >
               <span className={`relative inline-block h-5 w-9 rounded-full transition-colors ${auto ? 'bg-accent' : 'bg-overlay/15'}`}>
                 <span

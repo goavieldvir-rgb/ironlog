@@ -123,6 +123,7 @@ export default function ExerciseLibrary() {
       <div className="flex flex-wrap items-center gap-3 justify-between">
         <Tabs tab={tab} setTab={setTab} />
         <input
+          enterKeyHint="search"
           placeholder={t('exercises.searchPlaceholder')}
           value={q}
           onChange={(e) => setQ(e.target.value)}

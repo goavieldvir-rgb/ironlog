@@ -446,10 +446,10 @@ function PasswordCard() {
       ) : (
         <form onSubmit={save} className="flex flex-col gap-3">
           <Field label={t('resetPassword.newPassword')}>
-            <input type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+            <input type="password" dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" enterKeyHint="next" required />
           </Field>
           <Field label={t('resetPassword.confirmPassword')}>
-            <input type="password" dir="ltr" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" required />
+            <input type="password" dir="ltr" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" enterKeyHint="done" required />
           </Field>
           {error && <p className="text-irontext text-sm">{error}</p>}
           <div className="flex gap-2">

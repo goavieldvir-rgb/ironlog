@@ -181,7 +181,7 @@ export default function PhotoCompare({ photos }) {
   const angleLabel = t(`photos.angle.${current}`)
   function renderSelect(which, p, label, extra = '') {
     return byDate.length > 1 ? (
-      <select aria-label={label} value={p?.taken_on || ''} onChange={(e) => pick(which, e.target.value)} className={`w-full text-sm ${extra}`}>
+      <select aria-label={label} value={p?.taken_on || ''} onChange={(e) => pick(which, e.target.value)} className={`w-full text-base ${extra}`}>
         {byDate.map((x) => (
           <option key={x.taken_on} value={x.taken_on}>
             {fullDate(lang, x.taken_on)}

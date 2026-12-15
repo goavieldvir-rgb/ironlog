@@ -66,6 +66,7 @@ export default function ResetPassword() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
+                  enterKeyHint="next"
                   className="w-full pe-12"
                   required
                   autoFocus
@@ -87,6 +88,7 @@ export default function ResetPassword() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 autoComplete="new-password"
+                enterKeyHint="done"
                 dir="ltr"
                 required
               />

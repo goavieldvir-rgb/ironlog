@@ -113,6 +113,7 @@ export default function ExercisePicker({ existingNames, onAdd, onCreateCustom, o
           <div className="relative flex-1">
             <Search size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-chalkdim" />
             <input
+              enterKeyHint="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t('exercises.searchPlaceholder')}

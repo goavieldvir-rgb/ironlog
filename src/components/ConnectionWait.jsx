@@ -36,8 +36,8 @@ export default function ConnectionWait() {
           <Loader />
         </div>
         <div role="status" className="flex flex-col gap-4">
-          <h1 className="text-[22px] font-semibold text-chalk">{t('connection.title')}</h1>
-          <p className="text-[15px] leading-relaxed text-chalkdim">{t('connection.body')}</p>
+          <h1 className="text-[1.375rem] font-semibold text-chalk">{t('connection.title')}</h1>
+          <p className="text-[0.9375rem] leading-relaxed text-chalkdim">{t('connection.body')}</p>
         </div>
         <Button onClick={retry} disabled={trying} className="mt-2 w-full">
           {t('connection.retry')}
@@ -45,7 +45,7 @@ export default function ConnectionWait() {
         <button
           type="button"
           onClick={forgetSavedLogin}
-          className="min-h-[44px] text-[14px] text-chalkdim underline underline-offset-4"
+          className="min-h-[44px] text-[0.875rem] text-chalkdim underline underline-offset-4"
         >
           {t('connection.signIn')}
         </button>
