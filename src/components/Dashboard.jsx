@@ -10,6 +10,8 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
 import { listDrafts, clearDraft } from '../lib/draft.js'
+import { clearSavedRest, savedEnd } from './RestTimer.jsx'
+import { setRestPush } from '../lib/push.js'
 import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
@@ -174,6 +176,12 @@ export default function Dashboard() {
     })
     if (!ok) return
     clearDraft(effectiveUid, routineKey)
+    // The workout touched last is the one a running rest belongs to: the rest
+    // goes with it (and the alert set for when it ends).
+    if (drafts[0]?.routineKey === routineKey && savedEnd()) {
+      clearSavedRest()
+      setRestPush(null)
+    }
     setDrafts((prev) => prev.filter((d) => d.routineKey !== routineKey))
   }
 

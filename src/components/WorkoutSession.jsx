@@ -22,6 +22,7 @@ import ExercisePicker, { useDialog } from './ExercisePicker.jsx'
 import ExerciseSelect from './ExerciseSelect.jsx'
 import { ExerciseModal, emptyExerciseForm } from './ExerciseLibrary.jsx'
 import RestTimer, { clearSavedRest } from './RestTimer.jsx'
+import { clockNow, idleGap, MAX_ELAPSED_MIN } from '../lib/liveWorkout.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useWakeLock } from '../lib/wakeLock.js'
 import { isWarmup, workingSets } from '../lib/warmup.js'
@@ -305,6 +306,25 @@ export default function WorkoutSession() {
   // When this workout was started — carried inside the draft, so resuming
   // after a phone lock or app switch keeps the original start time.
   const [startedAt, setStartedAt] = useState(null)
+  // Time the workout stood stopped (nothing logged for a long while, see
+  // lib/liveWorkout.js). Left out of the duration, and kept in the draft.
+  const [pausedMs, setPausedMs] = useState(0)
+  // When something was last logged or changed here.
+  const lastActiveRef = useRef(null)
+  // Goes up while the workout screen is on screen, so the draft's "last
+  // active" time keeps up even when nothing is typed.
+  const [beat, setBeat] = useState(0)
+  // This restore runs again when the exercise list arrives. The pause is
+  // taken from the draft only the first time, or a later run would put back
+  // the stored value over one that was just worked out and not saved yet.
+  const pauseRestoredFor = useRef(null)
+  function restorePause(draft) {
+    const key = `${effectiveUid}:${draftKey}`
+    if (pauseRestoredFor.current === key) return
+    pauseRestoredFor.current = key
+    setPausedMs(draft.pausedMs || 0)
+    lastActiveRef.current = draft.savedAt || null
+  }
   // Kept in the draft so it survives a reload and is the saved session's id.
   const [sessionId, setSessionId] = useState(newSessionId)
   // Once a workout kept on this phone has synced, the recap says so.
@@ -420,6 +440,7 @@ export default function WorkoutSession() {
         setDate(draft.date || todayISO())
         setNotes(draft.notes || '')
         setStartedAt(draft.startedAt || null)
+        restorePause(draft)
         if (draft.sessionId) setSessionId(draft.sessionId)
         if (draft.gymId !== undefined) setGymChoice(draft.gymId)
         setReady(true)
@@ -438,6 +459,7 @@ export default function WorkoutSession() {
         setDate(draft.date || todayISO())
         setNotes(draft.notes || '')
         setStartedAt(draft.startedAt || null)
+        restorePause(draft)
         if (draft.sessionId) setSessionId(draft.sessionId)
         if (draft.gymId !== undefined) setGymChoice(draft.gymId)
         setReady(true)
@@ -458,6 +480,14 @@ export default function WorkoutSession() {
     // Once the workout is saved, a late change (an Undo tapped on the recap)
     // must not bring the draft back for a session that's already logged.
     if (!ready || saved || entries.length === 0) return
+    // Carrying on after the workout stood stopped: that time doesn't count.
+    const gap = idleGap(lastActiveRef.current, category)
+    lastActiveRef.current = Date.now()
+    if (gap) {
+      // Saved by the run this state change brings.
+      setPausedMs((p) => p + gap)
+      return
+    }
     saveDraft(effectiveUid, draftKey, {
       routineId: isFreestyle ? null : routine?.id || null,
       // Canonical name; the UI shows the translated label at display time.
@@ -468,16 +498,28 @@ export default function WorkoutSession() {
       notes,
       entries,
       startedAt,
+      pausedMs,
       sessionId,
       ...(gymChoice !== undefined ? { gymId: gymChoice } : {}),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, date, notes, ready, saved, startedAt, gymChoice, sessionId])
+  }, [entries, date, notes, ready, saved, startedAt, pausedMs, gymChoice, sessionId, beat])
 
   // Ticks the elapsed-time display. Once a minute is plenty for a workout.
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30000)
-    return () => clearInterval(id)
+    // The workout screen on screen is the workout going on, whether or not
+    // anything is typed (a long run, a long set): each tick counts as
+    // activity. Away from it, or with the phone locked, nothing ticks.
+    const tick = () => {
+      setNow(Date.now())
+      if (document.visibilityState === 'visible') setBeat((n) => n + 1)
+    }
+    const id = setInterval(tick, 30000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [])
 
   // iOS often reopens the PWA at the top of the page (or reloads it) after
@@ -597,11 +639,13 @@ export default function WorkoutSession() {
   // one being backfilled for a past date, and not a draft abandoned
   // overnight and finished the next morning (hence the 5-hour cap).
   const isLive = startedAt && date === todayISO()
-  const elapsedMin = isLive ? Math.max(0, Math.round((now - startedAt) / 60000)) : null
+  // The clock stops at the last thing logged once the workout has stood
+  // untouched for a long while, so a workout left open doesn't run forever.
+  const elapsedMin = isLive ? Math.max(0, Math.round((clockNow(lastActiveRef.current, category, now) - startedAt - pausedMs) / 60000)) : null
   function finalDuration() {
     if (!isLive) return null
-    const m = Math.round((Date.now() - startedAt) / 60000)
-    return m >= 1 && m <= 300 ? m : null
+    const m = Math.round((clockNow(lastActiveRef.current, category) - startedAt - pausedMs) / 60000)
+    return m >= 1 && m <= MAX_ELAPSED_MIN ? m : null
   }
 
   // Builds a fresh entry for a given exercise — shared by freestyle-add
@@ -675,6 +719,8 @@ export default function WorkoutSession() {
     setNotes('')
     setSessionId(newSessionId())
     setStartedAt(Date.now())
+    setPausedMs(0)
+    lastActiveRef.current = Date.now()
     setEntries(isFreestyle || !routine ? [] : buildRoutineEntries(routine))
   }
 
@@ -1063,7 +1109,7 @@ export default function WorkoutSession() {
           <div className="flex flex-col items-center min-w-0">
             <h1 className="text-[15px] leading-5 font-semibold truncate max-w-full">{title}</h1>
             <p className="text-[13px] leading-[18px] text-chalkdim num flex items-center gap-1 max-w-full">
-              {elapsedMin != null && elapsedMin <= 300 && (
+              {elapsedMin != null && elapsedMin <= MAX_ELAPSED_MIN && (
                 <>
                   <span className="truncate">{t('workout.elapsed', { min: elapsedMin })}</span>
                   <span aria-hidden="true">·</span>
@@ -1110,6 +1156,8 @@ export default function WorkoutSession() {
                 onClick={() => {
                   // Time since now, so a long-abandoned start doesn't skew the duration.
                   setStartedAt(Date.now())
+                  setPausedMs(0)
+                  lastActiveRef.current = Date.now()
                   setStaleSince(null)
                 }}
                 className="press min-h-[44px] px-3 font-semibold text-accent"
