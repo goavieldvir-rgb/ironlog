@@ -275,8 +275,15 @@ export default function RoutineBuilder() {
     setItems(copy)
   }
 
+  // Target sets 1 to 20 (strength and mobility); minutes and effort at least 1 (cardio).
+  const itemInvalid = (it) =>
+    isCardio
+      ? !((it.targetDuration ?? 20) >= 1 && (it.targetIntensity ?? 5) >= 1)
+      : !(it.targetSets !== '' && Number.isInteger(Number(it.targetSets)) && Number(it.targetSets) >= 1 && Number(it.targetSets) <= 20)
+  const hasInvalid = items.some(itemInvalid)
+
   async function handleSave() {
-    if (!name.trim() || items.length === 0) return
+    if (!name.trim() || items.length === 0 || hasInvalid) return
     setSaving(true)
     try {
       // Drop the optional coach fields when empty, and a superset link on the
@@ -433,7 +440,7 @@ export default function RoutineBuilder() {
                     inputMode="numeric"
                     min={1}
                     value={it.targetDuration ?? 20}
-                    onChange={(e) => updateItem(i, { targetDuration: Number(e.target.value) })}
+                    onChange={(e) => updateItem(i, { targetDuration: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-16 text-center num"
                     title={t('routines.targetDuration')}
                   />
@@ -443,7 +450,7 @@ export default function RoutineBuilder() {
                     inputMode="numeric"
                     min={1}
                     value={it.targetIntensity ?? 5}
-                    onChange={(e) => updateItem(i, { targetIntensity: Number(e.target.value) })}
+                    onChange={(e) => updateItem(i, { targetIntensity: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
                     title={it.intensityType === 'hr_zone' ? t('routines.targetHrZone') : t('routines.targetIntensity')}
                   />
@@ -455,8 +462,9 @@ export default function RoutineBuilder() {
                     type="number"
                     inputMode="numeric"
                     min={1}
-                    value={it.targetSets}
-                    onChange={(e) => updateItem(i, { targetSets: Number(e.target.value) })}
+                    value={it.targetSets ?? ''}
+                    max={20}
+                    onChange={(e) => updateItem(i, { targetSets: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
                     title={t('routines.targetSets')}
                     aria-label={t('routines.targetSets')}
@@ -524,6 +532,11 @@ export default function RoutineBuilder() {
                 </button>
               </div>
               </div>
+              {itemInvalid(it) && (
+                <p className="text-sm text-irontext" role="alert">
+                  {t(isCardio ? 'routines.cardioInvalid' : 'routines.setsInvalid')}
+                </p>
+              )}
               {/* Optional coach extras: a cue shown on the workout screen, and a
                   link to the next exercise. Collapsed to a link until used. */}
               {it.coachNote == null ? (
@@ -655,7 +668,7 @@ export default function RoutineBuilder() {
         <Button variant="ghost" onClick={leave}>
           {t('common.cancel')}
         </Button>
-        <Button onClick={handleSave} data-tour="b-save" disabled={saving || !name.trim() || items.length === 0}>
+        <Button onClick={handleSave} data-tour="b-save" disabled={saving || !name.trim() || items.length === 0 || hasInvalid}>
           {saving ? t('common.saving') : t('routines.saveRoutine')}
         </Button>
       </div>
