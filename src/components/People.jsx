@@ -531,7 +531,7 @@ export function coachNewSteps(t) {
 
 // Small buttons for the owner's Coaches card (the shared Button, a little
 // shorter than the usual 44px); the destructive ones get a soft red fill.
-const SMALL = '!min-h-10 !px-3 !text-sm'
+const SMALL = 'hit !min-h-10 !px-3 !text-sm'
 const SMALL_DANGER = '!bg-ironsoft'
 
 // Owner only: the independent coaches. Names, emails and how many trainees
@@ -816,7 +816,7 @@ function InviteRow({ invite, today, t, onResend, onMore }) {
         <p className="font-medium leading-tight break-words" dir="ltr">{invite.email.split('@')[0]}<wbr />@{invite.email.split('@').slice(1).join('@')}</p>
         <p className="text-[13px] leading-snug mt-0.5 text-chalkdim">{t('roster.invitedAgo')(days)}</p>
       </div>
-      <button type="button" onClick={onResend} className="press shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold bg-surface2 text-chalk whitespace-nowrap">
+      <button type="button" onClick={onResend} className="press hit shrink-0 inline-flex items-center justify-center rounded-full px-4 min-h-10 text-sm font-semibold bg-surface2 text-chalk whitespace-nowrap">
         {t('roster.resend')}
       </button>
       <button type="button" onClick={onMore} aria-label={t('roster.moreAria')(invite.email)} aria-haspopup="dialog" className="press hit shrink-0 w-10 h-11 rounded-full text-chalkdim hover:text-chalk flex items-center justify-center">

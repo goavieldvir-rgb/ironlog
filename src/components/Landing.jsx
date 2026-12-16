@@ -43,7 +43,7 @@ export default function Landing() {
           <LangSwitch lang={lang} setLang={setLang} label={c.language} />
           <Link
             to="/login"
-            className="min-h-[36px] px-3.5 inline-flex items-center rounded-[10px] text-sm font-medium text-chalk bg-surface2 hover:bg-raised2 transition-colors"
+            className="hit min-h-[36px] px-3.5 inline-flex items-center rounded-[10px] text-sm font-medium text-chalk bg-surface2 hover:bg-raised2 transition-colors"
           >
             {c.signIn}
           </Link>
@@ -65,7 +65,7 @@ export default function Landing() {
             </div>
             <p className="text-sm text-chalkdim">
               {c.haveAccount}{' '}
-              <Link to="/login" className="text-chalk underline underline-offset-4 decoration-line hover:decoration-chalk">
+              <Link to="/login" className="hit text-chalk underline underline-offset-4 decoration-line hover:decoration-chalk">
                 {c.signIn}
               </Link>
             </p>
@@ -177,9 +177,9 @@ export default function Landing() {
       >
         <p>{c.footerLine}</p>
         <nav className="flex gap-5">
-          <Link to="/login" className="hover:text-chalk">{c.signIn}</Link>
-          <Link to="/privacy" className="hover:text-chalk">{c.footerPrivacy}</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-chalk" dir="ltr">{CONTACT_EMAIL}</a>
+          <Link to="/login" className="hit hover:text-chalk">{c.signIn}</Link>
+          <Link to="/privacy" className="hit hover:text-chalk">{c.footerPrivacy}</Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hit hover:text-chalk" dir="ltr">{CONTACT_EMAIL}</a>
         </nav>
       </footer>
 
@@ -331,13 +331,13 @@ function EmailLine({ copyLabel, copiedLabel }) {
   }
   return (
     <div className="flex items-center justify-between gap-3 rounded-[14px] bg-surface ps-4 pe-1.5 min-h-[52px]">
-      <a href={`mailto:${CONTACT_EMAIL}`} className="text-[15px] text-chalk truncate" dir="ltr">
-        {CONTACT_EMAIL}
+      <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center flex-1 min-w-0 min-h-[44px] text-[15px] text-chalk" dir="ltr">
+        <span className="truncate">{CONTACT_EMAIL}</span>
       </a>
       <button
         type="button"
         onClick={copy}
-        className="shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[10px] text-sm text-chalkdim hover:text-chalk hover:bg-surface2 transition-colors"
+        className="hit shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-[10px] text-sm text-chalkdim hover:text-chalk hover:bg-surface2 transition-colors"
       >
         {done ? <Check size={16} /> : <Copy size={16} />}
         <span className="sr-only sm:not-sr-only">{copyLabel}</span>
@@ -357,7 +357,7 @@ function LangSwitch({ lang, setLang, label }) {
           aria-pressed={lang === code}
           aria-label={name}
           lang={code}
-          className={`min-w-[40px] min-h-[30px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
+          className={`hit min-w-[44px] min-h-[30px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
         >
           {short}
         </button>

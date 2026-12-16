@@ -271,7 +271,7 @@ export default function Tour({ steps, onClose }) {
           <button
             type="button"
             onClick={() => finish(false)}
-            className="press -mt-2 -me-2 inline-flex items-center gap-1 rounded-full px-3 min-h-9 text-[13px] text-chalkdim hover:text-chalk"
+            className="press hit -mt-2 -me-2 inline-flex items-center gap-1 rounded-full px-3 min-h-9 text-[13px] text-chalkdim hover:text-chalk"
           >
             {t('tour.skip')}
             <X size={14} aria-hidden="true" />

@@ -508,7 +508,7 @@ export default function PersonDetail() {
           </button>
         ) : (
           isPerson && (
-            <button type="button" onClick={() => setTab('settings')} className="press-row block w-full text-start text-chalkdim text-[13.5px] mt-1 py-1 underline underline-offset-2">
+            <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[13.5px] mt-1 py-1 underline underline-offset-2">
               {t('person2.setGoal')}
             </button>
           )
@@ -1099,7 +1099,7 @@ function RoutineListView({ routines, exercises, lang, t, onEdit }) {
             {isOpen && (
               <div className="pb-3">
                 <RoutineExercises routine={r} nameOf={nameOf} exerciseOf={(it) => byId[it.exerciseId]} t={t} compact />
-                <button onClick={() => onEdit(r)} className="mt-1 text-xs text-chalkdim hover:text-chalk inline-flex items-center gap-1 min-h-9">
+                <button onClick={() => onEdit(r)} className="mt-1 text-xs text-chalkdim hover:text-chalk hit inline-flex items-center gap-1 min-h-9">
                   <Pencil size={13} /> {t('person.editRoutine')}
                 </button>
               </div>
@@ -1272,12 +1272,15 @@ function NotesCard({ traineeId, notes, t, lang, confirm, onChange, onError }) {
                 <p className="text-[15px] whitespace-pre-wrap break-words" dir="auto">{n.body}</p>
                 <p className="text-[11px] text-chalkdim mt-1 num">{fmtDate(lang, new Date(n.created_at), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
               </div>
-              <button onClick={() => togglePin(n)} className="hit text-chalkdim p-1" aria-label={n.pinned ? t('person.unpin') : t('person.pin')}>
-                {n.pinned ? <PinOff size={15} className="text-accent" /> : <Pin size={15} />}
-              </button>
-              <button onClick={() => remove(n)} className="hit text-chalkdim p-1" aria-label={t('common.delete')}>
-                <Trash2 size={15} />
-              </button>
+              {/* The two icons sit 31px apart, so each button takes half of that (44 tall) instead of overlapping the other. */}
+              <div className="flex shrink-0 -my-2.5">
+                <button onClick={() => togglePin(n)} className="inline-flex items-center justify-center w-[31px] h-11 text-chalkdim" aria-label={n.pinned ? t('person.unpin') : t('person.pin')}>
+                  {n.pinned ? <PinOff size={15} className="text-accent" /> : <Pin size={15} />}
+                </button>
+                <button onClick={() => remove(n)} className="inline-flex items-center justify-center w-[31px] h-11 text-chalkdim" aria-label={t('common.delete')}>
+                  <Trash2 size={15} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>
@@ -1437,7 +1440,7 @@ function TrackingSettings({ person, name, setup, coachId, t, lang, confirm, toas
             ['messages_off', 'featureMessages'],
             ['weigh_prompt_off', 'featureWeighCard'],
           ].map(([key, label]) => (
-            <label key={key} className="flex items-center gap-3 min-h-10 cursor-pointer text-sm">
+            <label key={key} className="flex items-center gap-3 min-h-11 cursor-pointer text-sm">
               <input type="checkbox" checked={!traineeSettings[key]} onChange={() => toggleFeature(key)} className="w-5 h-5" />
               {t(`measure.${label}`)}
             </label>
@@ -1463,7 +1466,7 @@ function TrackingSettings({ person, name, setup, coachId, t, lang, confirm, toas
                       disabled={busy}
                       aria-pressed={on}
                       onClick={() => toggle(k)}
-                      className={`min-h-9 px-3 rounded-full text-sm border inline-flex items-center gap-1 ${on ? 'bg-accent text-onaccent border-accent' : 'border-line text-chalkdim hover:text-chalk'}`}
+                      className={`hit min-h-9 px-3 rounded-full text-sm border inline-flex items-center gap-1 ${on ? 'bg-accent text-onaccent border-accent' : 'border-line text-chalkdim hover:text-chalk'}`}
                     >
                       {on && <Check size={13} />}
                       <bdi>{measurementLabel(k, types, t, lang)}</bdi>
@@ -1477,7 +1480,7 @@ function TrackingSettings({ person, name, setup, coachId, t, lang, confirm, toas
                 )
               })}
               {!adding && (
-                <button type="button" onClick={() => setAdding(true)} className="min-h-9 px-3 rounded-full text-sm border border-dashed border-line text-chalkdim hover:text-chalk inline-flex items-center gap-1">
+                <button type="button" onClick={() => setAdding(true)} className="hit min-h-9 px-3 rounded-full text-sm border border-dashed border-line text-chalkdim hover:text-chalk inline-flex items-center gap-1">
                   <Plus size={13} /> {t('measure.addOwn')}
                 </button>
               )}
@@ -1554,7 +1557,7 @@ function Checkins({ list, t, lang }) {
           const qs = (c.questions || []).filter((q) => c.answers?.[q.id] !== undefined)
           return (
             <li key={c.id} className="py-2">
-              <button type="button" onClick={() => setOpenWeek(open ? null : c.week_start)} aria-expanded={open} className="w-full flex items-center justify-between gap-2 min-h-9 text-start">
+              <button type="button" onClick={() => setOpenWeek(open ? null : c.week_start)} aria-expanded={open} className="w-full flex items-center justify-between gap-2 min-h-11 text-start">
                 <span className="text-sm">{t('checkin.weekOf', { date: fmtDate(lang, new Date(c.week_start + 'T00:00:00'), { month: 'short', day: 'numeric' }) })}</span>
                 <ChevronDown size={15} className={`text-chalkdim transition-transform ${open ? 'rotate-180' : ''}`} />
               </button>
@@ -1599,7 +1602,7 @@ function ReminderControl({ settings, lang, t, onSave }) {
           aria-label={t('measure.reminderLabel')}
         />
         {time && (
-          <button type="button" onClick={() => onSave({ remind_time: null, remind_days: null })} className="text-xs text-chalkdim underline min-h-9">
+          <button type="button" onClick={() => onSave({ remind_time: null, remind_days: null })} className="hit text-xs text-chalkdim underline min-h-9">
             {t('measure.reminderClear')}
           </button>
         )}

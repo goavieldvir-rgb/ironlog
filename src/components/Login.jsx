@@ -202,7 +202,7 @@ export default function Login({ linkProblem }) {
               type="button"
               onClick={() => setLang(code)}
               aria-pressed={lang === code}
-              className={`min-w-[40px] min-h-[32px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
+              className={`hit min-w-[44px] min-h-[32px] rounded-[9px] font-medium transition-colors ${lang === code ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
             >
               {label}
             </button>
@@ -359,8 +359,10 @@ export default function Login({ linkProblem }) {
 
       <footer className="w-full max-w-sm mx-auto flex flex-col items-center gap-1.5 text-chalkdim text-xs text-center">
         <p>{t('login.footerNote')}</p>
-        <Link to="/privacy" className="hover:text-chalk">{t('privacy.link')}</Link>
-        <Link to="/delete-account" className="hover:text-chalk">{t('deleteInfo.link')}</Link>
+        <div className="flex flex-wrap justify-center gap-x-5">
+          <Link to="/privacy" className="inline-flex items-center min-h-11 hover:text-chalk">{t('privacy.link')}</Link>
+          <Link to="/delete-account" className="inline-flex items-center min-h-11 hover:text-chalk">{t('deleteInfo.link')}</Link>
+        </div>
       </footer>
     </div>
   )
@@ -369,7 +371,7 @@ export default function Login({ linkProblem }) {
 // A quiet text action: "Forgot password?", "Back to log in".
 function TextLink({ onClick, children, className = '' }) {
   return (
-    <button type="button" onClick={onClick} className={`text-chalkdim text-sm hover:text-chalk w-fit ${className}`}>
+    <button type="button" onClick={onClick} className={`hit text-chalkdim text-sm hover:text-chalk w-fit ${className}`}>
       {children}
     </button>
   )

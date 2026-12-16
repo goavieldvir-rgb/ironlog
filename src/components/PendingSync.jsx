@@ -30,7 +30,7 @@ export default function PendingSync({ online }) {
       <Icon size={14} strokeWidth={2.25} className={`shrink-0 ${syncing ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true" />
       <span>{syncing ? t('sync.syncing') : label}</span>
       {online && !syncing && (
-        <button type="button" onClick={syncNow} className="text-accent font-semibold min-h-[28px] px-1">
+        <button type="button" onClick={syncNow} className="hit text-accent font-semibold min-h-[28px] px-1">
           {t('sync.retry')}
         </button>
       )}

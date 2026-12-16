@@ -267,7 +267,7 @@ function ChoiceRow({ c, first, uid, onChange, onRemove }) {
             className="w-full min-h-[40px] rounded-lg bg-surface px-3 text-[14px]"
           />
           {(results || []).map((f) => (
-            <button key={f.id} type="button" onClick={() => pick(f)} className="min-h-[40px] px-2 text-start text-[14px] rounded-lg hover:bg-surface truncate" dir="auto">
+            <button key={f.id} type="button" onClick={() => pick(f)} className="min-h-[44px] px-2 text-start text-[14px] rounded-lg hover:bg-surface truncate" dir="auto">
               {foodName(f, lang)} <span className="text-chalkdim text-xs"><N mono>{fmt(f.kcal, 0)}</N> {t('nutrition.kcalUnit')}<bdi>/100{t('nutrition.g')}</bdi></span>
             </button>
           ))}
