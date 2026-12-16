@@ -126,6 +126,34 @@ export default function RoutineBuilder() {
     navigate('/routines')
   }
 
+  // A routine holds one category (the weekly plan has one slot per category,
+  // and the logging screen shows sets x reps or minutes by category), so
+  // switching never leaves exercises of the old one behind unasked: it asks,
+  // and only removes them on a yes.
+  const itemCategory = (it) => exercises.find((e) => e.id === it.exerciseId)?.category || (it.category === 'cardio' ? 'cardio' : null)
+  // Cardio items are timed, the others are sets and reps: never mixed.
+  const fitsCategory = (it, cat) => {
+    const own = itemCategory(it)
+    return (!own || own === cat) && (it.category === 'cardio') === (cat === 'cardio')
+  }
+  async function changeCategory(next) {
+    if (next === category) return
+    const misfits = items.filter((it) => !fitsCategory(it, next))
+    if (misfits.length) {
+      const label = { strength: t('tabs.strength'), mobility: t('tabs.mobility'), cardio: t('tabs.cardio') }[next]
+      const ok = await confirm({
+        title: t('routines.switchCategoryTitle', { category: label }),
+        body: t('routines.switchCategoryBody', { category: label }),
+        confirmLabel: t('routines.switchCategoryConfirm'),
+        cancelLabel: t('routines.switchCategoryKeep'),
+        danger: true,
+      })
+      if (!ok) return
+      setItems(items.filter((it) => fitsCategory(it, next)))
+    }
+    setCategory(next)
+  }
+
   const availableExercises = exercises.filter((e) => e.category === category)
   const availableExerciseLabels = disambiguateLabels(availableExercises, (e) => (lang === 'he' && e.name_he) || e.name, t)
   const isCardio = category === 'cardio'
@@ -325,7 +353,7 @@ export default function RoutineBuilder() {
               </>
             }
           >
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select value={category} onChange={(e) => changeCategory(e.target.value)}>
               <option value="strength">{t('tabs.strength')}</option>
               <option value="mobility">{t('exercises.catMobility')}</option>
               <option value="cardio">{t('tabs.cardio')}</option>
