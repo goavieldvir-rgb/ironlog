@@ -41,6 +41,7 @@ import { Button, Card, LoadError } from './ui.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
 import { AmountText, DirtyScope, Forward, N, Name, Sheet, Track, UndoToast, mealLabel, useDiscardGuard } from './nutrition/parts.jsx'
 import { loadCatalog } from '../lib/foodCatalog.js'
+import { MAX_ENTRY_G } from '../lib/foodLimits.js'
 import AddFood from './nutrition/AddFood.jsx'
 import FoodDetail from './nutrition/FoodDetail.jsx'
 import LabelForm from './nutrition/LabelForm.jsx'
@@ -355,6 +356,10 @@ function Diary() {
     })
 
   async function logFood(food, option, qty, m) {
+    if (parseNum(qty) * option.g > MAX_ENTRY_G) {
+      toast(t('nutrition.amountTooBig', { max: MAX_ENTRY_G.toLocaleString('en-US') }), 'error')
+      return false
+    }
     const row = foodLogRow({ uid, date, meal: m, food, lang, option, qty })
     const ok = await addLogs([row], t('nutrition.added', { name: row.name }))
     if (ok) {

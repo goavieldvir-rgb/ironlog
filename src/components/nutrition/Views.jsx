@@ -89,7 +89,8 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
     setQty(String(round2(cur / options[i].g)))
   }
   const num = (v) => (Number.isFinite(parseNum(v)) ? Math.max(0, parseNum(v)) : 0)
-  const valid = hasGrams ? newGrams > 0 : vals.kcal !== '' && Number.isFinite(parseNum(vals.kcal))
+  const tooMuch = hasGrams ? newGrams > MAX_ENTRY_G : parseNum(vals.kcal) > MAX_QUICK_KCAL
+  const valid = !tooMuch && (hasGrams ? newGrams > 0 : vals.kcal !== '' && Number.isFinite(parseNum(vals.kcal)))
 
   // The entry as edited. A food unit other than the logged one becomes the
   // entry's unit.
@@ -170,6 +171,7 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
                 value={qty}
                 unit={opt.label}
                 grams={opt.key === 'u' ? newGrams : 0}
+                totalG={newGrams}
                 onChange={setQty}
                 onStep={(d) => setQty(String(Math.max(0, round2((Number.isFinite(q) ? q : 0) + d * opt.step))))}
               />
@@ -184,6 +186,11 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
               <input dir="auto" value={vals.name} onChange={(e) => setVals((s) => ({ ...s, name: e.target.value }))} />
             </label>
             <MacroInputs values={vals} onChange={(k, v) => setVals((s) => ({ ...s, [k]: v }))} />
+            {tooMuch && (
+              <p className="text-sm text-irontext" role="alert">
+                {t('nutrition.quickTooBig', { max: MAX_QUICK_KCAL.toLocaleString('en-US') })}
+              </p>
+            )}
           </div>
         )}
       </div>
