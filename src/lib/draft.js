@@ -113,13 +113,22 @@ export function listDrafts(uid) {
   }
 }
 
-// Signing out leaves nothing of a workout behind on a shared phone.
-export function clearAllDrafts() {
+// Signing out keeps unfinished workouts, like the queue of finished ones: every
+// key holds the account id, so another account on the same phone never sees or
+// loads them, and they come back when the same person signs in again. Only
+// drafts too old to be offered any more (see EXPIRE_AFTER_DAYS) are swept, of
+// every account, so abandoned ones don't pile up on a phone.
+export function dropExpiredDrafts() {
   try {
     const keys = []
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
-      if (key && key.startsWith(PREFIX)) keys.push(key)
+      if (!key || !key.startsWith(PREFIX)) continue
+      try {
+        if (isExpired(JSON.parse(localStorage.getItem(key)))) keys.push(key)
+      } catch {
+        // unreadable: leave it alone
+      }
     }
     keys.forEach((key) => localStorage.removeItem(key))
   } catch {
