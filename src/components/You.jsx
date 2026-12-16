@@ -1,5 +1,5 @@
 import React from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { ChevronRight, Bell, CircleUser, HelpCircle, MessageSquare, Languages, LogOut } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -11,7 +11,7 @@ import { youTrainingLinks } from '../lib/nav.js'
 // four daily tabs. A normal page (it replaced the full-screen More menu).
 
 function initialsOf(name) {
-  return (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  return (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0]).join('').toUpperCase()
 }
 
 const ROW = 'press-row flex items-center gap-3 px-4 min-h-[52px] w-full text-[0.9375rem]'
@@ -63,6 +63,12 @@ function Group({ title, rows }) {
 export default function You() {
   const { t, lang, setLang } = useLanguage()
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  // Signing in again should open Home, not this page.
+  const leave = () => {
+    navigate('/', { replace: true })
+    logout()
+  }
   const { isAdmin, nutritionAllowed, brand } = useAdmin()
   const { enabled: messagesOn, unread } = useMessagesState()
   const name = user?.displayName || user?.email || ''
@@ -83,7 +89,7 @@ export default function You() {
         <span lang="he" className={`px-2 py-1 rounded ${lang === 'he' ? 'bg-ink text-chalk' : 'text-chalkdim'}`}>עב</span>
       </span>
     </ActionRow>,
-    <ActionRow key="logout" icon={LogOut} label={t('nav.logout')} onClick={logout} danger />,
+    <ActionRow key="logout" icon={LogOut} label={t('nav.logout')} onClick={leave} danger />,
   ]
 
   return (
