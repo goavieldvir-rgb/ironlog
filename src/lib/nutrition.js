@@ -296,7 +296,9 @@ function check({ data, error }) {
 
 // ---------------------------------------------------------------- diary
 
-const LOG_SELECT = '*, food:foods(name_he,name_en,units,barcode)'
+// The food's per-100 g macros come along so an edited amount can be worked out
+// from them (EditLog) and not from the entry's rounded numbers.
+const LOG_SELECT = '*, food:foods(name_he,name_en,units,barcode,kcal,protein,carbs,fat,fiber)'
 
 export async function getLogs(uid, date) {
   return check(

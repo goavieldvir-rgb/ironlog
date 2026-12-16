@@ -74,7 +74,13 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
   const q = parseNum(qty)
   const newGrams = hasGrams && q > 0 ? round1(q * opt.g) : 0
   const factor = hasGrams ? newGrams / Number(row.grams) : 1
-  const scaled = (k) => round1(Number(row[k]) * factor)
+  // A food still in the list gives its per-100 g values, so a changed amount
+  // is worked out from those and not from the already rounded numbers of the
+  // entry (1 g of olive oil logged as 8.8 kcal is 884 kcal at 100 g, not 880).
+  // Entries without a food (quick add) are scaled.
+  const food = row.food
+  const fromFood = (k) => !!row.food_id && newGrams !== Number(row.grams) && food?.[k] != null && Number.isFinite(Number(food[k]))
+  const scaled = (k) => (fromFood(k) ? round1((Number(food[k]) * newGrams) / 100) : round1(Number(row[k]) * factor))
 
   function pickUnit(i) {
     // keep the same amount, expressed in the other unit
