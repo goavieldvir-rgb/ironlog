@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { logSession } from '../lib/db.js'
-import { useOutbox } from '../lib/outbox.js'
+import { useOutbox, retryRejected, discardQueued, listRejected } from '../lib/outbox.js'
+import { fmtDate } from '../lib/dates.js'
 
 // The quiet line at the top of the screen when the phone is offline, or
 // while finished workouts are waiting on this phone for a connection. It
@@ -12,14 +13,55 @@ import { useOutbox } from '../lib/outbox.js'
 // someone is signed in.
 export default function PendingSync({ online }) {
   const { user } = useAuth()
-  const { t } = useLanguage()
-  const { toast } = useFeedback()
+  const { t, lang } = useLanguage()
+  const { toast, confirm } = useFeedback()
   const onSynced = (n) => toast(n === 1 ? t('sync.doneOne') : t('sync.doneMany', { n }))
-  const { count, syncing, syncNow } = useOutbox(user?.uid, logSession, onSynced)
+  const { count, rejected, syncing, syncNow } = useOutbox(user?.uid, logSession, onSynced)
 
-  if (!count && online) return null
+  if (!count && online && !rejected.length) return null
   const bar = 'sticky top-0 z-30 bg-surface text-chalkdim text-xs px-4 py-2 border-b border-line'
   const pad = { paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }
+
+  // A workout the server refused: say so, and let the person try again or
+  // delete it. It is never dropped on its own.
+  if (!count && rejected.length) {
+    const item = rejected[0]
+    const s = item.session
+    const name = s.routineId ? s.routineName : t('workout.freestyleSession')
+    const date = s.date ? fmtDate(lang, new Date(s.date + 'T00:00:00'), { day: 'numeric', month: 'short' }) : ''
+    const tryAgain = async () => {
+      retryRejected(user?.uid, item.key)
+      await syncNow()
+      if (listRejected(user?.uid).some((q) => q.key === item.key)) toast(t('sync.stillRefused'), 'error')
+    }
+    const remove = async () => {
+      const ok = await confirm({
+        title: t('sync.deleteTitle'),
+        body: t('sync.deleteBody', { name, date }),
+        confirmLabel: t('sync.deleteConfirm'),
+        danger: true,
+      })
+      if (!ok) return
+      discardQueued(user?.uid, item.key)
+      toast(t('sync.deleted'))
+    }
+    return (
+      <div className={`${bar} flex flex-col items-center gap-1`} style={pad} role="alert">
+        <span className="flex items-center gap-2 text-center">
+          <CloudOff size={14} strokeWidth={2.25} className="shrink-0 text-irontext" aria-hidden="true" />
+          <span>{t('sync.rejected', { name, date })}{rejected.length > 1 ? ` ${t('sync.rejectedMore', { n: rejected.length - 1 })}` : ''}</span>
+        </span>
+        <span className="flex items-center gap-3">
+          <button type="button" onClick={tryAgain} disabled={syncing} className="text-accent font-semibold min-h-[28px] px-1">
+            {syncing ? t('sync.syncing') : t('sync.tryAgain')}
+          </button>
+          <button type="button" onClick={remove} className="text-irontext font-semibold min-h-[28px] px-1">
+            {t('sync.deleteWorkout')}
+          </button>
+        </span>
+      </div>
+    )
+  }
   if (!count) return <div className={`${bar} text-center`} style={pad}>{t('layout.offline')}</div>
   const Icon = online ? CloudUpload : CloudOff
   const label = online

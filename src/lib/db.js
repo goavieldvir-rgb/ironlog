@@ -399,10 +399,15 @@ export async function logSession(uid, session) {
     ...(session.startedAt ? { started_at: session.startedAt } : {}),
     ...(session.durationMinutes != null ? { duration_minutes: session.durationMinutes } : {}),
   }
-  const { error: sessionError } = session.id
+  const { error: sessionError, status } = session.id
     ? await supabase.from('sessions').upsert(row, { onConflict: 'id' })
     : await supabase.from('sessions').insert(row)
-  if (sessionError) throw sessionError
+  if (sessionError) {
+    // The HTTP status tells a refusal (4xx) from a server hiccup (5xx), which
+    // the offline queue needs to know (see outbox.js).
+    if (status && sessionError.status == null) sessionError.status = status
+    throw sessionError
+  }
 
   // Only overwrite an exercise's remembered note when a new one was
   // actually written — a session with no note shouldn't erase "seat on 4".
