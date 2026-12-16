@@ -7,6 +7,7 @@ import { supabase, openedFromAuthLink, authLinkKind, authLinkExpired } from './s
 import Login from './components/Login.jsx'
 import Layout from './components/Layout.jsx'
 import Dashboard from './components/Dashboard.jsx'
+import You from './components/You.jsx'
 import RoutineList from './components/RoutineList.jsx'
 import RoutineBuilder from './components/RoutineBuilder.jsx'
 import RoutineView from './components/RoutineView.jsx'
@@ -194,6 +195,7 @@ export default function App() {
         <Route path="/help" element={<Help />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/you" element={<You />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/reports" element={<Reports />} />

@@ -1,32 +1,20 @@
 import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { PageLoader } from './Loading.jsx'
 import PendingSync from './PendingSync.jsx'
-import { LayoutDashboard, ListChecks, History, Library, LogOut, X, Users, UserCheck, BarChart3, Scale, FileText, HelpCircle, CircleUser, Bell, Apple, Home, Ellipsis, MessageSquare } from 'lucide-react'
+import { UserCheck, HelpCircle, CircleUser, Bell, LogOut, MessageSquare } from 'lucide-react'
 import Wordmark from './Wordmark.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
-import { useScrollLock, resetLockedScroll } from '../lib/scrollLock.js'
-import { useDialog } from './Modal.jsx'
-import { useBackToClose } from '../lib/useBackToClose.js'
+import { resetLockedScroll } from '../lib/scrollLock.js'
+import { buildNavLinks, buildTabs, isYouPath } from '../lib/nav.js'
 import { useMessagesState } from '../lib/messages.js'
 import BrandLogo from './BrandLogo.jsx'
 import CompactTitle from './CompactTitle.jsx'
 
 // data-tour keys the first-run walkthrough points at (phone tabs and desktop links).
-const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people' }
-
-const links = [
-  { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/routines', labelKey: 'nav.routines', icon: ListChecks },
-  { to: '/exercises', labelKey: 'nav.exercises', icon: Library },
-  { to: '/history', labelKey: 'nav.history', icon: History },
-  { to: '/stats', labelKey: 'nav.stats', icon: BarChart3 },
-  { to: '/weight', labelKey: 'nav.weight', icon: Scale },
-  { to: '/summary', labelKey: 'nav.summary', icon: FileText },
-]
+const TOUR_KEYS = { '/': 'tab-today', '/routines': 'tab-routines', '/nutrition': 'tab-nutrition', '/history': 'tab-history', '/stats': 'tab-progress', '/people': 'tab-people', '/you': 'tab-you' }
 
 export default function Layout() {
   const { user, logout } = useAuth()
@@ -34,19 +22,18 @@ export default function Layout() {
   const logoMark = brand?.logo || brand?.logo_light ? <BrandLogo brand={brand} className="w-7 h-7 rounded-md object-cover" /> : null
   const { t, lang, setLang } = useLanguage()
   const { enabled: messagesOn, unread: unreadMessages } = useMessagesState()
-  // Where the unread count shows: People for the coach, Messages (under More
-  // on phones) for a trainee.
+  // Where the unread count shows. Computer header: People for the coach,
+  // Messages for a trainee. Phone tab bar: People for the coach, You (which
+  // holds Messages) for a trainee.
   const unreadTo = isAdmin ? '/people' : '/messages'
-  const [open, setOpen] = useState(false)
-  useScrollLock(open)
+  const unreadTab = isAdmin ? '/people' : '/you'
   const location = useLocation()
   const navType = useNavigationType()
   const inWorkout = location.pathname.startsWith('/workout/')
   // The coach dashboard uses the full width of a desktop screen.
   const wide = location.pathname.startsWith('/people')
 
-  // Any navigation closes the menu (including the browser's back button),
-  // and a newly opened page starts at its top. Nothing did this before, so
+  // A newly opened page starts at its top. Nothing did this before, so
   // a page opened from halfway down another one showed up halfway down
   // too. Going back (POP) is left to the browser, which returns you to
   // where you were.
@@ -55,7 +42,6 @@ export default function Layout() {
       resetLockedScroll()
       window.scrollTo(0, 0)
     }
-    setOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
   const mainRef = useRef(null)
@@ -69,9 +55,6 @@ export default function Layout() {
   const firstPath = useRef(location.pathname)
   const pageChanged = useRef(false)
   if (firstPath.current !== location.pathname) pageChanged.current = true
-  const sheetRef = useRef(null)
-  const dialogProps = useDialog(open, () => setOpen(false), sheetRef)
-  useBackToClose(open, () => setOpen(false))
 
   // Offline notice. The app needs the network for its data, so say why
   // things fail to load instead of leaving people guessing.
@@ -87,12 +70,9 @@ export default function Layout() {
     }
   }, [])
 
-  const navLinks = [
-    ...links,
-    ...(isAdmin ? [{ to: '/people', labelKey: 'nav.people', icon: Users }] : []),
-    ...(nutritionAllowed ? [{ to: '/nutrition', labelKey: 'nav.nutrition', icon: Apple }] : []),
-  ]
-  // Desktop only: phones reach Messages from More.
+  const auth = { isAdmin, nutritionAllowed }
+  const navLinks = buildNavLinks(auth)
+  // Desktop only: phones reach Messages from You.
   const desktopLinks = messagesOn ? [...navLinks, { to: '/messages', labelKey: 'messages.nav', icon: MessageSquare }] : navLinks
 
   // Computer header: when the links don't fit with their words (a coach has
@@ -128,21 +108,9 @@ export default function Layout() {
     return () => ro.disconnect()
   }, [compactNav, navKey])
 
-  // The four destinations used every day, plus More for everything else.
-  // Nutrition takes the second slot only for people whose coach turned it on.
-  const tabs = [
-    { to: '/', labelKey: 'nav.today', icon: Home, end: true },
-    // A coach's daily work is their people, so it takes the second slot;
-    // their own routines and nutrition move under More.
-    isAdmin
-      ? { to: '/people', labelKey: 'nav.people', icon: Users }
-      : nutritionAllowed
-      ? { to: '/nutrition', labelKey: 'nav.nutritionTab', icon: Apple }
-      : { to: '/routines', labelKey: 'nav.routines', icon: ListChecks },
-    { to: '/history', labelKey: 'nav.history', icon: History },
-    { to: '/stats', labelKey: 'nav.progress', icon: BarChart3 },
-  ]
-  const tabPaths = new Set(tabs.map((tab) => tab.to))
+  // The four destinations used every day; the fifth tab, You, holds the rest.
+  const tabs = buildTabs(auth)
+  const youActive = isYouPath(location.pathname, tabs)
   const showTabs = !inWorkout
 
   function toggleLang() {
@@ -290,107 +258,6 @@ export default function Layout() {
       </header>
 
 
-      {/* The phone menu is its own full-screen layer, rendered outside the
-          header. It used to unfold inside the sticky header, so opening it
-          while scrolled down made the page taller, the scroll lock then
-          pinned the page at the wrong height, and the menu ended up stuck
-          half off screen with nothing responding. Now it covers the screen
-          with its own top bar and scrolls on its own, wherever the page
-          was scrolled to. */}
-      {open &&
-        createPortal(
-          <div ref={sheetRef} {...dialogProps} className="md:hidden fixed inset-0 z-40 bg-ink flex flex-col outline-none" aria-label={t('nav.more')}>
-            <div style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-              <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-                <h1 className="text-[1.875rem] leading-9">{t('nav.more')}</h1>
-                <button className="press w-11 h-11 rounded-full bg-surface flex items-center justify-center" aria-label={t('common.close')} onClick={() => setOpen(false)}>
-                  <X size={20} />
-                </button>
-              </div>
-            </div>
-            <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 flex flex-col gap-1" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
-              {navLinks.filter((l) => !tabPaths.has(l.to)).map((l) => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.end}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
-                      isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
-                    }`
-                  }
-                >
-                  <l.icon size={18} />
-                  {t(l.labelKey)}
-                </NavLink>
-              ))}
-              {messagesOn && (
-                <NavLink
-                  to="/messages"
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
-                      isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
-                    }`
-                  }
-                >
-                  <MessageSquare size={16} /> {t('messages.nav')}
-                  <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} />
-                </NavLink>
-              )}
-              <NavLink
-                to="/notifications"
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
-                    isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
-                  }`
-                }
-              >
-                <Bell size={16} /> {t('nav.notifications')}
-              </NavLink>
-              <NavLink
-                to="/account"
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
-                    isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
-                  }`
-                }
-              >
-                <CircleUser size={16} /> {t('nav.account')}
-              </NavLink>
-              <NavLink
-                to="/help"
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
-                    isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
-                  }`
-                }
-              >
-                <HelpCircle size={16} /> {t('nav.help')}
-              </NavLink>
-              <button
-                onClick={toggleLang}
-                aria-pressed={lang === 'he'}
-                className="flex items-center justify-between gap-2 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] text-chalkdim whitespace-nowrap"
-              >
-                <span>{t('layout.language')}</span>
-                <span className="flex rounded-md bg-surface2 p-0.5 text-xs num">
-                  <span className={`px-2 py-1 rounded ${lang === 'en' ? 'bg-ink text-chalk' : 'text-chalkdim'}`}>EN</span>
-                  <span lang="he" className={`px-2 py-1 rounded ${lang === 'he' ? 'bg-ink text-chalk' : 'text-chalkdim'}`}>עב</span>
-                </span>
-              </button>
-              <button onClick={logout} className="flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] text-irontext whitespace-nowrap">
-                <LogOut size={16} /> {t('nav.logout')}
-              </button>
-            </nav>
-          </div>,
-          document.body,
-        )}
-
       <CompactTitle mainRef={mainRef} statusRef={statusRef} disabled={inWorkout} stickKey={actingAs ? 1 : 0} />
 
       <main
@@ -418,7 +285,7 @@ export default function Layout() {
             className="tabbar md:hidden fixed inset-x-4 z-[25] h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-bar/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgb(0_0_0/calc(0.5*var(--shadow-k)))]"
             style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
           >
-            {tabs.map((tab) => (
+            {[...tabs, { to: '/you', labelKey: 'nav.you', icon: CircleUser }].map((tab) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
@@ -426,31 +293,17 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
                   `press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium transition-colors duration-fast ${
-                    isActive ? 'bg-overlay/[0.08] text-chalk' : 'text-muted'
+                    isActive || (tab.to === '/you' && youActive) ? 'bg-overlay/[0.08] text-chalk' : 'text-muted'
                   }`
                 }
               >
                 <span className="relative">
                   <tab.icon size={22} strokeWidth={1.75} aria-hidden="true" />
-                  {tab.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
+                  {tab.to === unreadTab && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
                 </span>
                 <span className="truncate max-w-full px-0.5">{t(tab.labelKey)}</span>
               </NavLink>
             ))}
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              data-tour="tab-more"
-              aria-expanded={open}
-              aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium text-muted"
-            >
-              <span className="relative">
-                <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />
-                {!isAdmin && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
-              </span>
-              <span>{t('nav.more')}</span>
-            </button>
           </nav>
         </>
       )}

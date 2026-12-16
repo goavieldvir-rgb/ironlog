@@ -12,7 +12,7 @@ import { ForwardChevron } from './DirectionalIcon.jsx'
 // shadow is the dimmed backdrop, so it can glide from target to target.
 //
 // steps: [{ target, eyebrow, title, body }]. A step whose target isn't on
-// screen (no weigh-in card today, desktop has no More button) is skipped, so
+// screen (no weigh-in card today, desktop has no You tab) is skipped, so
 // the same list works for every account and screen size. A step with no
 // target at all is a plain card in the middle of the dimmed screen, for
 // things that have no button to point at.

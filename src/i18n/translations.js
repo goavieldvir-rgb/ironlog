@@ -70,6 +70,13 @@ export const translations = {
       unreadCount: (n) => (n === 1 ? '1 unread message' : `${n} unread messages`),
       unreadLabel: (n) => (n === 1 ? '1 unread message' : `${n} unread messages`),
     },
+    you: {
+      coach: 'Coach',
+      coaching: 'Coaching',
+      training: 'Training',
+      myTraining: 'My training',
+      app: 'App',
+    },
     nav: {
       account: 'Account',
       dashboard: 'Dashboard',
@@ -87,7 +94,7 @@ export const translations = {
       today: 'Today',
       progress: 'Progress',
       nutritionTab: 'Nutrition',
-      more: 'More',
+      you: 'You',
       tabs: 'Main navigation',
     },
     layout: {
@@ -408,7 +415,7 @@ export const translations = {
       weight: { eyebrow: 'Body weight', title: 'Weigh in each morning', body: "Type today's weight here. Over the weeks it becomes a trend, so daily ups and downs don't throw you." },
       tabs: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Routines lists your workout plans, History keeps every workout you save, and Progress shows your charts and records. The first one (Today) always brings you back here.' },
       tabsNutrition: { eyebrow: 'Getting around', title: 'Move around from here', body: 'Nutrition is where you log food and water, History keeps every workout you save, and Progress shows your charts and records. The first one (Today) always brings you back here.' },
-      more: { eyebrow: 'More', title: 'Everything else', body: 'Messages from your coach, body weight, reminders, Account (where you pick Light or Dark), Help and language are all under More.' },
+      you: { eyebrow: 'You', title: 'Everything else', body: 'Messages from your coach, body weight, reminders, Account (where you pick Light or Dark), Help and language are all under You.' },
       coach: {
         homeTitle: "You're a coach now",
         homeBody: 'A short tour of your People page: your trainees, your settings and look, invites, trainee places, and what {owner} can do.',
@@ -424,7 +431,7 @@ export const translations = {
         settings: { eyebrow: 'Coach settings', title: 'Make it yours', body: 'The Settings button at the top of this page opens Coach settings: your look (the name, logo and color your trainees see), weekly check-in questions, which To do items and alerts you get, saved feedback lines and your invite message. Programs, for giving one plan to several trainees, is there too.' },
         setup: { eyebrow: 'Trainee page', title: 'Set up each trainee', body: "On a trainee's page, tap the three dots by their name and choose Trainee settings. The Tracking card sets which body measurements they log (you can add your own), after how many quiet days you hear about it, whether they see messages and the daily weigh-in card, and their reminder time. The Goal and check-in card holds their goal, target weight and next check-in. Their nutrition targets, meal slots and fiber are under Open their account, then Nutrition (turn on Nutrition in the same menu first)." },
         newEyebrow: 'New for coaches',
-        routines: { eyebrow: 'Routines', title: 'Sending routines', body: "Build a routine in Routines (under More on a phone), then tap its send button to copy it into a trainee's account. Or open a trainee's Training tab to change their weekly plan right there, without switching into their account." },
+        routines: { eyebrow: 'Routines', title: 'Sending routines', body: "Build a routine in Routines (under You on a phone), then tap its send button to copy it into a trainee's account. Or open a trainee's Training tab to change their weekly plan right there, without switching into their account." },
         remove: { eyebrow: 'Removing', title: 'Removing or handing back', body: "On a trainee's page, the three-dot menu has Remove from app, which stops them using Omes. They can still download or delete their data, and Restore in the same menu brings them back. Return to {owner} hands the trainee back to {owner}." },
         owner: { eyebrow: '{owner}', title: 'What {owner} can do', body: "{owner} can change your trainee places, freeze your coach account, remove you from the app, or end your coach role once you have no trainees. While you're frozen or removed, your trainees stay with you, and nobody, {owner} included, sees their data." },
       },
@@ -1219,7 +1226,7 @@ Tap a day to see what's planned, then tap the play button next to a routine to s
 
 Plans changed? On a day's panel, tap "Start a different workout today" (or "Train anyway today" on a rest day) and pick any routine.
 
-Tap the pencil icon above the week to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio. Your routines are under Routines (under More if Nutrition has its own tab) and your past workouts are under History.
+Tap the pencil icon above the week to choose which routines go on which days. Each day can hold up to three: mobility, strength and cardio. Your routines are under Routines (under You if Nutrition has its own tab) and your past workouts are under History.
 
 If you leave a workout half-finished (your phone locks, or you switch apps), you'll see an "In progress" card at the top when you come back. Tap "Resume" and you pick up exactly where you left off. Nothing is lost. If you don't want that workout any more, tap "Discard" on the card and confirm.`,
       s3title: 'Exercises — your personal list of movements',
@@ -1273,7 +1280,7 @@ To remove a workout, open it, tap "Delete" and confirm. It can't be undone.`,
 
 The progress chart follows your top set from each workout. For cardio you can switch the chart between time, distance, speed and pace. Speed and pace only count intervals where you logged a distance.`,
       s8title: 'Weight — tracking your body weight',
-      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional. Find it under More. On Today, the "Log today's weight" box adds it in one step, and "Not today" hides the box until tomorrow.`,
+      s8body: `Separate from exercises — this is just for logging your own body weight over time if you want to, with a simple chart. Totally optional. Find it under You. On Today, the "Log today's weight" box adds it in one step, and "Not today" hides the box until tomorrow.`,
       s9title: 'Summary — exporting your training',
       s9body: `If you (or your trainer) want a written report of a week, month, year or custom date range, this page builds one you can copy or download.
 
@@ -2371,6 +2378,13 @@ You can also share a picture of a finished workout (from the recap screen, or th
       unreadCount: (n) => (n === 1 ? 'הודעה אחת שלא נקראה' : `${n} הודעות שלא נקראו`),
       unreadLabel: (n) => (n === 1 ? 'הודעה אחת שלא נקראה' : `${n} הודעות שלא נקראו`),
     },
+    you: {
+      coach: 'מאמן',
+      coaching: 'אימון',
+      training: 'אימונים',
+      myTraining: 'האימונים שלי',
+      app: 'אפליקציה',
+    },
     nav: {
       account: 'חשבון',
       dashboard: 'לוח בקרה',
@@ -2388,7 +2402,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       today: 'היום',
       progress: 'התקדמות',
       nutritionTab: 'תזונה',
-      more: 'עוד',
+      you: 'אני',
       tabs: 'ניווט ראשי',
     },
     layout: {
@@ -2709,7 +2723,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       weight: { eyebrow: 'משקל גוף', title: 'שוקלים כל בוקר', body: 'הקלידו כאן את המשקל של היום. לאורך השבועות הוא הופך למגמה, כך שתנודות יומיות לא יבלבלו אתכם.' },
       tabs: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתוכניות נמצאות תוכניות האימון שלכם, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון (היום) תמיד מחזיר אתכם לכאן.' },
       tabsNutrition: { eyebrow: 'התמצאות', title: 'מכאן עוברים בין המסכים', body: 'בתזונה מתעדים אוכל ומים, בהיסטוריה כל אימון ששמרתם, ובהתקדמות הגרפים והשיאים. הראשון (היום) תמיד מחזיר אתכם לכאן.' },
-      more: { eyebrow: 'עוד', title: 'כל השאר', body: 'הודעות מהמאמן, משקל גוף, תזכורות, חשבון (שם בוחרים מראה בהיר או כהה), עזרה ושפה נמצאים תחת עוד.' },
+      you: { eyebrow: 'אני', title: 'כל השאר', body: 'הודעות מהמאמן, משקל גוף, תזכורות, חשבון (שם בוחרים מראה בהיר או כהה), עזרה ושפה נמצאים תחת אני.' },
       coach: {
         homeTitle: 'אתם מאמנים עכשיו',
         homeBody: 'סיור קצר בעמוד המתאמנים: המתאמנים שלכם, ההגדרות והמראה שלכם, הזמנות, מקומות למתאמנים, ומה {owner} יכול לעשות.',
@@ -2725,7 +2739,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
         settings: { eyebrow: 'הגדרות מאמן', title: 'התאימו לעצמכם', body: 'כפתור ההגדרות בראש העמוד פותח את הגדרות המאמן: המראה שלכם (השם, הלוגו והצבע שהמתאמנים רואים), שאלות צ׳ק-אין שבועי, אילו משימות והתראות תקבלו, משוב שמור והודעת ההזמנה שלכם. גם התוכניות (לתת תוכנית אחת לכמה מתאמנים בבת אחת) נמצאות שם.' },
         setup: { eyebrow: 'עמוד מתאמן', title: 'מגדירים כל מתאמן', body: 'בעמוד של מתאמן, הקישו על שלוש הנקודות ליד השם ובחרו ״הגדרות המתאמן״. כרטיס ״מעקב״ קובע אילו מדידות גוף מתעדים (אפשר להוסיף משלכם), אחרי כמה ימי שקט תקבלו התראה, אם רואים הודעות ואת כרטיס השקילה היומית, ומתי תגיע תזכורת. כרטיס ״יעד וצ׳ק-אין״ מכיל את היעד, משקל היעד והצ׳ק-אין הבא. יעדי התזונה, הארוחות ביומן והסיבים נמצאים ב״כניסה לחשבון המתאמן״, ואז תזונה (קודם הפעילו ״תזונה: פעיל״ באותו תפריט).' },
         newEyebrow: 'חדש למאמנים',
-        routines: { eyebrow: 'תוכניות', title: 'שליחת תוכניות', body: 'בנו תוכנית בתוכניות (בטלפון, תחת עוד), והקישו על כפתור השליחה שלה כדי להעתיק אותה לחשבון של מתאמן. אפשר גם לפתוח את לשונית אימונים בעמוד המתאמן ולשנות שם את התוכנית השבועית, בלי להיכנס לחשבון.' },
+        routines: { eyebrow: 'תוכניות', title: 'שליחת תוכניות', body: 'בנו תוכנית בתוכניות (בטלפון, תחת אני), והקישו על כפתור השליחה שלה כדי להעתיק אותה לחשבון של מתאמן. אפשר גם לפתוח את לשונית אימונים בעמוד המתאמן ולשנות שם את התוכנית השבועית, בלי להיכנס לחשבון.' },
         remove: { eyebrow: 'הסרה', title: 'הסרה או החזרה', body: 'בעמוד של מתאמן, בתפריט שלוש הנקודות, ״הסרה מהאפליקציה״ מפסיקה את השימוש ב-Omes. עדיין אפשר להוריד או למחוק את המידע, ו״שחזור״ באותו תפריט מחזיר. ״החזרה אל {owner}״ מעבירה את המתאמן בחזרה אל {owner}.' },
         owner: { eyebrow: '{owner}', title: 'מה {owner} יכול לעשות', body: '{owner} יכול לשנות את מספר המקומות שלכם, להקפיא את חשבון המאמן שלכם, להסיר אתכם מהאפליקציה, או לסיים את תפקיד המאמן כשאין לכם מתאמנים. בזמן הקפאה או הסרה המתאמנים נשארים אצלכם, ואף אחד, כולל {owner}, לא רואה את המידע שלהם.' },
       },
@@ -3518,7 +3532,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
 
 התוכניות השתנו? בחלון של יום הקישו "התחלת אימון אחר היום" (או "להתאמן בכל זאת היום" ביום מנוחה) ובחרו כל תוכנית.
 
-הקישו על העיפרון מעל השבוע כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו. התוכניות שלכם נמצאות ב"תוכניות" (תחת עוד, אם לתזונה יש לשונית משלה), והאימונים שעשיתם ב"היסטוריה".
+הקישו על העיפרון מעל השבוע כדי לבחור אילו תוכניות יהיו בכל יום. בכל יום אפשר עד שלוש: מוביליטי, כוח וקרדיו. התוכניות שלכם נמצאות ב"תוכניות" (תחת אני, אם לתזונה יש לשונית משלה), והאימונים שעשיתם ב"היסטוריה".
 
 אם תעזבו אימון באמצע (הטלפון ננעל או עברתם לאפליקציה אחרת), תראו כרטיס "אימון בעיצומו" למעלה כשתחזרו. הקישו "המשך" ותמשיכו בדיוק מהמקום שעצרתם. שום דבר לא הולך לאיבוד. אם אתם לא רוצים את האימון הזה יותר, הקישו "מחיקה" על הכרטיס ואשרו.`,
       s3title: 'תרגילים — הרשימה האישית שלכם',
@@ -3572,7 +3586,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 
 גרף ההתקדמות מתבסס על הסט הכבד ביותר מכל אימון. בקרדיו אפשר להחליף בין זמן, מרחק, מהירות וקצב. מהירות וקצב נספרים רק באינטרוולים שתועד בהם מרחק.`,
       s8title: 'משקל — מעקב משקל הגוף שלכם',
-      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי. תמצאו אותו תחת עוד. במסך היום, התיבה "תיעוד המשקל של היום" מוסיפה אותו בצעד אחד, ו"לא היום" מסתירה אותה עד מחר.`,
+      s8body: `נפרד מהתרגילים — זה רק לתיעוד המשקל שלכם לאורך זמן אם תרצו, עם גרף פשוט. לגמרי אופציונלי. תמצאו אותו תחת אני. במסך היום, התיבה "תיעוד המשקל של היום" מוסיפה אותו בצעד אחד, ו"לא היום" מסתירה אותה עד מחר.`,
       s9title: 'סיכום — ייצוא האימונים שלכם',
       s9body: `אם אתם (או המאמן שלכם) רוצים דוח כתוב של שבוע, חודש, שנה או טווח תאריכים מותאם אישית, הדף הזה בונה אחד שאפשר להעתיק או להוריד.
 

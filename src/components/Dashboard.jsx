@@ -272,7 +272,7 @@ export default function Dashboard() {
     { target: 'week', ...t('tour.week') },
     { target: 'weight', ...t('tour.weight') },
     { target: 'tabs', ...t(nutritionAllowed ? 'tour.tabsNutrition' : 'tour.tabs') },
-    { target: 'tab-more', ...t('tour.more') },
+    { target: 'tab-you', ...t('tour.you') },
   ]
 
   // Nothing left to start today (a planned rest day, or today's plan is
