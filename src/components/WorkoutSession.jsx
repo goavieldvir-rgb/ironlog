@@ -848,7 +848,11 @@ export default function WorkoutSession() {
   }
 
   async function handleFinish() {
-    // Nothing typed outside the limits is saved.
+    // Nothing typed outside the limits, and no workout from the future, is saved.
+    if (date > todayISO()) {
+      toast(t('workout.dateInFuture'), 'error')
+      return
+    }
     const bad = findOutOfRange(entries)
     if (bad) {
       const sets = entries[bad.entryIndex].sets
@@ -1102,7 +1106,13 @@ export default function WorkoutSession() {
                 ref={dateInputRef}
                 type="date"
                 value={date}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
+                max={todayISO()}
+                onChange={(e) => {
+                  if (!e.target.value) return
+                  // The picker's max isn't enforced by every browser.
+                  if (e.target.value > todayISO()) toast(t('workout.dateInFuture'), 'error')
+                  else setDate(e.target.value)
+                }}
                 tabIndex={-1}
                 aria-hidden="true"
                 className="sr-only"
