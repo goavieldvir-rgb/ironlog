@@ -4,6 +4,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { Plus, Trash2, ArrowUp, ArrowDown, Library, Video, StickyNote, Link2 } from 'lucide-react'
 import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, addRoutine, updateRoutine, addExercise, updateExercise } from '../lib/db.js'
@@ -18,9 +19,11 @@ import { disambiguateLabels } from '../lib/disambiguate.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import RestSelect from './RestSelect.jsx'
 import { cleanRest, formatRest } from '../lib/rest.js'
+import { clearRoutineDraft, loadRoutineDraft, saveRoutineDraft } from '../lib/routineDraft.js'
 
 export default function RoutineBuilder() {
   const { effectiveUid } = useAdmin()
+  const { user } = useAuth()
   const { t, lang } = useLanguage()
   const { toast, confirm } = useFeedback()
   const { id } = useParams()
@@ -43,16 +46,58 @@ export default function RoutineBuilder() {
   const baseline = useRef(JSON.stringify({ name: '', category: 'strength', items: [] }))
   const savedRef = useRef(false)
 
+  // An unsaved routine is kept in this browser (per signed-in account, per
+  // person it is built for, per routine) and offered again on return.
+  const draftOwner = user?.uid && effectiveUid ? `${user.uid}:${effectiveUid}` : null
+  const draftKey = id || 'new'
+  const draftTag = draftOwner ? `${draftOwner}|${draftKey}` : null
+  // The draft the form was last filled from; autosave waits for it, so a form
+  // never writes into another routine's (or account's) slot.
+  const [readyTag, setReadyTag] = useState(null)
+  const [restored, setRestored] = useState(false)
+  const loadedTag = useRef(null)
+
   useEffect(() => {
-    if (existing) {
-      setName(existing.name)
-      setCategory(existing.category)
-      setItems(existing.exercises || [])
-      baseline.current = JSON.stringify({ name: existing.name, category: existing.category, items: existing.exercises || [] })
-    }
-  }, [existing])
+    if (id && !existing) return // still loading
+    if (!draftOwner) return
+    // A refresh of the saved routine never overwrites what is being edited.
+    const fresh = loadedTag.current !== draftTag
+    if (!fresh && JSON.stringify({ name, category, items }) !== baseline.current) return
+    const base = id
+      ? { name: existing.name, category: existing.category, items: existing.exercises || [] }
+      : { name: '', category: 'strength', items: [] }
+    baseline.current = JSON.stringify(base)
+    const d = loadRoutineDraft(draftOwner, draftKey)
+    const useDraft = !!d && JSON.stringify({ name: d.name, category: d.category, items: d.items }) !== baseline.current
+    const v = useDraft ? d : base
+    setName(v.name)
+    setCategory(v.category)
+    setItems(v.items)
+    if (fresh) setRestored(useDraft)
+    loadedTag.current = draftTag
+    setReadyTag(draftTag)
+  }, [existing, id, draftOwner, draftKey])
 
   const dirty = !savedRef.current && JSON.stringify({ name, category, items }) !== baseline.current
+
+  // Keep the draft in step with the form; nothing to keep once it matches
+  // what is saved.
+  useEffect(() => {
+    if (!draftTag || readyTag !== draftTag || savedRef.current) return
+    if (dirty) saveRoutineDraft(draftOwner, draftKey, { name, category, items })
+    else clearRoutineDraft(draftOwner, draftKey)
+  }, [readyTag, draftTag, dirty, name, category, items, draftOwner, draftKey])
+
+  async function discardDraft() {
+    const ok = await confirm({ title: t('routines.leaveTitle'), body: t('routines.leaveBody'), confirmLabel: t('routines.leaveConfirm'), danger: true })
+    if (!ok) return
+    const base = JSON.parse(baseline.current)
+    clearRoutineDraft(draftOwner, draftKey)
+    setName(base.name)
+    setCategory(base.category)
+    setItems(base.items)
+    setRestored(false)
+  }
 
   // Closing the tab or reloading with unsaved work also asks first.
   useEffect(() => {
@@ -77,7 +122,36 @@ export default function RoutineBuilder() {
       if (!ok) return
     }
     savedRef.current = true
+    clearRoutineDraft(draftOwner, draftKey)
     navigate('/routines')
+  }
+
+  // A routine holds one category (the weekly plan has one slot per category,
+  // and the logging screen shows sets x reps or minutes by category), so
+  // switching never leaves exercises of the old one behind unasked: it asks,
+  // and only removes them on a yes.
+  const itemCategory = (it) => exercises.find((e) => e.id === it.exerciseId)?.category || (it.category === 'cardio' ? 'cardio' : null)
+  // Cardio items are timed, the others are sets and reps: never mixed.
+  const fitsCategory = (it, cat) => {
+    const own = itemCategory(it)
+    return (!own || own === cat) && (it.category === 'cardio') === (cat === 'cardio')
+  }
+  async function changeCategory(next) {
+    if (next === category) return
+    const misfits = items.filter((it) => !fitsCategory(it, next))
+    if (misfits.length) {
+      const label = { strength: t('tabs.strength'), mobility: t('tabs.mobility'), cardio: t('tabs.cardio') }[next]
+      const ok = await confirm({
+        title: t('routines.switchCategoryTitle', { category: label }),
+        body: t('routines.switchCategoryBody', { category: label }),
+        confirmLabel: t('routines.switchCategoryConfirm'),
+        cancelLabel: t('routines.switchCategoryKeep'),
+        danger: true,
+      })
+      if (!ok) return
+      setItems(items.filter((it) => fitsCategory(it, next)))
+    }
+    setCategory(next)
   }
 
   const availableExercises = exercises.filter((e) => e.category === category)
@@ -201,8 +275,15 @@ export default function RoutineBuilder() {
     setItems(copy)
   }
 
+  // Target sets 1 to 20 (strength and mobility); minutes and effort at least 1 (cardio).
+  const itemInvalid = (it) =>
+    isCardio
+      ? !((it.targetDuration ?? 20) >= 1 && (it.targetIntensity ?? 5) >= 1)
+      : !(it.targetSets !== '' && Number.isInteger(Number(it.targetSets)) && Number(it.targetSets) >= 1 && Number(it.targetSets) <= 20)
+  const hasInvalid = items.some(itemInvalid)
+
   async function handleSave() {
-    if (!name.trim() || items.length === 0) return
+    if (!name.trim() || items.length === 0 || hasInvalid) return
     setSaving(true)
     try {
       // Drop the optional coach fields when empty, and a superset link on the
@@ -228,6 +309,7 @@ export default function RoutineBuilder() {
       }
       toast(t('routines.routineSaved'))
       savedRef.current = true
+      clearRoutineDraft(draftOwner, draftKey)
       navigate('/routines')
     } catch (err) {
       console.error(err)
@@ -254,6 +336,15 @@ export default function RoutineBuilder() {
 
       <h1 className="text-3xl">{id ? t('routines.editTitle') : t('routines.buildTitle')}</h1>
 
+      {restored && (
+        <div className="flex items-center justify-between gap-2 flex-wrap bg-surface2 rounded-md p-2.5" role="status">
+          <span className="text-sm text-chalkdim">{t('routines.draftRestored')}</span>
+          <Button type="button" variant="ghost" onClick={discardDraft}>
+            {t('routines.leaveConfirm')}
+          </Button>
+        </div>
+      )}
+
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div data-tour="b-name">
@@ -269,7 +360,7 @@ export default function RoutineBuilder() {
               </>
             }
           >
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select value={category} onChange={(e) => changeCategory(e.target.value)}>
               <option value="strength">{t('tabs.strength')}</option>
               <option value="mobility">{t('exercises.catMobility')}</option>
               <option value="cardio">{t('tabs.cardio')}</option>
@@ -349,7 +440,7 @@ export default function RoutineBuilder() {
                     inputMode="numeric"
                     min={1}
                     value={it.targetDuration ?? 20}
-                    onChange={(e) => updateItem(i, { targetDuration: Number(e.target.value) })}
+                    onChange={(e) => updateItem(i, { targetDuration: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-16 text-center num"
                     title={t('routines.targetDuration')}
                   />
@@ -359,7 +450,7 @@ export default function RoutineBuilder() {
                     inputMode="numeric"
                     min={1}
                     value={it.targetIntensity ?? 5}
-                    onChange={(e) => updateItem(i, { targetIntensity: Number(e.target.value) })}
+                    onChange={(e) => updateItem(i, { targetIntensity: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
                     title={it.intensityType === 'hr_zone' ? t('routines.targetHrZone') : t('routines.targetIntensity')}
                   />
@@ -371,8 +462,9 @@ export default function RoutineBuilder() {
                     type="number"
                     inputMode="numeric"
                     min={1}
-                    value={it.targetSets}
-                    onChange={(e) => updateItem(i, { targetSets: Number(e.target.value) })}
+                    value={it.targetSets ?? ''}
+                    max={20}
+                    onChange={(e) => updateItem(i, { targetSets: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
                     title={t('routines.targetSets')}
                     aria-label={t('routines.targetSets')}
@@ -440,6 +532,11 @@ export default function RoutineBuilder() {
                 </button>
               </div>
               </div>
+              {itemInvalid(it) && (
+                <p className="text-sm text-irontext" role="alert">
+                  {t(isCardio ? 'routines.cardioInvalid' : 'routines.setsInvalid')}
+                </p>
+              )}
               {/* Optional coach extras: a cue shown on the workout screen, and a
                   link to the next exercise. Collapsed to a link until used. */}
               {it.coachNote == null ? (
@@ -571,7 +668,7 @@ export default function RoutineBuilder() {
         <Button variant="ghost" onClick={leave}>
           {t('common.cancel')}
         </Button>
-        <Button onClick={handleSave} data-tour="b-save" disabled={saving || !name.trim() || items.length === 0}>
+        <Button onClick={handleSave} data-tour="b-save" disabled={saving || !name.trim() || items.length === 0 || hasInvalid}>
           {saving ? t('common.saving') : t('routines.saveRoutine')}
         </Button>
       </div>

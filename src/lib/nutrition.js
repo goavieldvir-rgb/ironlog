@@ -296,7 +296,9 @@ function check({ data, error }) {
 
 // ---------------------------------------------------------------- diary
 
-const LOG_SELECT = '*, food:foods(name_he,name_en,units,barcode)'
+// The food's per-100 g macros come along so an edited amount can be worked out
+// from them (EditLog) and not from the entry's rounded numbers.
+const LOG_SELECT = '*, food:foods(name_he,name_en,units,barcode,kcal,protein,carbs,fat,fiber)'
 
 export async function getLogs(uid, date) {
   return check(
@@ -779,8 +781,18 @@ export async function approveFood(id) {
   return row
 }
 
+// The product just created from a label, until it has been logged. If the log
+// step fails the form stays open, and saving again must log that product, not
+// create a second identical one.
+let lastLabelFood = null
+export const forgetLabelFood = () => {
+  lastLabelFood = null
+}
+
 // A food typed from a label. Admin entries are the coach's and verified.
 export async function createLabelFood({ uid, isAdmin, lang, name, barcode, kcal, protein, carbs, fat, serving, fiber = null, sugar = null, sat_fat = null, sodium = null }) {
+  const key = JSON.stringify([uid, !!isAdmin, name, barcode || null, kcal, protein, carbs, fat, serving, fiber, sugar, sat_fat, sodium])
+  if (lastLabelFood?.key === key) return lastLabelFood.food
   const he = HEBREW.test(name)
   const food = {
     source: isAdmin ? 'coach' : 'user',
@@ -801,7 +813,9 @@ export async function createLabelFood({ uid, isAdmin, lang, name, barcode, kcal,
     units: serving > 0 ? [{ he: 'מנה', en: 'serving', g: serving }] : [],
   }
   food.search_text = searchTextFor(food)
-  return insertFood(food)
+  const created = await insertFood(food)
+  lastLabelFood = { key, food: created }
+  return created
 }
 
 // ---------------------------------------------------------------- barcode

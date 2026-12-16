@@ -32,6 +32,7 @@ import {
 } from '../../lib/nutrition.js'
 import { catalogBarcodes, catalogFood, loadCatalog } from '../../lib/foodCatalog.js'
 import { isStrongMatch } from '../../lib/foodRank.js'
+import { MAX_QUICK_KCAL } from '../../lib/foodLimits.js'
 import { AmountText, Forward, MacroInputs, MealTabs, MohAttribution, N, Name, OffAttribution, SheetHeader, SourceLabel, UsdaAttribution, mealLabel, useDirtyForm } from './parts.jsx'
 
 // Two-line row: name, then protein first, then kcal (quieter), then source.
@@ -334,6 +335,7 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
     e.preventDefault()
     const kcal = parseNum(quick.kcal)
     if (!Number.isFinite(kcal) || kcal < 0 || quick.kcal === '') return setQuickErr(t('nutrition.quickNeedKcal'))
+    if (kcal > MAX_QUICK_KCAL) return setQuickErr(t('nutrition.quickTooBig', { max: MAX_QUICK_KCAL.toLocaleString('en-US') }))
     const n = (v) => (Number.isFinite(parseNum(v)) ? Math.max(0, parseNum(v)) : 0)
     const row = {
       user_id: uid,
