@@ -38,6 +38,19 @@ export function isNetworkError(err) {
   return !err.code && /^(TypeError|FetchError|AbortError)\b/.test(msg)
 }
 
+// True when the server looked at the workout and refused it, so sending it
+// again will not help: a 4xx answer (not a sign-in that needs renewing, a
+// timeout or "too many requests"), a failed database rule, or numbers outside
+// the allowed range. Those stop being retried on their own and are shown to
+// the person instead; everything else (network, 5xx) keeps retrying.
+export function isPermanentRejection(err) {
+  if (!err || isNetworkError(err)) return false
+  if (err.code === 'SET_RANGE') return true
+  const status = Number(err.status)
+  if (status >= 400 && status < 500) return ![401, 408, 429].includes(status)
+  return /^(22|23)/.test(String(err.code || '')) || err.code === '42501'
+}
+
 // Puts a finished workout in the queue. Returns false when storage isn't
 // available, so the caller can keep the draft instead.
 export function queueSession(authUid, targetUid, session) {
@@ -90,9 +103,45 @@ function markFailed(item) {
   }
 }
 
+function markRejected(item, err) {
+  try {
+    const { key, ...rest } = item
+    const rejected = { at: Date.now(), code: err?.code || null, status: err?.status || null, message: String(err?.message || '').slice(0, 200) }
+    localStorage.setItem(key, JSON.stringify({ ...rest, rejected, attempts: (rest.attempts || 0) + 1, lastTriedAt: Date.now() }))
+  } catch {
+    // ignore
+  }
+}
+
+// Workouts the server refused, which wait for the person to decide.
+export const listRejected = (authUid) => listQueued(authUid).filter((q) => q.rejected)
+const listWaiting = (authUid) => listQueued(authUid).filter((q) => !q.rejected)
+
+// "Try again": puts a refused workout back in the line to be sent.
+export function retryRejected(authUid, key) {
+  const item = listQueued(authUid).find((q) => q.key === key)
+  if (!item) return
+  try {
+    const { key: k, rejected, ...rest } = item
+    localStorage.setItem(k, JSON.stringify(rest))
+  } catch {
+    // ignore
+  }
+  notify()
+}
+
+// "Delete this workout": only ever called after the person confirmed.
+export function discardQueued(authUid, key) {
+  if (!listQueued(authUid).some((q) => q.key === key)) return
+  remove(key)
+  notify()
+}
+
 // Sends what's waiting, one at a time. Stops at the first network failure
-// (the rest would fail the same way). Anything the server rejects for
-// another reason stays queued too: a workout is never thrown away here.
+// (the rest would fail the same way). A workout the server refuses for good
+// is set aside (see isPermanentRejection) and kept for the person to retry
+// or delete; any other failure stays queued and is retried. A workout is
+// never thrown away here.
 // `send(targetUid, session)` is logSession; passed in so this file has no
 // database import. Returns how many this call sent: a call made while a
 // send is already under way waits for it and returns 0, so it's only
@@ -102,18 +151,22 @@ export function flushOutbox(authUid, send) {
   if (running) return running.then(() => 0)
   running = (async () => {
     let sent = 0
-    for (const item of listQueued(authUid)) {
+    let setAside = false
+    for (const item of listWaiting(authUid)) {
       try {
         await send(item.targetUid, item.session)
         remove(item.key)
         sent++
       } catch (err) {
         console.error(err)
-        markFailed(item)
+        if (isPermanentRejection(err)) {
+          markRejected(item, err)
+          setAside = true
+        } else markFailed(item)
         if (isNetworkError(err)) break
       }
     }
-    if (sent) notify()
+    if (sent || setAside) notify()
     return sent
   })().finally(() => {
     running = null
@@ -128,14 +181,15 @@ const RETRY_MS = 30 * 1000
 // online or the app back to the front, and every half minute while any wait.
 // `onSynced(n)` runs after n were sent.
 export function useOutbox(authUid, send, onSynced) {
-  const [count, setCount] = useState(() => listQueued(authUid).length)
+  const [count, setCount] = useState(() => listWaiting(authUid).length)
+  const [rejected, setRejected] = useState(() => listRejected(authUid))
   const [syncing, setSyncing] = useState(false)
   // Latest callbacks, so a new function each render doesn't restart syncing.
   const cb = useRef({ send, onSynced })
   cb.current = { send, onSynced }
 
   const syncNow = useCallback(async () => {
-    if (!authUid || !listQueued(authUid).length) return 0
+    if (!authUid || !listWaiting(authUid).length) return 0
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0
     setSyncing(true)
     try {
@@ -144,12 +198,16 @@ export function useOutbox(authUid, send, onSynced) {
       return sent
     } finally {
       setSyncing(false)
-      setCount(listQueued(authUid).length)
+      setCount(listWaiting(authUid).length)
+      setRejected(listRejected(authUid))
     }
   }, [authUid])
 
   useEffect(() => {
-    const refresh = () => setCount(listQueued(authUid).length)
+    const refresh = () => {
+      setCount(listWaiting(authUid).length)
+      setRejected(listRejected(authUid))
+    }
     const onStorage = (e) => {
       if (!e.key || e.key.startsWith(PREFIX)) refresh()
     }
@@ -176,5 +234,5 @@ export function useOutbox(authUid, send, onSynced) {
     return () => clearInterval(timer)
   }, [count, syncNow])
 
-  return { count, syncing, syncNow }
+  return { count, rejected, syncing, syncNow }
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { readAll } from './readAll.js'
 import { workingSets } from './warmup.js'
-
+import { findOutOfRange } from './setLimits.js'
 import { collectionCache, forgetCollection, clearCollectionCache, fetchRows, REUSE_MS } from './collectionCache.js'
 export { forgetCollection, clearCollectionCache }
 
@@ -344,11 +344,23 @@ export async function deleteRoutine(uid, id) {
 // optional).
 export function isCompletedSet(entry, s) {
   if (entry.category === 'cardio') {
-    return s.duration !== '' && s.duration !== null && s.duration !== undefined
+    return s.duration !== '' && s.duration !== null && s.duration !== undefined && Number(s.duration) > 0
   }
-  const repsOk = s.reps !== '' && s.reps !== null
+  // Zero reps is not a set that was done.
+  const repsOk = s.reps !== '' && s.reps !== null && s.reps !== undefined && Number(s.reps) >= 1
   const weightOk = entry.bodyweight ? true : s.weight !== '' && s.weight !== null
   return repsOk && weightOk
+}
+
+// Throws before anything is saved when a set holds a number outside its
+// limits (see setLimits.js), so nothing absurd is stored and nothing typed is
+// dropped or changed behind the person's back.
+export function assertSetsInRange(entries) {
+  if (findOutOfRange(entries)) {
+    const err = new Error('SET_RANGE')
+    err.code = 'SET_RANGE'
+    throw err
+  }
 }
 
 // Strips sets that were planned but never filled in (e.g. a routine that
@@ -367,6 +379,7 @@ export function cleanEntries(entries) {
 export async function logSession(uid, session) {
   forgetCollection('sessions')
   forgetCollection('exercises')
+  assertSetsInRange(session.entries)
   session = { ...session, entries: cleanEntries(session.entries) }
   if (session.entries.length === 0) throw new Error('EMPTY_SESSION')
   // The id is made once per workout on the client, so a Finish retried after
@@ -386,10 +399,15 @@ export async function logSession(uid, session) {
     ...(session.startedAt ? { started_at: session.startedAt } : {}),
     ...(session.durationMinutes != null ? { duration_minutes: session.durationMinutes } : {}),
   }
-  const { error: sessionError } = session.id
+  const { error: sessionError, status } = session.id
     ? await supabase.from('sessions').upsert(row, { onConflict: 'id' })
     : await supabase.from('sessions').insert(row)
-  if (sessionError) throw sessionError
+  if (sessionError) {
+    // The HTTP status tells a refusal (4xx) from a server hiccup (5xx), which
+    // the offline queue needs to know (see outbox.js).
+    if (status && sessionError.status == null) sessionError.status = status
+    throw sessionError
+  }
 
   // Only overwrite an exercise's remembered note when a new one was
   // actually written — a session with no note shouldn't erase "seat on 4".
@@ -400,9 +418,32 @@ export async function logSession(uid, session) {
   // when building the next session.
   // In parallel: the session is already saved, so a failed update here only
   // logs (the hint just stays stale) and never fails the Finish.
+  // "Last time" is the newest workout, not the one saved last: a workout
+  // logged for an earlier date (or an old one sent late from the offline
+  // queue) leaves it alone. On the same day the later-saved workout wins.
+  const exerciseIds = [...new Set(session.entries.map((e) => e.exerciseId).filter(Boolean))]
+  const lastDates = new Map()
+  let lastDatesKnown = false
+  if (exerciseIds.length) {
+    try {
+      const { data, error } = await supabase.from('exercises').select('id, last_date').in('id', exerciseIds).eq('user_id', uid)
+      if (error) console.error(error)
+      else {
+        lastDatesKnown = true
+        for (const row of data || []) lastDates.set(row.id, row.last_date || null)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
   await Promise.all(
     session.entries.map(async (entry) => {
       if (!entry.exerciseId) return
+      // Can't tell which is newer: keep what's there rather than risk
+      // putting an old workout over a newer one.
+      if (!lastDatesKnown) return
+      const currentLast = lastDates.get(entry.exerciseId)
+      if (currentLast && session.date < currentLast) return
       const completedSets = workingSets(entry.sets).filter((s) => isCompletedSet(entry, s))
       if (completedSets.length === 0) return
       const last = completedSets[completedSets.length - 1]
@@ -565,7 +606,10 @@ export async function updateSession(uid, id, patch) {
   const row = {}
   if (patch.date !== undefined) row.date = patch.date
   if (patch.notes !== undefined) row.notes = patch.notes
-  if (patch.entries !== undefined) row.entries = cleanEntries(patch.entries)
+  if (patch.entries !== undefined) {
+    assertSetsInRange(patch.entries)
+    row.entries = cleanEntries(patch.entries)
+  }
   if (patch.gymId !== undefined) row.gym_id = patch.gymId || null
 
   // Exercises in the session before the edit, so one removed by the edit

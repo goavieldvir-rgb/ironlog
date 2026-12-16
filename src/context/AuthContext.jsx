@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase, isPasswordRecovery, clearPasswordRecovery, signupRedirect } from '../supabase.js'
 import { removeDeviceReminder } from '../lib/push.js'
-import { clearAllDrafts } from '../lib/draft.js'
+import { dropExpiredDrafts } from '../lib/draft.js'
 import { flushOutbox } from '../lib/outbox.js'
 import { logSession, clearCollectionCache } from '../lib/db.js'
 import { assurance } from '../lib/mfa.js'
@@ -196,7 +196,8 @@ export function AuthProvider({ children }) {
           new Promise((r) => setTimeout(r, 3000)),
         ])
       }
-      clearAllDrafts()
+      // Unfinished workouts stay on the phone for the next sign-in (see draft.js).
+      dropExpiredDrafts()
       clearCollectionCache()
       forgetPage()
       return supabase.auth.signOut()

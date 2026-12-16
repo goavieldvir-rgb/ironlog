@@ -9,7 +9,7 @@ import { fmtDate, toLocalISODate, weekStartOf } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
-import { listDrafts, clearDraft } from '../lib/draft.js'
+import { listDrafts, clearDraft, DRAFTS_CHANGED } from '../lib/draft.js'
 import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
@@ -158,9 +158,12 @@ export default function Dashboard() {
     const onVisible = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', refresh)
+    // A workout finished saving (or failed to) while this screen was open.
+    window.addEventListener(DRAFTS_CHANGED, refresh)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', refresh)
+      window.removeEventListener(DRAFTS_CHANGED, refresh)
     }
   }, [effectiveUid])
 
