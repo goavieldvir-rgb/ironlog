@@ -24,6 +24,8 @@ import {
   getTargets,
   ownTargetsReady,
   insertLogs,
+  forgetLabelFood,
+  parseNum,
   isNotSetUp,
   saveMeal,
   saveTargets,
@@ -365,7 +367,10 @@ function Diary() {
     const options = buildUnitOptions(food, lang, t)
     const option = options.find((o) => o.kind === 'unit') || options.find((o) => o.kind === '100g')
     const row = foodLogRow({ uid, date, meal, food, lang, option, qty: 1 })
-    if (await addLogs([row], t('nutrition.added', { name: row.name }))) backToAdd()
+    if (await addLogs([row], t('nutrition.added', { name: row.name }))) {
+      forgetLabelFood()
+      backToAdd()
+    }
   }
 
   async function copyPrevious() {
