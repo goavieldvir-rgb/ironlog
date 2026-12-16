@@ -585,9 +585,12 @@ function Diary() {
         </div>
       )}
       {loadError && !notSetUp && (
-        <div>
-          <LoadError onRetry={reload} />
-        </div>
+        <>
+          <div>
+            <LoadError onRetry={reload} />
+          </div>
+          {addRow}
+        </>
       )}
 
       {targetsKnown && (
