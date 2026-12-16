@@ -251,7 +251,19 @@ export default function WorkoutSession() {
   // interval for cardio — so what the lifter sees and what the coach gets
   // notified about never disagree.
   const { personalBests, pastStrengthSets } = useMemo(() => recordBaseline(recordSessions), [recordSessions])
-  const routine = useMemo(() => routines.find((r) => r.id === routineId), [routines, routineId])
+  const liveRoutine = useMemo(() => routines.find((r) => r.id === routineId), [routines, routineId])
+  // A routine deleted while its workout was unfinished: the draft still holds
+  // the exercises and sets, so the workout carries on from the draft alone
+  // (and is saved under the routine's name). Latched once found, so it stays
+  // put after the draft is cleared on Finish.
+  const goneRoutine = useRef(null)
+  if (!liveRoutine && !isFreestyle && !routinesLoading && !routinesError && !goneRoutine.current) {
+    const orphan = loadDraft(effectiveUid, routineId)
+    if (orphan && orphan.routineId === routineId) {
+      goneRoutine.current = { id: orphan.routineId, name: orphan.routineName, category: orphan.category || 'strength', exercises: [], gone: true }
+    }
+  }
+  const routine = liveRoutine || goneRoutine.current
   // Each routine keeps its own in-progress workout, so starting a second
   // one never overwrites an unfinished first.
   const draftKey = isFreestyle ? FREESTYLE_KEY : routineId
@@ -978,8 +990,6 @@ export default function WorkoutSession() {
   }
 
   if (!isFreestyle && !routinesLoading && !routine) {
-    const draft = loadDraft(effectiveUid, draftKey)
-    if (draft?.routineId === routineId) clearDraft(effectiveUid, draftKey)
     return (
       <div className="flex flex-col items-start gap-4">
         <p className="text-chalkdim">{t('workout.routineNotFound')}</p>
@@ -1099,6 +1109,12 @@ export default function WorkoutSession() {
           </button>
         </header>
 
+        {routine?.gone && !liveRoutine && (
+          <p className="rounded-xl bg-surface2 px-3 py-2 text-[13px] text-chalk" role="status">
+            {t('workout.routineGoneNote')}
+          </p>
+        )}
+
         {staleSince && (
           <div className="rounded-xl bg-surface2 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" role="status">
             <p className="text-chalk flex-1 min-w-[200px]">
@@ -1116,9 +1132,12 @@ export default function WorkoutSession() {
               >
                 {t('workout.staleKeep')}
               </button>
-              <button type="button" onClick={startFresh} className="press min-h-[44px] px-3 text-chalkdim hover:text-chalk">
-                {t('workout.staleFresh')}
-              </button>
+              {/* Starting over would need the routine's template, which is gone. */}
+              {!routine?.gone && (
+                <button type="button" onClick={startFresh} className="press min-h-[44px] px-3 text-chalkdim hover:text-chalk">
+                  {t('workout.staleFresh')}
+                </button>
+              )}
             </div>
           </div>
         )}
