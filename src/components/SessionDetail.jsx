@@ -372,10 +372,10 @@ function TrainerComment({ session, effectiveUid, isAdmin, isNew, onSaved, t }) {
                 key={i}
                 type="button"
                 onClick={() => setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${sn}` : sn))}
-                className="max-w-full truncate min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
+                className="hit max-w-full inline-flex items-center min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
                 title={sn}
               >
-                <bdi>{sn}</bdi>
+                <bdi className="min-w-0 truncate">{sn}</bdi>
               </button>
             ))}
           </div>

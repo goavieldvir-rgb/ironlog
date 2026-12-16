@@ -530,7 +530,7 @@ function Diary() {
                 max={lastDay}
                 onChange={(e) => e.target.value && setDate(e.target.value)}
                 onClick={(e) => e.currentTarget.showPicker?.()}
-                className="absolute inset-0 opacity-0 cursor-pointer !min-h-0 !p-0"
+                className="absolute inset-x-0 -inset-y-1.5 opacity-0 cursor-pointer !min-h-0 !p-0"
               />
             </label>
             {isFuture && <span className="text-xs text-chalkdim bg-surface2 rounded-full px-2 py-0.5 whitespace-nowrap">{t('nutrition.planned')}</span>}
@@ -736,7 +736,7 @@ function Diary() {
       )}
 
       {stack.length > 0 && (
-        <Sheet onClose={requestCloseAll} label={t('nutrition.title')}>
+        <Sheet onClose={requestCloseAll} label={t('nutrition.title')} back={false}>
           {stack.map((v, i) => {
             const isTop = i === stack.length - 1
             const common = { onClose: requestCloseAll, onBack: i > 0 ? requestPop : undefined }

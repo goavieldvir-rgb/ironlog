@@ -5,6 +5,9 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { fmtDate } from '../lib/dates.js'
 import { photoSrc, photoSrcNow, thumbPath } from '../lib/photos.js'
 import ZoomPane, { UNZOOMED, zoomAt } from './ZoomPane.jsx'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
+import { useScrollLock } from '../lib/scrollLock.js'
 
 export function photoDate(lang, iso) {
   return fmtDate(lang, new Date(iso + 'T00:00:00'), { month: 'short', day: 'numeric', year: 'numeric' })
@@ -59,42 +62,9 @@ export function PhotoThumb({ photo, alt, className = '' }) {
   )
 }
 
-// Keeps the browser's Back button (and Android's back gesture) closing the
-// full-screen view instead of leaving the page.
-export function useBackToClose(onClose) {
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
-  useEffect(() => {
-    window.history.pushState({ ...(window.history.state || {}), photoViewer: true }, '')
-    const onPop = () => closeRef.current()
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-  return useCallback(() => {
-    if (window.history.state?.photoViewer) window.history.back()
-    else closeRef.current()
-  }, [])
-}
-
-// Full-screen frame shared by the single-photo viewer and the comparison:
-// stops the page behind from scrolling, and puts focus back where it was.
-export function useFullScreen(firstFocus) {
-  useEffect(() => {
-    const prevFocus = document.activeElement
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    firstFocus.current?.focus()
-    return () => {
-      document.body.style.overflow = prevOverflow
-      prevFocus?.focus?.()
-    }
-  }, [firstFocus])
-}
-
-export function IconButton({ label, onClick, children, pressed, disabled, btnRef }) {
+export function IconButton({ label, onClick, children, pressed, disabled }) {
   return (
     <button
-      ref={btnRef}
       type="button"
       onClick={onClick}
       aria-label={label}
@@ -114,10 +84,13 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, onDownloa
   const { t, lang } = useLanguage()
   const rtl = lang === 'he'
   const [view, setView] = useState(UNZOOMED)
-  const closeBtn = useRef(null)
   const stage = useRef(null)
-  const close = useBackToClose(onClose)
-  useFullScreen(closeBtn)
+  const dialogRef = useRef(null)
+  // The shared sheet hooks: Escape, focus in and back out, Back closes only
+  // this view (a confirm on top closes first), and the page behind stays put.
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
+  useScrollLock(true)
 
   const photo = photos[index]
   const full = usePhotoSrc(photo?.path)
@@ -145,8 +118,7 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, onDownloa
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') close()
-      else if (e.key === 'ArrowRight') go(rtl ? -1 : 1)
+      if (e.key === 'ArrowRight') go(rtl ? -1 : 1)
       else if (e.key === 'ArrowLeft') go(rtl ? 1 : -1)
       else if (e.key === '+' || e.key === '=') zoomBy(1.5)
       else if (e.key === '-') zoomBy(1 / 1.5)
@@ -161,14 +133,14 @@ export default function PhotoViewer({ photos, index, onIndex, onClose, onDownloa
 
   return createPortal(
     <div
-      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk"
-      role="dialog"
-      aria-modal="true"
+      ref={dialogRef}
+      {...dialogProps}
+      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk outline-none"
       aria-label={label}
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className="flex items-center gap-1 px-1 py-1">
-        <IconButton label={t('common.close')} onClick={close} btnRef={closeBtn}>
+        <IconButton label={t('common.close')} onClick={onClose}>
           <X size={22} />
         </IconButton>
         <div className="flex-1 min-w-0 px-1">

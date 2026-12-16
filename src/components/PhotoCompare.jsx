@@ -4,7 +4,10 @@ import { Columns2, Link, Maximize2, RotateCcw, Rows2, Unlink, X, ZoomIn, ZoomOut
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { ANGLES, thumbPath } from '../lib/photos.js'
 import ZoomPane, { UNZOOMED, zoomAt } from './ZoomPane.jsx'
-import { IconButton, photoDate as fullDate, useBackToClose, useFullScreen, usePhotoSrc } from './PhotoViewer.jsx'
+import { IconButton, photoDate as fullDate, usePhotoSrc } from './PhotoViewer.jsx'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
+import { useScrollLock } from '../lib/scrollLock.js'
 
 // A compare photo: the thumbnail first, then the full image.
 function useBestSrc(photo) {
@@ -46,10 +49,11 @@ function CompareFullScreen({ before, after, angleLabel, renderSelect, onClose })
   const [linked, setLinked] = useState(true)
   const [layout, setLayout] = useState('cols')
   const [views, setViews] = useState([UNZOOMED, UNZOOMED])
-  const closeBtn = useRef(null)
   const stage = useRef(null)
-  const close = useBackToClose(onClose)
-  useFullScreen(closeBtn)
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
+  useScrollLock(true)
 
   useEffect(() => setViews([UNZOOMED, UNZOOMED]), [layout])
 
@@ -69,8 +73,7 @@ function CompareFullScreen({ before, after, angleLabel, renderSelect, onClose })
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') close()
-      else if (e.key === '+' || e.key === '=') zoomBy(1.5)
+      if (e.key === '+' || e.key === '=') zoomBy(1.5)
       else if (e.key === '-') zoomBy(1 / 1.5)
       else if (e.key === '0') setViews([UNZOOMED, UNZOOMED])
     }
@@ -81,14 +84,14 @@ function CompareFullScreen({ before, after, angleLabel, renderSelect, onClose })
   const zoomed = views.some((v) => v.s > 1)
   return createPortal(
     <div
-      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk"
-      role="dialog"
-      aria-modal="true"
+      ref={dialogRef}
+      {...dialogProps}
+      className="theme-dark fixed inset-0 z-40 bg-black flex flex-col text-chalk outline-none"
       aria-label={t('photos.compareTitle')}
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className="flex items-center gap-1 px-1 py-1">
-        <IconButton label={t('common.close')} onClick={close} btnRef={closeBtn}>
+        <IconButton label={t('common.close')} onClick={onClose}>
           <X size={22} />
         </IconButton>
         <div className="flex-1 min-w-0 px-1 text-sm truncate">{angleLabel}</div>
@@ -205,7 +208,7 @@ export default function PhotoCompare({ photos }) {
                 role="tab"
                 aria-selected={a === current}
                 onClick={() => setAngle(a)}
-                className={`px-3 min-h-9 rounded-[9px] text-sm ${a === current ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                className={`hit px-3 min-h-9 rounded-[9px] text-sm ${a === current ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
               >
                 {t(`photos.angle.${a}`)}
               </button>
@@ -219,7 +222,7 @@ export default function PhotoCompare({ photos }) {
                 key={k}
                 aria-pressed={pair === k}
                 onClick={() => setPair(k)}
-                className={`px-3 min-h-9 rounded-[9px] text-sm ${pair === k ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                className={`hit px-3 min-h-9 rounded-[9px] text-sm ${pair === k ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
               >
                 {t(`photos.vs.${k}`)}
               </button>

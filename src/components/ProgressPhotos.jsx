@@ -237,7 +237,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
                   role="radio"
                   aria-checked={form.angle === a}
                   onClick={() => setForm({ ...form, angle: a })}
-                  className={`px-3 min-h-9 rounded-[9px] text-sm ${form.angle === a ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                  className={`hit px-3 min-h-9 rounded-[9px] text-sm ${form.angle === a ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
                 >
                   {t(`photos.angle.${a}`)}
                 </button>
@@ -280,7 +280,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
             })}
           </ul>
           {photos.length > PREVIEW_COUNT && (
-            <button onClick={() => setShowAll((v) => !v)} className="text-xs text-chalkdim self-start min-h-9">
+            <button onClick={() => setShowAll((v) => !v)} className="hit text-xs text-chalkdim self-start min-h-9">
               {showAll ? t('photos.showLess') : t('photos.showAll')(photos.length)}
             </button>
           )}
@@ -303,7 +303,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
           <p className="text-xs text-chalkdim flex items-center gap-1.5">
             <Lock size={12} /> {t('photos.privateNote')}
           </p>
-          <button onClick={disable} disabled={busy === 'off'} className="text-xs text-irontext min-h-9">
+          <button onClick={disable} disabled={busy === 'off'} className="hit text-xs text-irontext min-h-9">
             {t('photos.turnOff')}
           </button>
         </div>
