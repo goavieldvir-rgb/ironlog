@@ -9,6 +9,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts'
+import { supabase } from '../supabase.js'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -16,7 +17,6 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import {
   useCollection,
   addBodyWeightEntry,
-  updateBodyWeightEntry,
   deleteBodyWeightEntry,
 } from '../lib/db.js'
 import { Button, Card, EmptyState, LoadError, Field } from './ui.jsx'
@@ -67,6 +67,12 @@ const LIST_LIMIT = 20
 const DAY_MS = 86400000
 const dayNum = (iso) => Math.round(new Date(iso + 'T00:00:00').getTime() / DAY_MS)
 const round1 = (n) => Math.round(n * 10) / 10
+// A weigh-in outside this range (in kg) is a typo, not a weight.
+const MIN_KG = 20
+const MAX_KG = 400
+// Oldest first; two entries on one day are told apart by when they were saved.
+const byDayThenSaved = (a, b) =>
+  a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created_at || '') < (b.created_at || '') ? -1 : (a.created_at || '') > (b.created_at || '') ? 1 : 0
 
 export default function BodyWeight() {
   const { effectiveUid, actingAs } = useAdmin()
@@ -77,12 +83,25 @@ export default function BodyWeight() {
   const [form, setForm] = useState(() => emptyForm())
   const [editingId, setEditingId] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
   const [range, setRange] = useState('all')
   const [showAllEntries, setShowAllEntries] = useState(false)
 
-  const sorted = useMemo(() => [...entries].sort((a, b) => (a.date < b.date ? 1 : -1)), [entries])
-  const latest = sorted[0]
-  const first0 = [...entries].sort((a, b) => (a.date > b.date ? 1 : -1))[0]
+  const sorted = useMemo(() => [...entries].sort((a, b) => byDayThenSaved(b, a)), [entries])
+  // What every number and the chart use: one entry per day (the last one saved
+  // that day), and nothing dated in the future.
+  const daily = useMemo(() => {
+    const today = todayISO()
+    const out = []
+    for (const e of [...entries].sort(byDayThenSaved)) {
+      if (e.date > today) continue
+      if (out.length && out[out.length - 1].date === e.date) out[out.length - 1] = e
+      else out.push(e)
+    }
+    return out
+  }, [entries])
+  const latest = daily[daily.length - 1]
+  const first0 = daily[0]
   const displayUnit = latest?.unit || 'kg'
 
   // Once entries load, a blank new-entry form picks up the last unit used.
@@ -94,8 +113,7 @@ export default function BodyWeight() {
   // a short range are still averaged against the week before), then the range
   // only trims what's drawn.
   const fullData = useMemo(() => {
-    const asc = [...entries]
-      .sort((a, b) => (a.date > b.date ? 1 : -1))
+    const asc = daily
       .map((e) => ({ ...e, day: dayNum(e.date), kg: toKg(e.weight, e.unit) }))
     return asc.map((e, i) => {
       let sum = 0
@@ -108,7 +126,7 @@ export default function BodyWeight() {
         avg7: round1(fromKg(sum / n, displayUnit)),
       }
     })
-  }, [entries, displayUnit, lang])
+  }, [daily, displayUnit, lang])
   const chartData = useMemo(() => {
     const days = RANGES.find((r) => r.id === range)?.days
     if (!days) return fullData
@@ -144,10 +162,35 @@ export default function BodyWeight() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (!form.weight) return
+    const w = Number(form.weight)
+    const kg = toKg(w, form.unit)
+    if (!Number.isFinite(w) || kg < MIN_KG - 1e-9 || kg > MAX_KG + 1e-9) {
+      setFormError(t('bodyWeight.badWeight', { min: round1(fromKg(MIN_KG, form.unit)), max: round1(fromKg(MAX_KG, form.unit)), unit: form.unit }))
+      return
+    }
+    if (form.date > todayISO()) {
+      setFormError(t('bodyWeight.futureDate'))
+      return
+    }
+    setFormError(null)
     setSaving(true)
     try {
       if (editingId) {
-        await updateBodyWeightEntry(effectiveUid, editingId, form)
+        const { data, error } = await supabase
+          .from('body_weight_logs')
+          .update({ date: form.date, weight: w, unit: form.unit })
+          .eq('id', editingId)
+          .eq('user_id', effectiveUid)
+          .select('id')
+        if (error) throw error
+        if (!data?.length) {
+          // The entry is gone (deleted here or elsewhere): nothing was saved.
+          // Keep what was typed, but as a new entry.
+          setEditingId(null)
+          setFormError(t('bodyWeight.entryGone'))
+          refresh()
+          return
+        }
       } else {
         await addBodyWeightEntry(effectiveUid, form)
       }
@@ -163,11 +206,13 @@ export default function BodyWeight() {
   }
 
   function startEdit(entry) {
+    setFormError(null)
     setEditingId(entry.id)
     setForm({ date: entry.date, weight: String(entry.weight), unit: entry.unit })
   }
 
   function cancelEdit() {
+    setFormError(null)
     setEditingId(null)
     setForm(emptyForm(displayUnit))
   }
@@ -191,7 +236,7 @@ export default function BodyWeight() {
         </div>
       )}
 
-      {!loading && entries.length > 1 && (
+      {!loading && fullData.length > 1 && (
         <Card>
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h2 className="eyebrow">{t('bodyWeight.overTime')}</h2>
@@ -244,7 +289,7 @@ export default function BodyWeight() {
         <h2 className="eyebrow mb-3">{editingId ? t('bodyWeight.editEntry') : t('bodyWeight.logWeight')}</h2>
         <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
           <Field label={t('bodyWeight.date')}>
-            <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+            <input type="date" value={form.date} max={todayISO()} onChange={(e) => { setFormError(null); setForm({ ...form, date: e.target.value }) }} required />
           </Field>
           <Field label={t('bodyWeight.weightLabel')}>
             <input
@@ -252,14 +297,14 @@ export default function BodyWeight() {
               inputMode="decimal"
               step="0.1"
               value={form.weight}
-              onChange={(e) => setForm({ ...form, weight: e.target.value })}
+              onChange={(e) => { setFormError(null); setForm({ ...form, weight: e.target.value }) }}
               placeholder="0"
               className="w-24"
               required
             />
           </Field>
           <Field label={t('bodyWeight.unit')}>
-            <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
+            <select value={form.unit} onChange={(e) => { setFormError(null); setForm({ ...form, unit: e.target.value }) }}>
               <option value="kg">kg</option>
               <option value="lb">lb</option>
             </select>
@@ -273,6 +318,7 @@ export default function BodyWeight() {
             </Button>
           )}
         </form>
+        {formError && <p role="alert" className="text-irontext text-sm mt-3">{formError}</p>}
       </Card>
 
       {!loading && loadFailed && <LoadError onRetry={refresh} />}
@@ -305,6 +351,7 @@ export default function BodyWeight() {
                     if (!(await confirm({ title: t('bodyWeight.deleteConfirm'), confirmLabel: t('common.delete'), danger: true }))) return
                     try {
                       await deleteBodyWeightEntry(effectiveUid, e.id)
+                      if (editingId === e.id) cancelEdit()
                       refresh()
                       toast(t('feedback.deleted'))
                     } catch {

@@ -46,6 +46,7 @@ export default function MeasurementTracker({ uid }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
+  const [formError, setFormError] = useState(null)
 
   useEffect(() => {
     if (!uid) return
@@ -83,10 +84,13 @@ export default function MeasurementTracker({ uid }) {
   const label = (k) => measurementLabel(k, types, t, lang)
   const list = entries.filter((e) => e.kind === kind)
   const sorted = [...list].reverse()
-  const latest = sorted[0]
-  const first = sorted[sorted.length - 1]
+  // Current, first and the chart skip anything dated in the future.
+  const today = toLocalISODate()
+  const counted = list.filter((e) => e.date <= today)
+  const latest = counted[counted.length - 1]
+  const first = counted[0]
   const displayUnit = latest?.unit ?? ''
-  const chartData = list.map((e) => ({ ...e, label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
+  const chartData = counted.map((e) => ({ ...e, label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
   const change = latest && first && latest.id !== first.id ? round1(convert(latest.value, latest.unit, displayUnit) - convert(first.value, first.unit, displayUnit)) : null
 
   const unitOf = (k) => {
@@ -100,6 +104,15 @@ export default function MeasurementTracker({ uid }) {
     e.preventDefault()
     const filled = formKinds.filter((k) => values[k] !== undefined && values[k] !== '')
     if (filled.length === 0) return
+    if (filled.some((k) => !(Number(values[k]) > 0) || Number(values[k]) > 1000)) {
+      setFormError(t('measure.badValue'))
+      return
+    }
+    if (date > toLocalISODate()) {
+      setFormError(t('measure.futureDate'))
+      return
+    }
+    setFormError(null)
     setSaving(true)
     try {
       if (editing) {
@@ -121,6 +134,7 @@ export default function MeasurementTracker({ uid }) {
   }
 
   function startEdit(entry) {
+    setFormError(null)
     setEditing(entry)
     setDate(entry.date)
     setValues({ [entry.kind]: String(entry.value) })
@@ -128,6 +142,7 @@ export default function MeasurementTracker({ uid }) {
   }
 
   function cancelEdit() {
+    setFormError(null)
     setEditing(null)
     setValues({})
     setDate(toLocalISODate())
@@ -167,7 +182,7 @@ export default function MeasurementTracker({ uid }) {
         </div>
       )}
 
-      {list.length > 1 && (
+      {counted.length > 1 && (
         <Card>
           <h3 className="eyebrow mb-4">{onlyWaist ? t('waist.overTime') : t('measure.overTime', { name: label(kind) })}</h3>
           <div dir="ltr">
@@ -195,7 +210,7 @@ export default function MeasurementTracker({ uid }) {
           </h3>
           <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
             <Field label={t('waist.date')}>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <input type="date" value={date} max={toLocalISODate()} onChange={(e) => { setFormError(null); setDate(e.target.value) }} required />
             </Field>
             {formKinds.map((k) => {
               const unitKind = typeFor(k, types)?.unitKind
@@ -207,7 +222,7 @@ export default function MeasurementTracker({ uid }) {
                     step="0.1"
                     min="0"
                     value={values[k] ?? ''}
-                    onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
+                    onChange={(e) => { setFormError(null); setValues((v) => ({ ...v, [k]: e.target.value })) }}
                     placeholder="0"
                     className="w-24"
                     required={formKinds.length === 1}
@@ -232,6 +247,7 @@ export default function MeasurementTracker({ uid }) {
               </Button>
             )}
           </form>
+          {formError && <p role="alert" className="text-irontext text-sm mt-3">{formError}</p>}
           {!editing && formKinds.length > 1 && <p className="text-xs text-chalkdim mt-2">{t('measure.formHint')}</p>}
         </Card>
       )}
