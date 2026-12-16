@@ -4,6 +4,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { Plus, Trash2, ArrowUp, ArrowDown, Library, Video, StickyNote, Link2 } from 'lucide-react'
 import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, addRoutine, updateRoutine, addExercise, updateExercise } from '../lib/db.js'
@@ -18,9 +19,11 @@ import { disambiguateLabels } from '../lib/disambiguate.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import RestSelect from './RestSelect.jsx'
 import { cleanRest, formatRest } from '../lib/rest.js'
+import { clearRoutineDraft, loadRoutineDraft, saveRoutineDraft } from '../lib/routineDraft.js'
 
 export default function RoutineBuilder() {
   const { effectiveUid } = useAdmin()
+  const { user } = useAuth()
   const { t, lang } = useLanguage()
   const { toast, confirm } = useFeedback()
   const { id } = useParams()
@@ -43,16 +46,58 @@ export default function RoutineBuilder() {
   const baseline = useRef(JSON.stringify({ name: '', category: 'strength', items: [] }))
   const savedRef = useRef(false)
 
+  // An unsaved routine is kept in this browser (per signed-in account, per
+  // person it is built for, per routine) and offered again on return.
+  const draftOwner = user?.uid && effectiveUid ? `${user.uid}:${effectiveUid}` : null
+  const draftKey = id || 'new'
+  const draftTag = draftOwner ? `${draftOwner}|${draftKey}` : null
+  // The draft the form was last filled from; autosave waits for it, so a form
+  // never writes into another routine's (or account's) slot.
+  const [readyTag, setReadyTag] = useState(null)
+  const [restored, setRestored] = useState(false)
+  const loadedTag = useRef(null)
+
   useEffect(() => {
-    if (existing) {
-      setName(existing.name)
-      setCategory(existing.category)
-      setItems(existing.exercises || [])
-      baseline.current = JSON.stringify({ name: existing.name, category: existing.category, items: existing.exercises || [] })
-    }
-  }, [existing])
+    if (id && !existing) return // still loading
+    if (!draftOwner) return
+    // A refresh of the saved routine never overwrites what is being edited.
+    const fresh = loadedTag.current !== draftTag
+    if (!fresh && JSON.stringify({ name, category, items }) !== baseline.current) return
+    const base = id
+      ? { name: existing.name, category: existing.category, items: existing.exercises || [] }
+      : { name: '', category: 'strength', items: [] }
+    baseline.current = JSON.stringify(base)
+    const d = loadRoutineDraft(draftOwner, draftKey)
+    const useDraft = !!d && JSON.stringify({ name: d.name, category: d.category, items: d.items }) !== baseline.current
+    const v = useDraft ? d : base
+    setName(v.name)
+    setCategory(v.category)
+    setItems(v.items)
+    if (fresh) setRestored(useDraft)
+    loadedTag.current = draftTag
+    setReadyTag(draftTag)
+  }, [existing, id, draftOwner, draftKey])
 
   const dirty = !savedRef.current && JSON.stringify({ name, category, items }) !== baseline.current
+
+  // Keep the draft in step with the form; nothing to keep once it matches
+  // what is saved.
+  useEffect(() => {
+    if (!draftTag || readyTag !== draftTag || savedRef.current) return
+    if (dirty) saveRoutineDraft(draftOwner, draftKey, { name, category, items })
+    else clearRoutineDraft(draftOwner, draftKey)
+  }, [readyTag, draftTag, dirty, name, category, items, draftOwner, draftKey])
+
+  async function discardDraft() {
+    const ok = await confirm({ title: t('routines.leaveTitle'), body: t('routines.leaveBody'), confirmLabel: t('routines.leaveConfirm'), danger: true })
+    if (!ok) return
+    const base = JSON.parse(baseline.current)
+    clearRoutineDraft(draftOwner, draftKey)
+    setName(base.name)
+    setCategory(base.category)
+    setItems(base.items)
+    setRestored(false)
+  }
 
   // Closing the tab or reloading with unsaved work also asks first.
   useEffect(() => {
@@ -77,6 +122,7 @@ export default function RoutineBuilder() {
       if (!ok) return
     }
     savedRef.current = true
+    clearRoutineDraft(draftOwner, draftKey)
     navigate('/routines')
   }
 
@@ -228,6 +274,7 @@ export default function RoutineBuilder() {
       }
       toast(t('routines.routineSaved'))
       savedRef.current = true
+      clearRoutineDraft(draftOwner, draftKey)
       navigate('/routines')
     } catch (err) {
       console.error(err)
@@ -253,6 +300,15 @@ export default function RoutineBuilder() {
       </Link>
 
       <h1 className="text-3xl">{id ? t('routines.editTitle') : t('routines.buildTitle')}</h1>
+
+      {restored && (
+        <div className="flex items-center justify-between gap-2 flex-wrap bg-surface2 rounded-md p-2.5" role="status">
+          <span className="text-sm text-chalkdim">{t('routines.draftRestored')}</span>
+          <Button type="button" variant="ghost" onClick={discardDraft}>
+            {t('routines.leaveConfirm')}
+          </Button>
+        </div>
+      )}
 
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
