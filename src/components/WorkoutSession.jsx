@@ -13,7 +13,7 @@ import { queueSession, isNetworkError, listQueued, CHANGED as OUTBOX_CHANGED } f
 import { useAuth } from '../context/AuthContext.jsx'
 import { bodyWeightFor, bodyWeightIn, usesBodyWeight } from '../lib/bodyweight.js'
 import { useGyms, sessionGymId, gymHistory, exerciseAtGym, gymLabel } from '../lib/gyms.js'
-import { saveDraft, loadDraft, clearDraft, FREESTYLE_KEY } from '../lib/draft.js'
+import { saveDraft, loadDraft, clearDraft, markDraftFinishing, FREESTYLE_KEY } from '../lib/draft.js'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { Button, Card, Field, LoadError } from './ui.jsx'
 import { WorkoutSkeleton } from './Skeletons.jsx'
@@ -308,6 +308,9 @@ export default function WorkoutSession() {
   // Set when a resumed draft was started long ago: when it was started.
   const [staleSince, setStaleSince] = useState(null)
   const [saving, setSaving] = useState(false)
+  // Set from the moment Finish starts saving until it ends: the draft is then
+  // marked as being saved (Home doesn't offer it) and isn't rewritten.
+  const finishingRef = useRef(false)
   useScrollLock(showLibraryPicker || creatingCustom)
   const [saved, setSaved] = useState(false)
   const [summary, setSummary] = useState(null)
@@ -470,7 +473,7 @@ export default function WorkoutSession() {
   useEffect(() => {
     // Once the workout is saved, a late change (an Undo tapped on the recap)
     // must not bring the draft back for a session that's already logged.
-    if (!ready || saved || entries.length === 0) return
+    if (!ready || saved || finishingRef.current || entries.length === 0) return
     saveDraft(effectiveUid, draftKey, {
       routineId: isFreestyle ? null : routine?.id || null,
       // Canonical name; the UI shows the translated label at display time.
@@ -888,6 +891,8 @@ export default function WorkoutSession() {
       if (!ok) return
     }
     setSaving(true)
+    finishingRef.current = true
+    markDraftFinishing(effectiveUid, draftKey, true)
     try {
       // The recap is a bonus: if building it ever fails, saving carries on
       // and we go to History exactly as before.
@@ -972,6 +977,9 @@ export default function WorkoutSession() {
       // The draft is only cleared on success, so a failed save (usually
       // patchy gym signal) never loses anything — say so, so nobody
       // panics and starts re-typing their whole workout.
+      // Not saved after all: the workout is resumable again, as it was.
+      finishingRef.current = false
+      markDraftFinishing(effectiveUid, draftKey, false)
       if (err?.message === 'EMPTY_SESSION') toast(t('workout.nothingLogged'), 'error')
       else if (err?.code === 'SET_RANGE') toast(t('sessionCard.rangeToast'), 'error')
       else toast(t('workout.saveFailedKept'), 'error')
@@ -1076,12 +1084,18 @@ export default function WorkoutSession() {
           <Link
             to="/"
             // Leaving keeps the draft; say so, so it doesn't feel like a loss.
-            onClick={() => {
+            onClick={(e) => {
+              // Leaving mid-save would strand the workout on Home.
+              if (saving) {
+                e.preventDefault()
+                return
+              }
               if (!saved && entries.some((e) => e.sets.some((s) => setHasLogged(e, s)))) toast(t('workout.leftSaved'))
             }}
             aria-label={t('common.close')}
+            aria-disabled={saving || undefined}
             title={t('common.close')}
-            className="press w-11 h-11 flex items-center justify-center text-chalkdim hover:text-chalk"
+            className={`press w-11 h-11 flex items-center justify-center text-chalkdim hover:text-chalk ${saving ? 'opacity-40' : ''}`}
           >
             <X size={22} strokeWidth={1.75} />
           </Link>
