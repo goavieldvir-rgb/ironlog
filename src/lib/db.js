@@ -400,9 +400,32 @@ export async function logSession(uid, session) {
   // when building the next session.
   // In parallel: the session is already saved, so a failed update here only
   // logs (the hint just stays stale) and never fails the Finish.
+  // "Last time" is the newest workout, not the one saved last: a workout
+  // logged for an earlier date (or an old one sent late from the offline
+  // queue) leaves it alone. On the same day the later-saved workout wins.
+  const exerciseIds = [...new Set(session.entries.map((e) => e.exerciseId).filter(Boolean))]
+  const lastDates = new Map()
+  let lastDatesKnown = false
+  if (exerciseIds.length) {
+    try {
+      const { data, error } = await supabase.from('exercises').select('id, last_date').in('id', exerciseIds).eq('user_id', uid)
+      if (error) console.error(error)
+      else {
+        lastDatesKnown = true
+        for (const row of data || []) lastDates.set(row.id, row.last_date || null)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
   await Promise.all(
     session.entries.map(async (entry) => {
       if (!entry.exerciseId) return
+      // Can't tell which is newer: keep what's there rather than risk
+      // putting an old workout over a newer one.
+      if (!lastDatesKnown) return
+      const currentLast = lastDates.get(entry.exerciseId)
+      if (currentLast && session.date < currentLast) return
       const completedSets = workingSets(entry.sets).filter((s) => isCompletedSet(entry, s))
       if (completedSets.length === 0) return
       const last = completedSets[completedSets.length - 1]
