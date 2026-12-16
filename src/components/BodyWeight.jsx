@@ -289,7 +289,7 @@ export default function BodyWeight() {
         <h2 className="eyebrow mb-3">{editingId ? t('bodyWeight.editEntry') : t('bodyWeight.logWeight')}</h2>
         <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
           <Field label={t('bodyWeight.date')}>
-            <input type="date" value={form.date} max={todayISO()} onChange={(e) => { setFormError(null); setForm({ ...form, date: e.target.value }) }} required />
+            <input type="date" value={form.date} onChange={(e) => { setFormError(null); setForm({ ...form, date: e.target.value }) }} required />
           </Field>
           <Field label={t('bodyWeight.weightLabel')}>
             <input

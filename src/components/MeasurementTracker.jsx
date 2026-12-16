@@ -210,7 +210,7 @@ export default function MeasurementTracker({ uid }) {
           </h3>
           <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
             <Field label={t('waist.date')}>
-              <input type="date" value={date} max={toLocalISODate()} onChange={(e) => { setFormError(null); setDate(e.target.value) }} required />
+              <input type="date" value={date} onChange={(e) => { setFormError(null); setDate(e.target.value) }} required />
             </Field>
             {formKinds.map((k) => {
               const unitKind = typeFor(k, types)?.unitKind
