@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Settings, Users, UserPlus, Plus, Copy, Check, Share, Search, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Star, MoreHorizontal, BarChart3 } from 'lucide-react'
+import { AlertTriangle, Settings, Users, UserPlus, Plus, Copy, Check, Share, Search, Trophy, CalendarCheck, ChevronUp, ChevronDown, MessageSquare, Star, MoreHorizontal, BarChart3 } from 'lucide-react'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { supabase } from '../supabase.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -180,6 +180,9 @@ export default function People() {
     const invited = invites.filter((i) => match(i.email))
     return { needs, review, onTrack, removed, invited, all: [...needs, ...review, ...onTrack] }
   }, [trainees, invites, query])
+  // No count until the roster has really loaded: "0 trainees" while loading
+  // or after a failed load would be wrong.
+  const countKnown = !loadError && (!loading || rows.length > 0)
   const liveCount = useMemo(() => trainees.filter((p) => !p.removed).length, [trainees])
   const removedAll = useMemo(() => trainees.filter((p) => p.removed).length, [trainees])
 
@@ -263,7 +266,7 @@ export default function People() {
         <div data-tour="coach-own" className="min-w-0">
           <h1 className="text-3xl">{t('roster.title')}</h1>
           <p className="text-chalkdim text-sm mt-1 num">
-            {t('roster.sub')(liveCount, invites.length)}
+            {countKnown && t('roster.sub')(liveCount, invites.length)}
             {myLimit?.trainee_limit != null && (
               <span data-tour="coach-places"> · {t('roster.places')(myLimit.trainees, myLimit.trainee_limit)}</span>
             )}
@@ -853,7 +856,10 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   // the Done button): 'limit' blocks the buttons, 'other' clears on a new email.
   const [refused, setRefused] = useState(null)
   const blocked = atLimit || refused === 'limit'
-  const notice = blocked ? t('people.limitReached') : refused === 'other' ? t('people.invitedByOther') : null
+  // Set when the email is not valid or the invite could not be recorded.
+  const [inviteError, setInviteError] = useState(null)
+  const busy = useRef(false)
+  const notice = blocked ? t('people.limitReached') : refused === 'other' ? t('people.invitedByOther') : inviteError ? t(inviteError) : null
 
   const link = (() => {
     const base = window.location.origin + window.location.pathname
@@ -873,9 +879,14 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   const message = `${baseMessage}\n\n${translations[inviteLang].people.inviteHomeScreen}`
 
   // Records the invite first. Another coach's live invite for this email
-  // stops here, since signing up would land them with that coach. Anything
-  // else is best effort: the link still works if invite-only is off.
+  // stops here, since signing up would land them with that coach. Any other
+  // failure also stops here: signing up is by invitation, so a link without a
+  // recorded invite would not work.
   async function invite() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setInviteError('people.badEmail')
+      return false
+    }
     try {
       await recordInvite(email)
       return true
@@ -889,21 +900,26 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
         setRefused('limit')
         return false
       }
-      return true
+      setInviteError('people.inviteFailed')
+      return false
     }
   }
 
   async function copy(text, setCopied) {
-    if (blocked) return
+    if (blocked || busy.current) return
+    busy.current = true
     setRefused(null)
-    if (!(await invite())) return
+    setInviteError(null)
     try {
+      if (!(await invite())) return
       await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch (err) {
       console.error(err)
       toast(t('people.copyFailed'), 'error')
+    } finally {
+      busy.current = false
     }
   }
 
@@ -911,10 +927,12 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
   // copy-and-paste step. Only offered where the browser supports it.
   const canShare = typeof navigator !== 'undefined' && !!navigator.share
   async function share() {
-    if (blocked) return
+    if (blocked || busy.current) return
+    busy.current = true
     setRefused(null)
-    if (!(await invite())) return
+    setInviteError(null)
     try {
+      if (!(await invite())) return
       await navigator.share({ text: message })
     } catch (err) {
       // Closing the sheet is not an error worth a message.
@@ -922,6 +940,8 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
         console.error(err)
         toast(t('people.copyFailed'), 'error')
       }
+    } finally {
+      busy.current = false
     }
   }
 
@@ -950,7 +970,7 @@ function InviteModal({ onClose, t, initialEmail = '', atLimit = false }) {
               type="email"
               dir="ltr"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); if (refused === 'other') setRefused(null) }}
+              onChange={(e) => { setEmail(e.target.value); setInviteError(null); if (refused === 'other') setRefused(null) }}
               placeholder={t('people.emailPlaceholder')}
             />
           </Field>
