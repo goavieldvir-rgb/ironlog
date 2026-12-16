@@ -8,6 +8,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, logSession, addExercise, clearExerciseNote, isCompletedSet, cleanEntries, addBodyWeightEntry } from '../lib/db.js'
+import { findOutOfRange } from '../lib/setLimits.js'
 import { queueSession, isNetworkError, listQueued, CHANGED as OUTBOX_CHANGED } from '../lib/outbox.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { bodyWeightFor, bodyWeightIn, usesBodyWeight } from '../lib/bodyweight.js'
@@ -847,6 +848,15 @@ export default function WorkoutSession() {
   }
 
   async function handleFinish() {
+    // Nothing typed outside the limits is saved.
+    const bad = findOutOfRange(entries)
+    if (bad) {
+      const sets = entries[bad.entryIndex].sets
+      const n = isWarmup(sets[bad.setIndex]) ? t('sessionCard.warmupShort') : workingSets(sets.slice(0, bad.setIndex)).length + 1
+      toast(t('workout.setOutOfRange', { name: liveName(entries[bad.entryIndex]), n }), 'error')
+      scrollToEntry(bad.entryIndex)
+      return
+    }
     // Sets that won't be saved as typed: planned but empty are dropped, and
     // ones with numbers but no tick are saved as done. Say so once, up front.
     let dropped = 0
@@ -959,6 +969,7 @@ export default function WorkoutSession() {
       // patchy gym signal) never loses anything — say so, so nobody
       // panics and starts re-typing their whole workout.
       if (err?.message === 'EMPTY_SESSION') toast(t('workout.nothingLogged'), 'error')
+      else if (err?.code === 'SET_RANGE') toast(t('sessionCard.rangeToast'), 'error')
       else toast(t('workout.saveFailedKept'), 'error')
     } finally {
       setSaving(false)

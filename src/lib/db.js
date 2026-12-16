@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { readAll } from './readAll.js'
 import { workingSets } from './warmup.js'
-
+import { findOutOfRange } from './setLimits.js'
 import { collectionCache, forgetCollection, clearCollectionCache, fetchRows, REUSE_MS } from './collectionCache.js'
 export { forgetCollection, clearCollectionCache }
 
@@ -344,11 +344,23 @@ export async function deleteRoutine(uid, id) {
 // optional).
 export function isCompletedSet(entry, s) {
   if (entry.category === 'cardio') {
-    return s.duration !== '' && s.duration !== null && s.duration !== undefined
+    return s.duration !== '' && s.duration !== null && s.duration !== undefined && Number(s.duration) > 0
   }
-  const repsOk = s.reps !== '' && s.reps !== null
+  // Zero reps is not a set that was done.
+  const repsOk = s.reps !== '' && s.reps !== null && s.reps !== undefined && Number(s.reps) >= 1
   const weightOk = entry.bodyweight ? true : s.weight !== '' && s.weight !== null
   return repsOk && weightOk
+}
+
+// Throws before anything is saved when a set holds a number outside its
+// limits (see setLimits.js), so nothing absurd is stored and nothing typed is
+// dropped or changed behind the person's back.
+export function assertSetsInRange(entries) {
+  if (findOutOfRange(entries)) {
+    const err = new Error('SET_RANGE')
+    err.code = 'SET_RANGE'
+    throw err
+  }
 }
 
 // Strips sets that were planned but never filled in (e.g. a routine that
@@ -367,6 +379,7 @@ export function cleanEntries(entries) {
 export async function logSession(uid, session) {
   forgetCollection('sessions')
   forgetCollection('exercises')
+  assertSetsInRange(session.entries)
   session = { ...session, entries: cleanEntries(session.entries) }
   if (session.entries.length === 0) throw new Error('EMPTY_SESSION')
   // The id is made once per workout on the client, so a Finish retried after
@@ -588,7 +601,10 @@ export async function updateSession(uid, id, patch) {
   const row = {}
   if (patch.date !== undefined) row.date = patch.date
   if (patch.notes !== undefined) row.notes = patch.notes
-  if (patch.entries !== undefined) row.entries = cleanEntries(patch.entries)
+  if (patch.entries !== undefined) {
+    assertSetsInRange(patch.entries)
+    row.entries = cleanEntries(patch.entries)
+  }
   if (patch.gymId !== undefined) row.gym_id = patch.gymId || null
 
   // Exercises in the session before the edit, so one removed by the edit

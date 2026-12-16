@@ -19,10 +19,11 @@ import { cardioSummary } from '../lib/cardio.js'
 import CardioTotals from './CardioTotals.jsx'
 import { entryName } from '../lib/names.js'
 import { usesBodyWeight } from '../lib/bodyweight.js'
+import { LIMITS, rangeFor, outOfRange, setProblem } from '../lib/setLimits.js'
 
 const hasVal = (v) => v !== '' && v != null
 
-function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done, onFocusCell, onBlurCell, adorn, readOnly }) {
+function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done, onFocusCell, onBlurCell, adorn, readOnly, invalid }) {
   const holdRef = useRef(null)
   const justFocused = useRef(false)
 
@@ -109,6 +110,9 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         type="number"
         inputMode="decimal"
         step={step}
+        min={min}
+        max={max}
+        aria-invalid={invalid || undefined}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
@@ -125,7 +129,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         // number that is only a suggestion never reads as logged.
         className={`num text-center !px-0.5 min-w-0 w-full text-[17px] font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
           adorn ? '!pe-6' : ''
-        } ${done ? '!bg-transparent' : ''}`}
+        } ${done ? '!bg-transparent' : ''} ${invalid ? 'ring-2 ring-irontext' : ''}`}
       />
       {adorn}
       </div>
@@ -472,7 +476,12 @@ export default function SessionEntryCard({
       if (v !== '') patch[key] = v
     }
     const m = { ...s, ...patch }
-    const complete = isCardio ? hasVal(m.duration) : hasVal(m.reps) && (entry.bodyweight || hasVal(m.weight))
+    // A number outside its limits can't be ticked, and is left as typed.
+    if (setProblem(entry, m)) {
+      toast(t('sessionCard.rangeToast'), 'error')
+      return
+    }
+    const complete = isCardio ? hasVal(m.duration) && Number(m.duration) > 0 : hasVal(m.reps) && (entry.bodyweight || hasVal(m.weight))
     // A set with nothing in it can't be ticked off. Say why, and put the
     // cursor in the first box that still needs a number.
     if (!complete) {
@@ -858,8 +867,9 @@ export default function SessionEntryCard({
               onFocusCell={key === 'weight' ? () => setFocusSet(j) : undefined}
               onBlurCell={key === 'weight' ? () => setFocusSet((cur) => (cur === j ? null : cur)) : undefined}
               step={opts.step ?? stepFor(key)}
-              min={opts.min}
-              max={opts.max}
+              min={opts.min ?? rangeFor(entry, key)?.[0]}
+              max={opts.max ?? rangeFor(entry, key)?.[1]}
+              invalid={outOfRange(entry, key, s[key])}
               done={done}
               placeholder={placeholderFor(j, key, fieldDefs.find((f) => f[0] === key)?.[1])}
               onChange={(v) => onUpdateSet(j, { [key]: v })}
@@ -867,11 +877,13 @@ export default function SessionEntryCard({
             />
           )
           const wNow = Number(hasVal(s.weight) ? s.weight : placeholderFor(j, 'weight', lastWeight)) || 0
-          const plan = canPlates && focusSet === j ? platesPerSide(wNow, entry.unit) : null
+          // Past the weight limit there is no sensible plate breakdown (and the plate
+          // maths would loop for ever on an absurd number).
+          const plan = canPlates && focusSet === j && wNow <= LIMITS.weight ? platesPerSide(wNow, entry.unit) : null
           const showStrip = focusSet === j && !isCardio && !entry.bodyweight && !done
           const chip =
             'press inline-flex items-center justify-center h-11 min-w-[64px] px-3 rounded-full bg-surface2 text-chalk text-[14px] font-medium num select-none'
-          const bumpW = (d) => onUpdateSet(j, { weight: String(Math.max(0, Math.round((wNow + d) * 100) / 100)) })
+          const bumpW = (d) => onUpdateSet(j, { weight: String(Math.min(LIMITS.weight, Math.max(0, Math.round((wNow + d) * 100) / 100))) })
           // Warm-ups are muted cell by cell, not on the whole row: opacity
           // on the row also faded the set menu inside it and trapped it
           // under the next rows, so its items couldn't be tapped.
@@ -899,6 +911,17 @@ export default function SessionEntryCard({
               )}
               {doneBtn(j)}
             </div>
+            {(() => {
+              const bad = setProblem(entry, s)
+              if (!bad) return null
+              const [min, max] = rangeFor(entry, bad)
+              const names = { weight: t('sessionCard.wt'), reps: isTimed ? t('sessionCard.seconds') : t('sessionCard.reps'), rir: 'RIR', duration: t('sessionCard.min'), intensity: intensityLabel, distance: distanceUnit }
+              return (
+                <p role="alert" className="num text-[12px] leading-4 text-irontext pb-1.5 ps-[34px]">
+                  {t('sessionCard.rangeHint', { label: names[bad], min, max })}
+                </p>
+              )
+            })()}
             {/* Phone-friendly weight bumps and the plate readout, only under
                 the set whose weight box has the cursor so rows stay compact.
                 Pressing a chip must not steal focus from the box, or the
