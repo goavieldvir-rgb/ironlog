@@ -102,7 +102,10 @@
     --glass-lens: rgb(20 21 23 / 0.07);
     --glass-bead: rgb(255 255 255 / 0.72);
     --glass-filter: blur(24px) saturate(180%) brightness(1.03);
-    --glow-a: 0.2;
+    /* Paler than dark's 0.22: at 0.2 the grey small text (chalkdim) on the
+       bare page fell to 4.1 to 4.5:1 under the glow; at 0.12 it stays above
+       4.6:1 for the default accent and for blue, green and purple ones. */
+    --glow-a: 0.12;
     --glow-n: rgb(20 21 23 / 0.04);
   }
   :root {

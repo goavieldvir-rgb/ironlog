@@ -66,7 +66,7 @@ export default function InstallGuide() {
                 aria-selected={p === platform}
                 aria-controls="install-steps"
                 onClick={() => setPlatform(p)}
-                className={`px-4 min-h-10 rounded-[9px] text-sm ${p === platform ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                className={`px-4 min-h-10 rounded-[9px] text-sm ${p === platform ? 'bg-card text-chalk' : 'text-chalkdim'}`}
               >
                 {t(`installGuide.${p}`)}
               </button>

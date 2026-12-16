@@ -205,7 +205,7 @@ export default function PhotoCompare({ photos }) {
                 role="tab"
                 aria-selected={a === current}
                 onClick={() => setAngle(a)}
-                className={`px-3 min-h-9 rounded-[9px] text-sm ${a === current ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                className={`px-3 min-h-9 rounded-[9px] text-sm ${a === current ? 'bg-card text-chalk' : 'text-chalkdim'}`}
               >
                 {t(`photos.angle.${a}`)}
               </button>
@@ -219,7 +219,7 @@ export default function PhotoCompare({ photos }) {
                 key={k}
                 aria-pressed={pair === k}
                 onClick={() => setPair(k)}
-                className={`px-3 min-h-9 rounded-[9px] text-sm ${pair === k ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                className={`px-3 min-h-9 rounded-[9px] text-sm ${pair === k ? 'bg-card text-chalk' : 'text-chalkdim'}`}
               >
                 {t(`photos.vs.${k}`)}
               </button>
