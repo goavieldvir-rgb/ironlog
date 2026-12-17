@@ -237,7 +237,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
                   role="radio"
                   aria-checked={form.angle === a}
                   onClick={() => setForm({ ...form, angle: a })}
-                  className={`px-3 min-h-9 rounded-[9px] text-sm ${form.angle === a ? 'bg-surface text-chalk' : 'text-chalkdim'}`}
+                  className={`px-3 min-h-9 rounded-[9px] text-sm ${form.angle === a ? 'bg-card text-chalk' : 'text-chalkdim'}`}
                 >
                   {t(`photos.angle.${a}`)}
                 </button>

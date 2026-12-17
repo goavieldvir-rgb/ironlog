@@ -349,7 +349,7 @@ export default function Dashboard() {
                 nested version is invalid HTML and could need two taps. */}
             <Link
               to={`/workout/${draft.routineId || 'freestyle'}`}
-              className="press flex-1 inline-flex items-center justify-center gap-2 rounded-[14px] min-h-[48px] text-[15px] font-semibold bg-accent text-onaccent hover:bg-accent/90 transition-colors"
+              className="press flex-1 inline-flex items-center justify-center gap-2 rounded-[14px] min-h-[48px] text-[15px] font-semibold cta bg-accent text-onaccent hover:bg-accent/90 transition-colors"
             >
               <Play size={15} fill="currentColor" /> {t('dashboard.resume')}
             </Link>
@@ -461,7 +461,7 @@ export default function Dashboard() {
         />
       )}
       {showRest && (
-        <section className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
+        <section className="bg-card rounded-[22px] p-5 flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">
               {allDoneToday ? (loggedToday ? t('dashboard.doneToday') : t('dashboard.restDay')) : t('dashboard.plannedRestDay')}
@@ -473,7 +473,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
-            className="press h-[54px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+            className="press h-[54px] rounded-full bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
           >
             <Play size={16} fill="currentColor" aria-hidden="true" />
             {allDoneToday ? t('dashboard.startSomethingElse') : t('dashboard.startAnyway')}
@@ -519,7 +519,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
   if (last?.duration_minutes) parts.push(t('dashboard.aboutMin', { min: last.duration_minutes }))
   if (last?.date) parts.push(t('dashboard.lastDone', { day: fmtDate(lang, new Date(last.date + 'T00:00:00'), { weekday: 'long' }) }))
   return (
-    <section data-tour="start" className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
+    <section data-tour="start" className="bg-card rounded-[22px] p-5 flex flex-col gap-4">
       <div className={`flex flex-col gap-1 ${items.length > 0 ? 'cursor-pointer' : ''}`} onClick={items.length > 0 ? () => setOpen((v) => !v) : undefined}>
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <div className="flex items-center justify-between gap-3 min-w-0">
@@ -548,7 +548,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
       )}
       <Link
         to={`/workout/${routine.id}`}
-        className="press h-[54px] rounded-[14px] bg-accent text-onaccent hover:bg-accent/90 transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+        className="press h-[54px] rounded-[14px] cta bg-accent text-onaccent hover:bg-accent/90 transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
       >
         <Play size={16} fill="currentColor" />
         {t('dashboard.startWorkout')}
@@ -583,7 +583,7 @@ function OnboardingChecklist({ steps, t }) {
           <Link
             key={i}
             to={s.to}
-            className={`flex items-center gap-3 py-3 ${s.done ? 'opacity-50' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
+            className={`flex items-center gap-3 py-3 ${s.done ? 'opacity-[var(--done-k)]' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
           >
             {s.done ? <Check size={18} className="text-chalkdim shrink-0" /> : <Circle size={18} className="text-chalkdim shrink-0" />}
             <div className="min-w-0">
@@ -707,7 +707,7 @@ function MessageBanner({ to, title, preview, count, t }) {
           <span className="num shrink-0 mt-px text-[11px] leading-[18px] font-bold rounded-full bg-accent text-onaccent px-1.5 min-w-[18px] text-center">{count > 99 ? '99+' : count}</span>
         </span>
         {preview && <span className="text-[14px] leading-5 text-chalkdim mt-1 line-clamp-2 break-words">{preview}</span>}
-        <span className="block text-[13px] text-accent font-medium mt-1.5">{t('messages.openReply')}</span>
+        <span className="block text-[13px] accent-link font-medium mt-1.5">{t('messages.openReply')}</span>
       </span>
       <ForwardChevron size={16} className="text-chalkdim shrink-0 self-center" />
     </Link>

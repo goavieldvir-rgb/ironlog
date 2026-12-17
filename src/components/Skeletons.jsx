@@ -47,7 +47,7 @@ export function HomeWorkoutSkeleton() {
   return (
     <div className="min-h-[164px]">
       <Delayed>
-        <section className="skeleton-in bg-surface rounded-[22px] p-5 min-h-[164px]">
+        <section className="skeleton-in bg-card rounded-[22px] p-5 min-h-[164px]">
           <SkeletonGroup delay={0} className="flex flex-col gap-1">
             <div className="h-[30px] flex items-center">
               <Skeleton className="h-6 w-1/2 rounded-lg" />
@@ -109,7 +109,7 @@ export function RoutineViewSkeleton() {
   return (
     <SkeletonGroup className="flex flex-col gap-5">
       <DetailHeader />
-      <div className="bg-surface rounded-[20px] overflow-hidden">
+      <div className="bg-card rounded-[20px] overflow-hidden">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className={`flex items-center gap-3 px-4 py-3 ${ROW_LINE}`}>
             <span className="w-5 shrink-0" />
@@ -128,7 +128,7 @@ export function SessionDetailSkeleton() {
     <SkeletonGroup className="flex flex-col gap-5">
       <DetailHeader tagRow="h-11" />
       {[0, 1].map((i) => (
-        <div key={i} className="bg-surface rounded-[20px] overflow-hidden">
+        <div key={i} className="bg-card rounded-[20px] overflow-hidden">
           <div className="h-[96px] flex items-start gap-3 px-4 pt-4">
             <Skeleton className="w-9 h-9 rounded-lg shrink-0 mt-1" />
             <div className="flex-1 flex flex-col gap-2.5 pt-3">
@@ -157,7 +157,7 @@ export function StatsSkeleton() {
         <Skeleton className="h-3 w-4/5" />
       </div>
       {[0, 1].map((i) => (
-        <div key={i} className="bg-surface rounded-[22px] pt-[18px] px-[18px] pb-3.5 flex flex-col gap-4">
+        <div key={i} className="bg-card rounded-[22px] pt-[18px] px-[18px] pb-3.5 flex flex-col gap-4">
           <div className="h-[21px] flex items-center">
             <Skeleton className="h-3 w-2/5" />
           </div>
@@ -178,7 +178,7 @@ export function WorkoutSkeleton() {
     <SkeletonGroup className="flex flex-col gap-3">
       <div className="h-[3px] rounded-full bg-surface2" />
       {[0, 1].map((i) => (
-        <div key={i} className="bg-surface rounded-[22px] min-h-[371px] pt-[18px] px-3.5 flex flex-col">
+        <div key={i} className="bg-card rounded-[22px] min-h-[371px] pt-[18px] px-3.5 flex flex-col">
           <div className="flex items-center gap-3">
             <Skeleton className="w-11 h-11 rounded-xl shrink-0" />
             <div className="flex-1 flex flex-col gap-2.5">

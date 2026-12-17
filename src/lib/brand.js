@@ -36,7 +36,7 @@ export function applyBrandColor(color) {
     st.setProperty('--accent-fg' + suffix, chan(fg))
     st.setProperty('--accent-text' + suffix, chan(text))
   }
-  set('', accentTokens(applied || 'ember', currentTheme()))
+  set('', accentTokens(applied || 'ember', currentTheme(), true))
   set('-d', accentTokens(applied || 'ember', 'dark'))
 }
 // The shades differ per theme, so they are worked out again on a switch.

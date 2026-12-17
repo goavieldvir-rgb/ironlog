@@ -152,8 +152,10 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onClickCapture={onClickCapture}
-        style={{ transform: `translateX(${sign * shift}px)`, touchAction: 'pan-y', transition: dragging ? 'none' : 'transform 180ms ease-out' }}
-        className="relative bg-surface"
+        style={{ transform: `translateX(${sign * shift}px)`, touchAction: 'pan-y', transition: dragging ? 'none' : shut ? 'transform 180ms ease-out, background-color 0s linear 180ms' : 'transform 180ms ease-out' }}
+        // See-through like its card while shut. Solid while it slides, and
+        // until it has slid back, so the red never shows through the text.
+        className={`relative ${shut ? 'bg-transparent' : 'bg-surface'}`}
       >
         {children}
       </div>

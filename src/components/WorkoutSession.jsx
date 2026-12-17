@@ -1351,7 +1351,7 @@ export default function WorkoutSession() {
           onClick={jumpToCurrent}
           aria-label={t('workout.jumpToCurrent', { name: liveName(entries[currentIdx]) })}
           title={t('workout.jumpToCurrent', { name: liveName(entries[currentIdx]) })}
-          className={`jump-pill ${jumpLeaving ? 'jump-leave' : 'press'} fixed inset-x-0 mx-auto z-30 w-12 h-12 flex items-center justify-center rounded-full bg-bar/85 backdrop-blur-xl text-accent shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_8px_24px_rgb(0_0_0/calc(0.45*var(--shadow-k)))]`}
+          className={`jump-pill ${jumpLeaving ? 'jump-leave' : 'press'} fixed inset-x-0 mx-auto z-30 w-12 h-12 flex items-center justify-center rounded-full glass-bar text-accent`}
           // Sits just above where the rest timer opens, so the two never overlap.
           style={{ bottom: 'calc(max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px)) + 80px)' }}
         >

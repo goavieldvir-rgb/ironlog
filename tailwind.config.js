@@ -12,8 +12,15 @@ export default {
         ink: v('ink'),
         surface: v('surface'),
         surface2: v('surface2'),
+        // A content card: a thin see-through material (solid when the phone
+        // asks for less transparency). See the glass tokens in index.css.
+        card: 'rgb(var(--c-card) / calc(<alpha-value> * var(--card-k)))',
         chalk: v('chalk'),
         chalkdim: v('chalkdim'),
+        // Small secondary text that is a touch fainter than chalkdim in the dark
+        // theme and the same as chalkdim in light (--dim-k), where fading it drops it
+        // under 4.5:1.
+        chalkfade: 'rgb(var(--c-chalkdim) / var(--dim-k))',
         line: v('line'),
         // Floating things (menus, toasts, the rest timer), a picked segment,
         // a button on a floating thing, and the blurred tab bar.
@@ -26,6 +33,7 @@ export default {
         // Quiet greys: labels, chevrons, resting chart bars.
         muted: v('muted'),
         muted2: v('muted2'),
+        tablabel: v('tablabel'),
         faint: v('faint'),
         mutedbar: v('mutedbar'),
         off: v('off'),

@@ -348,7 +348,7 @@ export default function People() {
                 }`}
               >
                 {label}
-                <span className="num opacity-70">{n}</span>
+                <span className="num opacity-[var(--dim-k)]">{n}</span>
               </button>
             ))}
             {/* Keeps the last chip clear of the screen edge when scrolled to the end. */}
@@ -1032,7 +1032,7 @@ function RosterTable({ rows, today, t, onMore }) {
   return (
     // The trainee column stays pinned while the rest scrolls sideways on a
     // narrow window; the scrollbar is the app's thin dark one.
-    <div className="hidden lg:block card overflow-x-auto scrollbar-thin">
+    <div className="hidden lg:block card !bg-surface overflow-x-auto scrollbar-thin">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-start text-xs text-chalkdim border-b border-line">

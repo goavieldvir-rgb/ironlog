@@ -72,7 +72,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                 const tot = sumLogs(items)
                 const shareName = o.name || mealLabel(t, m)
                 return (
-                  <div key={o.id} className="bg-surface rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-overlay/[0.06]">
+                  <div key={o.id} className="bg-card rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-overlay/[0.06]">
                     <div className="flex items-baseline justify-between gap-3">
                       <span dir="auto" className="text-[14px] font-medium truncate text-start">
                         {opts.length > 1 ? t('nutrition.planOption', { n: n + 1 }) : ''}

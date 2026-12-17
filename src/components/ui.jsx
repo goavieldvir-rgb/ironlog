@@ -5,12 +5,15 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 // With `to` it renders a router Link styled as the button — a <button> inside
 // an <a> is invalid HTML and breaks keyboard/screen-reader behavior.
 export function Button({ children, variant = 'primary', className = '', to, ...props }) {
+  // Every button is a capsule. A caller that needs another corner must use
+  // an important class (`!rounded-xl`): a plain `rounded-[12px]` loses to
+  // `rounded-full` in the built CSS.
   const base =
-    'inline-flex items-center justify-center gap-1.5 rounded-[14px] px-4 py-2 min-h-[44px] text-[15px] font-semibold transition-colors press disabled:opacity-40 disabled:pointer-events-none'
+    'inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 min-h-[44px] text-[15px] font-semibold transition-colors press disabled:opacity-40 disabled:pointer-events-none'
   const variants = {
-    primary: 'bg-accent text-onaccent hover:bg-accent/90',
+    primary: 'cta bg-accent text-onaccent hover:bg-accent/90',
     save: 'bg-goodbtn text-onfill hover:bg-goodbtn/90',
-    brass: 'bg-accent text-onaccent hover:bg-accent/90',
+    brass: 'cta bg-accent text-onaccent hover:bg-accent/90',
     ghost: 'bg-surface2 text-chalk hover:bg-surface2/70',
     subtle: 'bg-surface2 text-chalk hover:bg-surface2/70',
     danger: 'bg-transparent text-irontext hover:bg-ironsoft',

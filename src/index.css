@@ -22,6 +22,13 @@
     --c-tip: 21 21 23;
     --c-muted: 138 138 144;
     --c-muted2: 142 142 148;
+    /* Unselected tab-bar labels. They sit on glass over whatever scrolls
+       behind it, so they are brighter than chalkdim. */
+    --c-tablabel: 190 190 196;
+    --dim-k: 1;
+    --done-k: 1;
+    --link-mix: 16%;
+    --chip-mix: 30%;
     --c-faint: 94 94 100;
     --c-mutedbar: 58 58 64;
     --c-off: 74 74 80;
@@ -41,6 +48,20 @@
     --shadow-k: 1;
     --scrim: 5 5 6;
     --form-scheme: dark;
+    /* Glass look. Cards are a thin see-through material over the page's
+       soft glow; floating bars and round buttons are glass. On plain ink
+       the card comes out at the old card grey. */
+    --c-card: 255 255 255;
+    --card-k: 0.046;
+    --mat-rim: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+    --glass-bg: rgb(36 36 40 / 0.5);
+    --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+    --glass-drop: 0 10px 30px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+    --glass-lens: rgb(255 255 255 / 0.14);
+    --glass-bead: rgb(255 255 255 / 0.07);
+    --glass-filter: blur(24px) saturate(180%) brightness(1.1);
+    --glow-a: 0.22;
+    --glow-n: rgb(255 255 255 / 0.06);
   }
   /* Light: warm paper behind white cards, ink text. Set by themeMode.js as
      data-theme on <html>. */
@@ -60,6 +81,14 @@
     --c-tip: 234 231 224;
     --c-muted: 112 112 118;
     --c-muted2: 112 112 118;
+    /* Same grey as chalkdim: the glass bar is see-through, so 112 fell to
+       about 4.3:1 over a tinted page. Fading small text drops it under 4.5:1
+       on light, so it is not faded there. */
+    --c-tablabel: 96 96 103;
+    --dim-k: 1;
+    --done-k: 1;
+    --link-mix: 14%;
+    --chip-mix: 14%;
     --c-faint: 160 160 166;
     --c-mutedbar: 206 203 196;
     --c-off: 190 188 182;
@@ -79,6 +108,24 @@
     --shadow-k: 0.3;
     --scrim: 20 21 23;
     --form-scheme: light;
+    --c-card: 255 255 255;
+    --card-k: 0.62;
+    --mat-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 0.5px rgb(20 21 23 / 0.05), 0 6px 20px rgb(20 21 23 / 0.05);
+    /* 0.58 let a dark element or photo behind the bar pull its labels to
+       2.8 to 3.8:1; at 0.78 they stay above 4.6:1 even over solid black. */
+    --glass-bg: rgb(255 255 255 / 0.78);
+    --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(20 21 23 / 0.07);
+    /* Lighter than before: small grey text that scrolls under the bar's edge
+       was dropping to 3.8:1 inside the shadow; now above 4.6:1. */
+    --glass-drop: 0 8px 24px rgb(20 21 23 / 0.08);
+    --glass-lens: rgb(20 21 23 / 0.07);
+    --glass-bead: rgb(255 255 255 / 0.72);
+    --glass-filter: blur(24px) saturate(180%) brightness(1.03);
+    /* Paler than dark's 0.22: at 0.2 the grey small text (chalkdim) on the
+       bare page fell to 4.1 to 4.5:1 under the glow; at 0.12 it stays above
+       4.6:1 for the default accent and for blue, green and purple ones. */
+    --glow-a: 0.12;
+    --glow-n: rgb(20 21 23 / 0.04);
   }
   :root {
     /* The one accent colour, as RGB channels: the fill, the text on it and
@@ -675,7 +722,61 @@
     font-style: normal;
   }
   .card {
-    @apply bg-surface rounded-[20px];
+    @apply bg-card rounded-[20px];
+    box-shadow: var(--mat-rim);
+  }
+  /* Every see-through card gets the same thin lit edge. */
+  .bg-card {
+    box-shadow: var(--mat-rim);
+  }
+  /* Glass: the floating layer (tab bar, rest timer, jump button). What
+     scrolls underneath shows through, blurred. */
+  .glass-bar {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-rim), var(--glass-drop);
+  }
+  /* The picked item on a glass bar: a brighter bubble. */
+  .glass-lens {
+    background: var(--glass-lens);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 6px rgb(0 0 0 / calc(0.14 * var(--shadow-k)));
+  }
+  /* The picked tab keeps its readable label; its icon takes the accent. */
+  .glass-lens svg {
+    color: rgb(var(--accent-text));
+  }
+  /* Accent-coloured words on an accent-tinted card. --accent-text is 4.5:1
+     on the plain page; the tint lowers that (about 4.1:1), so the words take
+     a little of the text colour. Works for any coach colour. */
+  .accent-link {
+    color: rgb(var(--accent-text)); /* for browsers without color-mix */
+    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
+  }
+  /* Same on an accent chip (bg-accentsoft), both themes. */
+  .bg-accentsoft.text-accent,
+  .bg-brasssoft.text-brass {
+    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--chip-mix));
+  }
+  /* Small round buttons that sit on the page: a glass bead, no blur. */
+  .glass-bead {
+    background: var(--glass-bead);
+    box-shadow: var(--glass-rim), 0 2px 8px rgb(0 0 0 / calc(0.25 * var(--shadow-k)));
+  }
+  .glass-bead:hover {
+    background: rgb(var(--overlay) / 0.12);
+  }
+  /* The main action: a capsule of accent-tinted glass. */
+  .cta {
+    border-radius: 999px;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.08));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.18),
+      0 8px 22px rgb(var(--accent) / 0.3);
+  }
+  .cta:disabled {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
   /* A lighter treatment for repeated list rows (a routine, a session, a
      person) — no heavy border, just enough separation to scan a list
@@ -713,4 +814,64 @@
 .lp-fade-bottom {
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/* The signed-in app sits on a soft glow in the accent colour, so the
+   see-through cards have something to show. Layout.jsx puts .app-glow on
+   <html>; sign-in and the landing page stay flat. A fixed layer of plain
+   gradients: nothing is blurred, so it costs next to nothing to scroll. */
+html.app-glow body {
+  background-color: transparent;
+}
+html.app-glow body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 34% at 12% 4%, rgb(var(--accent) / var(--glow-a)), transparent 70%),
+    radial-gradient(55% 30% at 100% 46%, rgb(var(--accent) / calc(var(--glow-a) * 0.55)), transparent 70%),
+    radial-gradient(70% 32% at 10% 92%, var(--glow-n), transparent 70%);
+}
+/* Anything that opens over the page (a dialog, a sheet, the scanner, the
+   reorder screen) is a full-screen `fixed inset-0` layer. Cards inside one
+   go back to solid: see-through there would show the dimmed page or the
+   camera behind the text. */
+.fixed.inset-0 {
+  --c-card: var(--c-surface);
+  --card-k: 1;
+  --mat-rim: 0 0 0 0 transparent;
+}
+/* No blur support: the bars go nearly solid so text never sits on text. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar {
+    background: rgb(var(--c-bar) / 0.96);
+  }
+}
+/* People who ask their phone for less transparency or more contrast get
+   the solid look back: solid cards, solid bars, no glow. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  .theme-dark,
+  :root[data-theme='light'] {
+    --card-k: 1;
+    --mat-rim: 0 0 0 0 transparent;
+  }
+  :root,
+  .theme-dark {
+    --c-card: var(--c-surface);
+  }
+  .glass-bar {
+    background: rgb(var(--c-bar));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-bead,
+  .glass-bead:hover {
+    background: rgb(var(--c-surface));
+  }
+  html.app-glow body::after {
+    display: none;
+  }
 }

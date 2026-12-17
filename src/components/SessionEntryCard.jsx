@@ -589,7 +589,7 @@ export default function SessionEntryCard({
   )
 
   return (
-    <section ref={sectionRef} className={`relative bg-surface rounded-[22px] pt-[18px] px-3.5 pb-1.5 flex flex-col gap-3 ${supersetClass}`}>
+    <section ref={sectionRef} className={`relative bg-card rounded-[22px] pt-[18px] px-3.5 pb-1.5 flex flex-col gap-3 ${supersetClass}`}>
       {linkNext && <span className="absolute -start-[3px] top-full w-[3px] h-3 bg-chalkdim/50" aria-hidden="true" />}
       <div className="flex items-start justify-between gap-2 -mt-2.5 -me-2.5">
         {/* Our clip's still at the start of the name (right in Hebrew); a

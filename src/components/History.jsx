@@ -163,7 +163,7 @@ export default function History() {
           aria-expanded={showDateFilter}
           title={t('history.dateRange')}
           className={`press inline-flex items-center justify-center w-11 h-11 rounded-full text-chalk transition-colors ${
-            showDateFilter || dateFrom || dateTo ? 'bg-surface2' : 'bg-surface'
+            showDateFilter || dateFrom || dateTo ? 'bg-surface2' : 'glass-bead'
           }`}
         >
           <CalendarDays size={20} strokeWidth={1.75} />
@@ -179,7 +179,7 @@ export default function History() {
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('history.searchPlaceholder')}
             aria-label={t('history.searchPlaceholder')}
-            className="w-full h-11 ps-11 pe-3.5 bg-surface rounded-[12px] border-0 text-[15px]"
+            className="w-full h-11 ps-11 pe-3.5 bg-card rounded-[12px] border-0 text-[15px]"
           />
         </div>
         <InfoTip text={t('history.searchTip')} />
@@ -196,7 +196,7 @@ export default function History() {
         </div>
       )}
 
-      <div role="tablist" className="grid grid-cols-4 gap-0.5 p-[3px] rounded-[12px] bg-surface">
+      <div role="tablist" className="grid grid-cols-4 gap-0.5 p-[3px] rounded-[12px] bg-card">
         {filterOpts.map((o) => (
           <button
             key={o.id}
@@ -237,7 +237,7 @@ export default function History() {
           <div className="h-[21px] flex items-center px-1">
             <Skeleton className="h-3 w-24" />
           </div>
-          <div className="bg-surface rounded-[18px] overflow-hidden">
+          <div className="bg-card rounded-[18px] overflow-hidden">
             {[0, 1, 2].map((i) => (
               <SkeletonRow key={i} className={`min-h-[76px] ps-4 pe-3.5 py-2 ${i > 0 ? 'border-t border-overlay/[0.06]' : ''}`} />
             ))}
@@ -267,7 +267,7 @@ export default function History() {
               {g.rows.length === 1 ? t('history.sessionCountOne') : t('history.sessionCountMany', { n: g.rows.length })}
             </span>
           </div>
-          <div className="bg-surface rounded-[18px] overflow-hidden">
+          <div className="bg-card rounded-[18px] overflow-hidden">
             {g.rows.map((s, i) => {
               const { dow, day } = dayParts(lang, s.date)
               return (
@@ -279,7 +279,7 @@ export default function History() {
                 >
                   <Link to={`/history/${s.id}`} className="flex-1 min-w-0 flex items-center gap-3.5 self-stretch ps-4 py-2 text-chalk">
                     <div className="w-[34px] shrink-0 flex flex-col items-center">
-                      <span className="text-[11px] leading-[14px] text-chalkdim/70">{dow}</span>
+                      <span className="text-[11px] leading-[14px] text-chalkfade">{dow}</span>
                       <span className="text-[19px] leading-6 font-semibold tabular-nums">{day}</span>
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">

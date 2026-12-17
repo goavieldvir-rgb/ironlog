@@ -418,7 +418,7 @@ export default function Stats() {
             </Field>
           )}
 
-          <section className="bg-surface rounded-[22px] p-[18px] flex flex-col gap-3">
+          <section className="bg-card rounded-[22px] p-[18px] flex flex-col gap-3">
             <h2 className="text-[15px] leading-5 flex items-center gap-1.5 flex-wrap">
               {t('stats.progressByExercise')}
               <InfoTip text={t('stats.progressTip')} />
@@ -626,7 +626,7 @@ function WeeklyChart({ title, caption, data, dataKey, yWidth, allowDecimals = tr
   const top = Math.max(0, ...data.map((d) => Number(d[dataKey]) || 0))
   const axisWidth = Math.max(yWidth, String(Math.round(top * 1.5)).length * 8 + 12)
   return (
-    <section className="bg-surface rounded-[22px] pt-[18px] px-[18px] pb-3.5 flex flex-col gap-4">
+    <section className="bg-card rounded-[22px] pt-[18px] px-[18px] pb-3.5 flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] leading-5">{title}</h2>
         <span className="text-[13px] text-chalkdim tabular-nums shrink-0">{caption}</span>

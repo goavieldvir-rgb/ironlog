@@ -523,7 +523,7 @@ export default function PersonDetail() {
         ))}
       </div>
 
-      <div className="flex gap-0.5 rounded-[16px] bg-surface p-1" role="tablist" aria-label={t('person2.tabsAria')}>
+      <div className="flex gap-0.5 rounded-[16px] bg-card p-1" role="tablist" aria-label={t('person2.tabsAria')}>
         {tabs.map(([key, label]) => (
           <button
             key={key}
