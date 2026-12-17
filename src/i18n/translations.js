@@ -353,7 +353,7 @@ export const translations = {
       stepsHeading: 'How to delete it',
       steps: [
         'Sign in to Omes at omes.app.',
-        'Open Account from the menu.',
+        'Open Account: on a phone it is in the You tab, on a computer your name or the person icon at the top of the page.',
         'Scroll to Delete account, type your email address to confirm, and tap Delete my account.',
         'Confirm once more. Your account is erased straight away.',
       ],
@@ -1284,7 +1284,7 @@ The progress chart follows your top set from each workout. For cardio you can sw
       s9title: 'Summary — exporting your training',
       s9body: `If you (or your trainer) want a written report of a week, month, year or custom date range, this page builds one you can copy or download.
 
-For a full copy of everything you've logged, open "Account" from the menu. You can download "Workouts (spreadsheet)" or a "Full backup (JSON)" there. Account is also where you can delete your account.`,
+For a full copy of everything you've logged, open "Account" (on a phone it is in the You tab; on a computer, your name or the person icon at the top of the page). You can download "Workouts (spreadsheet)" or a "Full backup (JSON)" there. Account is also where you can delete your account.`,
       s10title: 'If something looks wrong or the app gets stuck',
       s10body: `Try reloading the page first — most odd glitches clear up with a simple refresh, and thanks to the autosave, you won't lose an in-progress workout by doing this. If something still seems broken, reach out to whoever set your account up for you.`,
       s11title: 'Finishing, records and sharing',
@@ -1296,7 +1296,7 @@ During a workout you can earn record badges. On weighted exercises, "Weight PR" 
 
 When you save a workout that includes a new record, your coach gets a notification about it.`,
       s12title: 'Reminders (notifications)',
-      s12body: `Open "Notifications" from the menu to get one reminder a day at the time you choose, in your own time zone. On a training day it reminds you of your workout. On a rest day it sends a short recovery note. If you already trained that day, or you have no weekly plan set up yet, you won't get one.
+      s12body: `Open "Notifications" (on a phone it is in the You tab; on a computer, the bell at the top of the page) to get one reminder a day at the time you choose, in your own time zone. On a training day it reminds you of your workout. On a rest day it sends a short recovery note. If you already trained that day, or you have no weekly plan set up yet, you won't get one.
 
 Tap "Send a test notification" to check it works.
 
@@ -1304,7 +1304,7 @@ On iPhone, reminders only work for apps on your Home Screen (iOS 16.4 or newer):
 
 Rest timer alerts are separate and only work while Omes is open.`,
       s13title: 'Language, appearance, privacy and terms',
-      s13body: `To switch between English and Hebrew, use the Language switch (EN / עב) in the menu, or at the top of the page on a computer. It's also on the log in screen, and Omes remembers your choice.
+      s13body: `To switch between English and Hebrew, use the Language switch (EN / עב): on a phone it is in the You tab, on a computer at the top of the page. It's also on the log in screen, and Omes remembers your choice.
 
 To change how Omes looks, open "Account" and pick "Phone", "Light" or "Dark" under "Appearance". Phone follows your phone's own light or dark setting. Your choice is saved on this device only.
 
@@ -2661,7 +2661,7 @@ You can also share a picture of a finished workout (from the recap screen, or th
       stepsHeading: 'איך מוחקים',
       steps: [
         'היכנסו ל-Omes בכתובת omes.app.',
-        'פתחו את החשבון מהתפריט.',
+        'פתחו את החשבון: בטלפון הוא בלשונית "אני", ובמחשב בשם שלכם או בסמל האדם בראש הדף.',
         'גללו אל מחיקת החשבון, הקלידו את כתובת האימייל שלכם לאישור ולחצו על מחיקת החשבון שלי.',
         'אשרו פעם נוספת. החשבון נמחק מיד.',
       ],
@@ -3590,7 +3590,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       s9title: 'סיכום — ייצוא האימונים שלכם',
       s9body: `אם אתם (או המאמן שלכם) רוצים דוח כתוב של שבוע, חודש, שנה או טווח תאריכים מותאם אישית, הדף הזה בונה אחד שאפשר להעתיק או להוריד.
 
-לעותק מלא של כל מה שתיעדתם, פתחו את "חשבון" מהתפריט. שם אפשר להוריד "אימונים (גיליון)" או "גיבוי מלא (JSON)". בחשבון אפשר גם למחוק את החשבון.`,
+לעותק מלא של כל מה שתיעדתם, פתחו את "חשבון" (בטלפון הוא בלשונית "אני", ובמחשב בשם שלכם או בסמל האדם בראש הדף). שם אפשר להוריד "אימונים (גיליון)" או "גיבוי מלא (JSON)". בחשבון אפשר גם למחוק את החשבון.`,
       s10title: 'אם משהו נראה לא תקין או האפליקציה נתקעת',
       s10body: `נסו קודם לרענן את הדף — רוב התקלות המוזרות נפתרות ברענון פשוט, ובזכות השמירה האוטומטית לא תאבדו אימון באמצע ביצוע פעולה זו. אם עדיין נראה שמשהו שבור, פנו למי שהגדיר לכם את החשבון.`,
       s11title: 'סיום, שיאים ושיתוף',
@@ -3602,7 +3602,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 
 כששומרים אימון שכולל שיא חדש, המאמן מקבל על כך התראה.`,
       s12title: 'תזכורות (התראות)',
-      s12body: `פתחו את "התראות" מהתפריט כדי לקבל תזכורת אחת ביום בשעה שתבחרו, לפי אזור הזמן שלכם. ביום אימון היא מזכירה לכם את האימון. ביום מנוחה היא שולחת הערה קצרה על התאוששות. אם כבר התאמנתם באותו יום, או שעוד לא הגדרתם תוכנית שבועית, לא תקבלו תזכורת.
+      s12body: `פתחו את "התראות" (בטלפון הן בלשונית "אני", ובמחשב בסמל הפעמון בראש הדף) כדי לקבל תזכורת אחת ביום בשעה שתבחרו, לפי אזור הזמן שלכם. ביום אימון היא מזכירה לכם את האימון. ביום מנוחה היא שולחת הערה קצרה על התאוששות. אם כבר התאמנתם באותו יום, או שעוד לא הגדרתם תוכנית שבועית, לא תקבלו תזכורת.
 
 הקישו "שלחו התראת בדיקה" כדי לוודא שזה עובד.
 
@@ -3610,7 +3610,7 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
 
 התראות טיימר המנוחה נפרדות ועובדות רק כשהאפליקציה פתוחה.`,
       s13title: 'שפה, מראה, פרטיות ותנאים',
-      s13body: `כדי לעבור בין עברית לאנגלית, השתמשו במתג השפה (EN / עב) בתפריט, או בראש הדף במחשב. הוא גם במסך ההתחברות, ו-Omes זוכר את הבחירה שלכם.
+      s13body: `כדי לעבור בין עברית לאנגלית, השתמשו במתג השפה (EN / עב): בטלפון הוא בלשונית "אני", ובמחשב בראש הדף. הוא גם במסך ההתחברות, ו-Omes זוכר את הבחירה שלכם.
 
 כדי לשנות את המראה של Omes, פתחו את "חשבון" ובחרו "טלפון", "בהיר" או "כהה" תחת "מראה". "טלפון" עוקב אחרי ההגדרה של הטלפון עצמו, בהיר או כהה. הבחירה נשמרת במכשיר הזה בלבד.
 

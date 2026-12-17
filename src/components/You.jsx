@@ -99,10 +99,11 @@ export default function You() {
         <span aria-hidden="true" className="w-14 h-14 rounded-full bg-surface2 text-chalk text-lg font-semibold flex items-center justify-center shrink-0">{initialsOf(name)}</span>
         <div className="min-w-0">
           <p className="text-lg font-semibold leading-tight truncate">{name}</p>
+          {/* Both roles: the email, then (for a trainee) whose app this is. Skipped when the name is the email already. */}
+          {user?.email && user.email !== name && <p className="text-sm text-chalkdim truncate"><bdi>{user.email}</bdi></p>}
           {!isAdmin && brand?.name && (
             <p className="text-sm text-chalkdim truncate">{t('brand.coachedByLabel')} <bdi>{brand.name}</bdi></p>
           )}
-          {isAdmin && user?.email && <p className="text-sm text-chalkdim truncate">{user.email}</p>}
         </div>
       </div>
       <Group title={isAdmin ? t('you.coaching') : t('you.coach')} rows={coachRows} />
