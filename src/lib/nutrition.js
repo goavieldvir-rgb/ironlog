@@ -397,6 +397,9 @@ export async function deleteLogs(ids) {
   // A deleted (or undone) entry no longer sets the amount: next time opens at
   // one serving rather than at a typo.
   forgetAmounts(ids)
+  // The product made from a label is only remembered while its form is open
+  // and its log is being retried; a deleted entry ends that.
+  forgetLabelFood()
 }
 
 // Distinct foods this user logged (by food_id, or name for quick adds),
@@ -783,7 +786,8 @@ export async function approveFood(id) {
 
 // The product just created from a label, until it has been logged. If the log
 // step fails the form stays open, and saving again must log that product, not
-// create a second identical one.
+// create a second identical one. Forgotten when the form closes (LabelForm)
+// and when an entry is deleted, so it never outlives the open form.
 let lastLabelFood = null
 export const forgetLabelFood = () => {
   lastLabelFood = null

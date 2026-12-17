@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Check, CopyPlus, Library, Pencil, Plus, Repeat, Trash2, X } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
@@ -250,6 +250,17 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
   const [anchor, setAnchor] = useState({ key: null, split: null })
   const [start] = useState({ kcalText, gtxt: JSON.stringify(gtxt), fiberText, band, meals: JSON.stringify(meals) })
   const [error, setError] = useState('')
+  // A refused Save brings its message into view (the sheet scrolls, and the
+  // message sits below every field), even when the same message comes twice.
+  const [errorTick, setErrorTick] = useState(0)
+  const errorRef = useRef(null)
+  const fail = (message) => {
+    setError(message)
+    setErrorTick((n) => n + 1)
+  }
+  useEffect(() => {
+    if (errorTick) errorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [errorTick])
   const [busy, setBusy] = useState(false)
   const kcal = parseNum(kcalText) > 0 ? Math.round(parseNum(kcalText)) : null
   // Grams per macro as they stand now, and the percentage of the calories
@@ -282,10 +293,10 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
   }
   async function submit(e) {
     e.preventDefault()
-    if (!kcal) return setError(t('nutrition.targetInvalid'))
+    if (!kcal) return fail(t('nutrition.targetInvalid'))
     const kcalChanged = kcal !== (targets?.kcal ?? null)
-    if (kcalChanged && (kcal < KCAL_TARGET_MIN || kcal > KCAL_TARGET_MAX)) return setError(t('nutrition.targetRange', { min: KCAL_TARGET_MIN, max: KCAL_TARGET_MAX }))
-    if (MACROS.some((k) => changed(k) && gramsNow(k) > MAX_MACRO_TARGET_G)) return setError(t('nutrition.macroGramsRange', { max: MAX_MACRO_TARGET_G }))
+    if (kcalChanged && (kcal < KCAL_TARGET_MIN || kcal > KCAL_TARGET_MAX)) return fail(t('nutrition.targetRange', { min: KCAL_TARGET_MIN, max: KCAL_TARGET_MAX }))
+    if (MACROS.some((k) => changed(k) && gramsNow(k) > MAX_MACRO_TARGET_G)) return fail(t('nutrition.macroGramsRange', { max: MAX_MACRO_TARGET_G }))
     setError('')
     const out = {}
     if (kcalChanged) out.kcal = kcal
@@ -338,7 +349,7 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
                       inputMode="decimal"
                       dir="ltr"
                       aria-label={`${t(`nutrition.${k}`)} (${g})`}
-                      className="num text-center !text-sm !min-h-[40px] !py-1 !px-1 w-[72px]"
+                      className="num text-center !text-base !min-h-[44px] !py-1 !px-1 w-[80px]"
                       placeholder="—"
                       value={gramsText(k)}
                       onChange={(e) => typeGrams(k, e.target.value)}
@@ -425,7 +436,7 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
             </div>
           )}
           {error && (
-            <p className="text-sm text-irontext" role="alert">
+            <p ref={errorRef} className="text-sm text-irontext" role="alert">
               {error}
             </p>
           )}
