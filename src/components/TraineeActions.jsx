@@ -142,10 +142,10 @@ export default function TraineeActions({
                 <CalendarCheck size={18} className="text-chalkdim shrink-0" />
                 <span className="flex-1">{t('roster.sheet.nextCheckin')}</span>
               </Link>
-              <Link to={`${base}?tab=settings&focus=targets`} onClick={onClose} className={row}>
+              <button type="button" className={row} onClick={() => { onClose(); onOpenAccount('/nutrition') }}>
                 <Target size={18} className="text-chalkdim shrink-0" />
                 <span className="flex-1">{t('roster.sheet.targets')}</span>
-              </Link>
+              </button>
               <button type="button" className={row} onClick={() => { onClose(); onOpenAccount() }}>
                 <UserRound size={18} className="text-chalkdim shrink-0" />
                 <span className="flex-1">{t('roster.sheet.account')}</span>
