@@ -202,7 +202,7 @@ export default function BodyWeight() {
                   type="button"
                   onClick={() => setRange(r.id)}
                   aria-pressed={range === r.id}
-                  className={`px-3 min-h-11 rounded transition-colors ${range === r.id ? 'bg-ink text-chalk' : 'text-chalkdim'}`}
+                  className={`px-3 min-w-11 min-h-11 rounded transition-colors ${range === r.id ? 'bg-ink text-chalk' : 'text-chalkdim'}`}
                 >
                   {t(r.key)}
                 </button>

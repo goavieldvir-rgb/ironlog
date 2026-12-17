@@ -90,7 +90,7 @@ export default function Help() {
         ))}
       </div>
 
-      <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-10">
+      <Link to="/privacy" className="text-chalkdim text-sm hover:text-brass w-fit inline-flex items-center min-h-11">
         {t('privacy.link')}
       </Link>
     </div>

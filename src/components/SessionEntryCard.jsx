@@ -762,7 +762,7 @@ export default function SessionEntryCard({
               placeholder={entry.unit === 'lb' ? 'lb' : 'kg'}
               className="num w-20 h-9 text-center !bg-surface border border-overlay/10 rounded-lg"
             />
-            <button type="submit" disabled={!(Number(bwDraft) > 0) || bwSaving} className="press h-9 px-3 rounded-full bg-accentsoft text-accent font-semibold disabled:opacity-50">
+            <button type="submit" disabled={!(Number(bwDraft) > 0) || bwSaving} className="press hit h-9 px-3 rounded-full bg-accentsoft text-accent font-semibold disabled:opacity-50">
               {t('common.save')}
             </button>
           </span>
@@ -780,7 +780,7 @@ export default function SessionEntryCard({
                 flashFilled([firstOpenIdx])
               }}
               title={t('sessionCard.tryHeavierTitle', { weight: `${nextWeight} ${entry.unit}` })}
-              className="press inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[13px] font-semibold num"
+              className="press hit z-[1] inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[13px] font-semibold num"
             >
               <ArrowUp size={13} />
               {t('sessionCard.tryHeavier')}{' '}
@@ -797,7 +797,7 @@ export default function SessionEntryCard({
               key={key}
               type="button"
               onClick={() => fillAll(data)}
-              className="press inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[13px] font-medium num"
+              className="press hit z-[1] inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[13px] font-medium num"
             >
               {t(key)}{' '}
               <b className="text-chalk font-semibold">

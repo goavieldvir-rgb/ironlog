@@ -1,7 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { AlertTriangle, Check, Info, X } from 'lucide-react'
 import { useLanguage } from './LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useDialog } from '../components/Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 
 // One place for the two kinds of feedback every screen needs:
 //
@@ -38,12 +40,11 @@ export function FeedbackProvider({ children }) {
     resolverRef.current = null
   }
 
-  useEffect(() => {
-    if (!dialog) return
-    const onKey = (e) => e.key === 'Escape' && close(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dialog])
+  // Escape, Back and focus: the same dialog behaviour as everywhere else, and
+  // as the newest dialog it is the one they reach when it sits on a sheet.
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(!!dialog, () => close(false), dialogRef)
+  useBackToClose(!!dialog, () => close(false))
 
   // `action` ({ label, onClick }) adds a button to the pill, e.g. Undo. A toast
   // with an action stays up longer so there is time to reach it. Tone 'info'
@@ -65,7 +66,7 @@ export function FeedbackProvider({ children }) {
 
       {dialog && (
         <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={() => close(false)}>
-          <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()} role="alertdialog" aria-modal="true">
+          <div ref={dialogRef} {...dialogProps} role="alertdialog" aria-label={dialog.title} className="card p-6 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl mb-2">{dialog.title}</h2>
             {dialog.body && <p className="text-chalkdim text-sm mb-5 whitespace-pre-line">{dialog.body}</p>}
             <div className="flex justify-end gap-2">

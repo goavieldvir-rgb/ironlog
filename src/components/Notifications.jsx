@@ -214,7 +214,7 @@ export default function Notifications() {
               aria-label={t('notifications.toggleLabel')}
               disabled={busy || !loaded}
               onClick={toggle}
-              className={`relative shrink-0 w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2'}`}
+              className={`hit relative shrink-0 w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-ironbtn' : 'bg-surface2'}`}
             >
               <span className={`absolute top-0.5 start-0.5 w-6 h-6 rounded-full bg-knob transition-transform ${on ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
             </button>

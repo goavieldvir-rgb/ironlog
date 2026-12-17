@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Play, Pencil, Trash2, Dumbbell, Copy, Send, Eye } from 'lucide-react'
 import { useAdmin } from '../context/AdminContext.jsx'
@@ -15,6 +15,8 @@ import { InfoTip } from './InfoTip.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { itemTarget } from './RoutineView.jsx'
 import { RoutineListSkeleton } from './Skeletons.jsx'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 
 export default function RoutineList() {
   const { effectiveUid, isAdmin } = useAdmin()
@@ -113,7 +115,7 @@ export default function RoutineList() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-lg leading-tight">
-                    <Link to={`/routines/${r.id}`} className="hover:text-accent">{r.name}</Link>
+                    <Link to={`/routines/${r.id}`} className="hit hover:text-accent">{r.name}</Link>
                   </h2>
                   <CategoryTag category={r.category} />
                 </div>
@@ -196,6 +198,9 @@ export default function RoutineList() {
 
 function CopyToPersonModal({ routine, onClose }) {
   useScrollLock(true)
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
   const { t } = useLanguage()
   const { toast } = useFeedback()
   const { isOwner } = useAdmin()
@@ -259,7 +264,7 @@ function CopyToPersonModal({ routine, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={onClose}>
-      <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} {...dialogProps} aria-label={t('routines.copyModalTitle')(routine.name)} className="card p-6 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-xl mb-1">{t('routines.copyModalTitle')(routine.name)}</h2>
         <p className="text-chalkdim text-sm mb-4">{t('routines.copyModalSubtitle')}</p>
 

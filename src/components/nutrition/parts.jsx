@@ -4,6 +4,9 @@ import { BadgeCheck, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Minus
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
 import { useScrollLock } from '../../lib/scrollLock.js'
+import { useSheetDrag } from '../../lib/useSheetDrag.js'
+import { useBackToClose } from '../../lib/useBackToClose.js'
+import SheetGrabber from '../SheetGrabber.jsx'
 import { badgeKind, fmt, logUnit, activeMeals, customMealName, MEAL_KEY } from '../../lib/nutrition.js'
 
 // Number that never gets reordered inside Hebrew text.
@@ -130,9 +133,9 @@ export function MealTabs({ value, onChange, className = '' }) {
           aria-checked={value === m}
           aria-label={mealLabel(t, m)}
           onClick={() => onChange(m)}
-          className={`min-h-[40px] px-1 rounded-[11px] text-sm font-medium truncate press transition-colors ${value === m ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'}`}
+          className={`hit min-h-[40px] px-1 rounded-[11px] text-sm font-medium press transition-colors ${value === m ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'}`}
         >
-          <bdi>{customMealName(m) || t(`nutrition.${MEAL_SHORT[m]}`)}</bdi>
+          <bdi className="block truncate">{customMealName(m) || t(`nutrition.${MEAL_SHORT[m]}`)}</bdi>
         </button>
       ))}
     </div>
@@ -147,7 +150,7 @@ export function UnitChips({ options, value, onChange, scroll = false }) {
     <div
       role="radiogroup"
       aria-label={t('nutrition.unit')}
-      className={`flex gap-2 ${scroll ? 'overflow-x-auto scrollbar-thin -mx-4 px-4 pb-0.5' : 'flex-wrap justify-center'}`}
+      className={`flex gap-2 ${scroll ? 'overflow-x-auto scrollbar-thin -mx-4 px-4 pt-0.5 -mt-0.5 pb-0.5' : 'flex-wrap justify-center'}`}
     >
       {options.map((o, i) => (
         <button
@@ -156,7 +159,7 @@ export function UnitChips({ options, value, onChange, scroll = false }) {
           role="radio"
           aria-checked={i === value}
           onClick={() => onChange(i)}
-          className={`min-h-[40px] px-3.5 rounded-full text-sm whitespace-nowrap shrink-0 press ${i === value ? ON : OFF}`}
+          className={`hit min-h-[40px] px-3.5 rounded-full text-sm whitespace-nowrap shrink-0 press ${i === value ? ON : OFF}`}
         >
           <bdi>{o.label}</bdi>
           {o.kind === 'unit' && (
@@ -461,8 +464,14 @@ export function useDirtyForm(dirty) {
 // Modal panel in the app's own card style. Children are the stacked views;
 // only the last is visible, but earlier ones stay mounted so a search or a
 // tab is still there when you come back.
-export function Sheet({ onClose, children, label }) {
+const SheetDragContext = createContext(null)
+
+// Phone Back closes the sheet (not the page behind it). The diary passes
+// back={false}: it steps back through its own views and the scanner.
+export function Sheet({ onClose, children, label, back = true }) {
   useScrollLock(true)
+  useBackToClose(back, onClose)
+  const drag = useSheetDrag(onClose)
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -474,14 +483,15 @@ export function Sheet({ onClose, children, label }) {
       onClick={onClose}
     >
       <div
+        ref={drag.panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-lg h-full sm:h-[min(44rem,calc(100dvh-2rem))] bg-surface rounded-t-[28px] rounded-b-none sm:rounded-b-[28px] flex flex-col overflow-hidden animate-sheet motion-reduce:animate-none"
       >
-        <div className="mx-auto mt-2.5 mb-1 h-1 w-9 rounded-full bg-overlay/20 shrink-0" aria-hidden="true" />
-        {children}
+        <SheetGrabber drag={drag} always />
+        <SheetDragContext.Provider value={drag}>{children}</SheetDragContext.Provider>
       </div>
     </div>,
     document.body,
@@ -490,8 +500,9 @@ export function Sheet({ onClose, children, label }) {
 
 export function SheetHeader({ title, onBack, onClose, right }) {
   const { t } = useLanguage()
+  const drag = useContext(SheetDragContext)
   return (
-    <div className="flex items-center gap-1 px-2 pt-2 shrink-0">
+    <div className="flex items-center gap-1 px-2 pt-2 shrink-0" {...(drag?.handleProps || {})}>
       {onBack && (
         <button type="button" onClick={onBack} aria-label={t('nutrition.back')} className="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface2 shrink-0">
           <Backward size={22} />

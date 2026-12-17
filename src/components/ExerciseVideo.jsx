@@ -5,6 +5,8 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { resolveExerciseVideo, youtubeEmbedUrl } from '../lib/demoVideos.js'
 import { exerciseClipFor } from '../lib/exerciseClips.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 
 // The "Example" button every exercise shares. A coach's own non-YouTube link
 // still opens in a new tab; everything else (built-in demo clips and
@@ -49,6 +51,9 @@ export default function ExerciseVideo({ name, matchNames = [], videoUrl, chosenC
 export function VideoModal({ video, name, onClose }) {
   const { t } = useLanguage()
   useScrollLock(true)
+  const dialogRef = useRef(null)
+  const dialogProps = useDialog(true, onClose, dialogRef)
+  useBackToClose(true, onClose)
   // YouTube's player on iPhone has no mute or volume button of its own, so
   // the clip's sound is switched from here instead. The phone's side
   // buttons still set how loud it is.
@@ -85,12 +90,8 @@ export function VideoModal({ video, name, onClose }) {
       className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center px-4 py-4"
       style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
       onClick={onClose}
-      onKeyDown={(e) => e.key === 'Escape' && onClose()}
-      role="dialog"
-      aria-modal="true"
-      aria-label={name}
     >
-      <div className="card p-3 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} {...dialogProps} aria-label={name} className="card p-3 w-full max-w-md outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-2 mb-2">
           <h2 className="text-lg min-w-0 truncate">{name}</h2>
           <button

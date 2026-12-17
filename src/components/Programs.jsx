@@ -11,6 +11,9 @@ import { fetchRoster } from '../lib/coach.js'
 import { fmtDate } from '../lib/dates.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { Button, Card, Badge, CategoryTag, EmptyState, Field, LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
@@ -278,6 +281,8 @@ function Sheet({ label, onClose, children, footer, wide = false }) {
   useScrollLock(true)
   const ref = useRef(null)
   const dialogProps = useDialog(true, onClose, ref)
+  useBackToClose(true, onClose)
+  const drag = useSheetDrag(onClose)
   return createPortal(
     <div
       className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center sm:p-4"
@@ -285,15 +290,16 @@ function Sheet({ label, onClose, children, footer, wide = false }) {
       onClick={onClose}
     >
       <div
-        ref={ref}
+        ref={(el) => { ref.current = el; drag.panelRef.current = el }}
         {...dialogProps}
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`card w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} max-h-[92dvh] flex flex-col rounded-b-none sm:rounded-b-[inherit]`}
+        className={`card w-full ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} max-h-[92dvh] flex flex-col rounded-t-[28px] sm:rounded-t-[20px] rounded-b-none sm:rounded-b-[inherit]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3">
+        <SheetGrabber drag={drag} />
+        <div className="flex items-center justify-between gap-2 px-5 pt-1 sm:pt-5 pb-3" {...drag.handleProps}>
           <h2 className="text-xl min-w-0 break-words">{label}</h2>
           <button type="button" onClick={onClose} aria-label={t('common.close')} className="hit text-chalkdim hover:text-chalk shrink-0">
             <X size={18} />
@@ -464,7 +470,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                           type="button"
                           onClick={() => unplace(day, s.slot)}
                           aria-label={t('programs.unplace')(routines.find((r) => r.id === s.routine_id)?.name || '', dayName)}
-                          className="w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-chalkdim hover:text-chalk"
+                          className="hit w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-chalkdim hover:text-chalk"
                         >
                           <X size={13} />
                         </button>
@@ -476,7 +482,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                         onChange={(e) => place(day, e.target.value)}
                         aria-label={t('programs.addTo')(dayName)}
                         style={{ width: 'auto' }}
-                        className="text-sm min-h-8 py-1 rounded-full text-chalkdim"
+                        className="text-sm min-h-11 py-1 rounded-full text-chalkdim"
                       >
                         <option value="">{t('programs.addShort')}</option>
                         {options.map((r) => (
@@ -623,7 +629,7 @@ function AssignSheet({ program, routines, trainees, onProgramIds, t, onClose }) 
             <div className="flex items-center justify-between gap-2">
               <span className="eyebrow">{t('programs.who')}</span>
               {shown.length > 1 && (
-                <button type="button" onClick={toggleAll} disabled={running} className="text-xs text-chalkdim hover:text-chalk min-h-9 px-1">
+                <button type="button" onClick={toggleAll} disabled={running} className="hit text-xs text-chalkdim hover:text-chalk min-h-9 px-1">
                   {allShown ? t('programs.selectNone') : t('programs.selectAll')}
                 </button>
               )}

@@ -77,7 +77,7 @@ export default function Trends({ uid, today, targets, onBack, onClose, onPickDay
               role="radio"
               aria-checked={kind === k}
               onClick={() => pickKind(k)}
-              className={`min-h-[40px] rounded-[11px] text-sm font-medium press transition-colors ${kind === k ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'}`}
+              className={`hit min-h-[40px] rounded-[11px] text-sm font-medium press transition-colors ${kind === k ? 'bg-chalk text-ink' : 'text-chalkdim hover:text-chalk'}`}
             >
               {t(k === 'week' ? 'nutrition.week' : 'nutrition.month')}
             </button>

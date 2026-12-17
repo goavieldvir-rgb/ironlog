@@ -4,6 +4,9 @@ import { HelpCircle } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useDialog } from './Modal.jsx'
+import SheetGrabber from './SheetGrabber.jsx'
+import { useSheetDrag } from '../lib/useSheetDrag.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 
 // A small "?" that opens its explanation in a panel rendered at the top
 // level of the page, NOT inside whatever contains the "?" itself.
@@ -19,6 +22,8 @@ export function InfoTip({ text }) {
   useScrollLock(open)
   const panelRef = useRef(null)
   const dialogProps = useDialog(open, () => setOpen(false), panelRef)
+  useBackToClose(open, () => setOpen(false))
+  const drag = useSheetDrag(() => setOpen(false))
 
   return (
     <>
@@ -40,14 +45,22 @@ export function InfoTip({ text }) {
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 bg-veil/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
-            style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
+            className="fixed inset-0 z-50 bg-veil/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+            style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))' }}
             onClick={(e) => {
               e.stopPropagation()
               setOpen(false)
             }}
           >
-            <div ref={panelRef} {...dialogProps} aria-label={t('common.whatDoesThisMean')} className="card p-5 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
+            <div
+              ref={(el) => { panelRef.current = el; drag.panelRef.current = el }}
+              {...dialogProps}
+              aria-label={t('common.whatDoesThisMean')}
+              className="card p-5 pt-0 sm:pt-5 w-full max-w-none sm:max-w-sm rounded-t-[28px] rounded-b-none sm:rounded-[20px] outline-none"
+              style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <SheetGrabber drag={drag} className="-mx-5" />
               <p className="text-sm text-chalk whitespace-pre-line">{text}</p>
               <div className="flex justify-end mt-4">
                 <button

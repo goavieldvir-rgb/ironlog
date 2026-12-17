@@ -372,10 +372,10 @@ function TrainerComment({ session, effectiveUid, isAdmin, isNew, onSaved, t }) {
                 key={i}
                 type="button"
                 onClick={() => setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${sn}` : sn))}
-                className="max-w-full truncate min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
+                className="hit max-w-full inline-flex items-center min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
                 title={sn}
               >
-                <bdi>{sn}</bdi>
+                <bdi className="min-w-0 truncate">{sn}</bdi>
               </button>
             ))}
           </div>
@@ -525,7 +525,7 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
         <h2 className="text-base text-chalk">{t('sessionDetail.compareTitle')}</h2>
         <span className="text-xs text-chalkdim">{t('sessionDetail.compareCount')(previous.length)}</span>
       </div>
-      <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1">
+      <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 -my-1 py-1">
         {options.map(([n, label]) => (
           <button
             key={n}
@@ -533,7 +533,7 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
             role="tab"
             aria-selected={count === n}
             onClick={() => setCount(n)}
-            className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium ${count === n ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'}`}
+            className={`press hit shrink-0 rounded-full px-3 min-h-9 text-xs font-medium ${count === n ? 'bg-chalk text-ink' : 'bg-surface2 text-chalkdim'}`}
           >
             {label}
           </button>
@@ -542,18 +542,18 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
 
       {count > 0 && metric && (
         <>
-          <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 -my-1 py-1">
             {metrics.map((m) => (
               <button
                 key={m.key}
                 type="button"
                 aria-pressed={m.key === metric.key}
                 onClick={() => setMetricKey(m.key)}
-                className={`press shrink-0 rounded-full px-3 min-h-9 text-xs font-medium max-w-[180px] truncate ${
+                className={`press hit shrink-0 rounded-full px-3 min-h-9 text-xs font-medium max-w-[180px] ${
                   m.key === metric.key ? 'bg-accentsoft text-accent' : 'bg-surface2 text-chalkdim'
                 }`}
               >
-                {m.label}
+                <span className="block truncate">{m.label}</span>
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { useBackToClose } from '../lib/useBackToClose.js'
 import ExerciseThumb from './ExerciseThumb.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Plus, Check } from 'lucide-react'
@@ -44,6 +45,7 @@ export default function ExercisePicker({ existingNames, onAdd, onCreateCustom, o
   useScrollLock(true)
   const dialogRef = useRef(null)
   useDialog(dialogRef, onClose)
+  useBackToClose(true, onClose)
   const [q, setQ] = useState('')
   const [tab, setTab] = useState(lockCategory || 'all')
   const [addedIds, setAddedIds] = useState(new Set())

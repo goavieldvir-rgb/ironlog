@@ -16,6 +16,8 @@ import { InfoTip } from './InfoTip.jsx'
 import Tour, { useFirstTour } from './Tour.jsx'
 import { disambiguateLabels } from '../lib/disambiguate.js'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useDialog } from './Modal.jsx'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import RestSelect from './RestSelect.jsx'
 import { cleanRest, formatRest } from '../lib/rest.js'
 
@@ -151,6 +153,9 @@ export default function RoutineBuilder() {
   const [videoUrl, setVideoUrl] = useState('')
   const [videoSaving, setVideoSaving] = useState(false)
   useScrollLock(videoFor != null)
+  const videoDialogRef = useRef(null)
+  const videoDialogProps = useDialog(videoFor != null, () => setVideoFor(null), videoDialogRef)
+  useBackToClose(videoFor != null, () => setVideoFor(null))
 
   function openVideo(exerciseId) {
     const ex = exercises.find((e) => e.id === exerciseId)
@@ -423,19 +428,19 @@ export default function RoutineBuilder() {
                 </>
               )}
               <div className="flex items-center ms-auto">
-                <button onClick={() => move(i, -1)} title={t('sessionCard.moveUp')} aria-label={t('sessionCard.moveUp')} className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30" disabled={i === 0}>
+                <button onClick={() => move(i, -1)} title={t('sessionCard.moveUp')} aria-label={t('sessionCard.moveUp')} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30" disabled={i === 0}>
                   <ArrowUp size={15} />
                 </button>
                 <button
                   onClick={() => move(i, 1)}
                   title={t('sessionCard.moveDown')}
                   aria-label={t('sessionCard.moveDown')}
-                  className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30"
                   disabled={i === items.length - 1}
                 >
                   <ArrowDown size={15} />
                 </button>
-                <button onClick={() => removeItem(i)} title={t('common.remove')} aria-label={t('common.remove')} className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-irontext">
+                <button onClick={() => removeItem(i)} title={t('common.remove')} aria-label={t('common.remove')} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-irontext">
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -446,7 +451,7 @@ export default function RoutineBuilder() {
                 <button
                   type="button"
                   onClick={() => updateItem(i, { coachNote: '' })}
-                  className="inline-flex items-center gap-1 text-xs text-brass hover:underline w-fit min-h-[32px]"
+                  className="inline-flex items-center gap-1 text-xs text-brass hover:underline w-fit min-h-11"
                 >
                   <StickyNote size={12} /> {t('routines.addNote')}
                 </button>
@@ -474,7 +479,7 @@ export default function RoutineBuilder() {
                   role="switch"
                   aria-checked={!!it.supersetWithNext}
                   onClick={() => updateItem(i, { supersetWithNext: !it.supersetWithNext })}
-                  className={`inline-flex items-center gap-1.5 text-xs w-fit min-h-[32px] ${it.supersetWithNext ? 'text-brass' : 'text-chalkdim hover:text-chalk'}`}
+                  className={`inline-flex items-center gap-1.5 text-xs w-fit min-h-11 ${it.supersetWithNext ? 'text-brass' : 'text-chalkdim hover:text-chalk'}`}
                 >
                   <Link2 size={12} />
                   <span className={`inline-block w-3.5 h-3.5 rounded-sm border ${it.supersetWithNext ? 'bg-brass border-brass' : 'border-line'}`} aria-hidden="true" />
@@ -509,7 +514,7 @@ export default function RoutineBuilder() {
 
       {videoFor && (
         <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-30 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={() => setVideoFor(null)}>
-          <div className="card p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+          <div ref={videoDialogRef} {...videoDialogProps} aria-label={t('routines.videoTitle')} className="card p-6 w-full max-w-sm outline-none" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl mb-1">{t('routines.videoTitle')}</h2>
             <p className="text-chalkdim text-sm mb-4">{t('routines.videoBody')}</p>
             <Field label={t('exercises.videoLink')}>
