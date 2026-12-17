@@ -421,7 +421,7 @@ export default function RoutineBuilder() {
                         value={it.restSeconds}
                         onChange={(v) => updateItem(i, { restSeconds: v })}
                         emptyLabel={exRest != null ? t('rest.exerciseDefault', { time: formatRest(exRest) }) : t('rest.timerDefault')}
-                        className="text-sm num ms-1 max-w-[9.5rem]"
+                        className="text-[1rem] num ms-1 max-w-[9.5rem]"
                       />
                     )
                   })()}
