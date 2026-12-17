@@ -5,10 +5,11 @@ import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, updateSession, cleanEntries } from '../lib/db.js'
+import { useCollection, useSession, updateSession, cleanEntries, findChangedOutOfRange } from '../lib/db.js'
 import { Button, Card, CategoryTag, Field, LoadError } from './ui.jsx'
 import SessionEntryCard from './SessionEntryCard.jsx'
-import { exerciseMap } from '../lib/names.js'
+import { exerciseMap, entryName } from '../lib/names.js'
+import { isWarmup, workingSets } from '../lib/warmup.js'
 import { useGyms, sessionGymId, gymLabel } from '../lib/gyms.js'
 
 function emptySet(category) {
@@ -17,12 +18,11 @@ function emptySet(category) {
 
 export default function EditSession() {
   const { effectiveUid } = useAdmin()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const { toast } = useFeedback()
   const { id } = useParams()
   const navigate = useNavigate()
-  const [sessions, loading, refresh, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { fresh: true })
-  const session = sessions.find((s) => s.id === id)
+  const [session, loading, refresh, loadError] = useSession(effectiveUid, id)
   const [exercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const exById = exerciseMap(exercises)
 
@@ -96,7 +96,18 @@ export default function EditSession() {
       setTimeout(() => navigate(`/history/${id}`), 700)
     } catch (err) {
       console.error(err)
-      toast(t('feedback.saveFailed'), 'error')
+      // A number outside the limits is something the person can fix: say
+      // which exercise and set, and bring it into view, instead of a
+      // "check your connection" message.
+      const bad = err?.code === 'SET_RANGE' ? findChangedOutOfRange(entries, session.entries) : null
+      if (bad) {
+        const sets = entries[bad.entryIndex].sets
+        const n = isWarmup(sets[bad.setIndex]) ? t('sessionCard.warmupShort') : workingSets(sets.slice(0, bad.setIndex)).length + 1
+        toast(t('editSession.setOutOfRange', { name: entryName(entries[bad.entryIndex], exById, lang), n }), 'error')
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        document.querySelector(`[data-edit-entry="${bad.entryIndex}"]`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      } else if (err?.code === 'SET_RANGE') toast(t('sessionCard.rangeToast'), 'error')
+      else toast(t('feedback.saveFailed'), 'error')
     } finally {
       setSaving(false)
     }
@@ -142,8 +153,8 @@ export default function EditSession() {
       </div>
 
       {entries.map((entry, i) => (
+        <div key={entry.exerciseId + i} data-edit-entry={i} className="scroll-mt-4">
         <SessionEntryCard
-          key={entry.exerciseId + i}
           entry={entry}
           liveExercise={exById[entry.exerciseId]}
           onUpdateSet={(setIdx, patch) => updateSet(i, setIdx, patch)}
@@ -152,6 +163,7 @@ export default function EditSession() {
           onRemoveSet={(setIdx) => removeSet(i, setIdx)}
           onUpdateNote={(text) => updateNote(i, text)}
         />
+        </div>
       ))}
 
       <Card>
@@ -166,7 +178,9 @@ export default function EditSession() {
             {t('editSession.saveHint')}
           </p>
         )}
-        <Button onClick={handleSave} disabled={saving || saved || !canSave} variant={saved ? 'subtle' : 'primary'}>
+        {/* Pressing Save must not take focus from a weight box: the chip row
+            under it would close, the page would move up and the tap would miss. */}
+        <Button onClick={handleSave} onMouseDown={(e) => e.preventDefault()} disabled={saving || saved || !canSave} variant={saved ? 'subtle' : 'primary'}>
           {saved ? (
             <>
               <Check size={16} /> {t('workout.saved')}

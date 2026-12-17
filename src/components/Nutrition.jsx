@@ -24,6 +24,8 @@ import {
   getTargets,
   ownTargetsReady,
   insertLogs,
+  forgetLabelFood,
+  parseNum,
   isNotSetUp,
   saveMeal,
   saveTargets,
@@ -39,6 +41,7 @@ import { Button, Card, LoadError } from './ui.jsx'
 import OverflowMenu from './OverflowMenu.jsx'
 import { AmountText, DirtyScope, Forward, N, Name, Sheet, Track, UndoToast, mealLabel, useDiscardGuard } from './nutrition/parts.jsx'
 import { loadCatalog } from '../lib/foodCatalog.js'
+import { MAX_ENTRY_G } from '../lib/foodLimits.js'
 import AddFood from './nutrition/AddFood.jsx'
 import FoodDetail from './nutrition/FoodDetail.jsx'
 import LabelForm from './nutrition/LabelForm.jsx'
@@ -105,7 +108,10 @@ function Diary() {
   const loadedFor = useRef('')
   // The day the `logs` state belongs to, for writing edits back to dayCache.
   const logsFor = useRef('')
-  const adding = useRef(false)
+  // Adds run one after another; `addKeys` holds the ones queued or running, so
+  // a double tap on the same food logs it once.
+  const addChain = useRef(Promise.resolve())
+  const addKeys = useRef(new Set())
   // The coach working on someone's diary (the owner may coach themselves).
   const coachMode = isAdmin && (isOwner || !!actingAs)
   // The coach's meal options for this person, by slot (see CoachMeals.jsx).
@@ -243,26 +249,32 @@ function Diary() {
   }
 
   // Inserts rows into the diary and offers undo. Resolves true on success.
-  // A second tap while the first insert is on its way is ignored, so a slow
-  // connection can't log the same food or day twice.
+  // A second food tapped while the first is still saving waits its turn, so
+  // both are logged; the same entry tapped twice is logged once.
   async function addLogs(rows, message) {
     if (swapFor.current) return pickSwap(rows)
-    if (adding.current) return false
-    adding.current = true
-    try {
-      const inserted = await insertLogs(rows)
-      // Rows for another day (copy to today) make that day's cache stale.
-      for (const r of rows) if (r.date !== date) dayCache.delete(`${uid}|${r.date}`)
-      showToast(message, inserted.map((r) => r.id))
-      reload()
-      return true
-    } catch (err) {
-      console.error(err)
-      toast(friendlyError(err, t), 'error')
-      return false
-    } finally {
-      adding.current = false
+    const key = JSON.stringify(rows.map((r) => [r.food_id, r.name, r.meal, r.date, r.grams, r.unit_qty, r.kcal, r.saved_meal_id]))
+    if (addKeys.current.has(key)) return false
+    addKeys.current.add(key)
+    const run = async () => {
+      try {
+        const inserted = await insertLogs(rows)
+        // Rows for another day (copy to today) make that day's cache stale.
+        for (const r of rows) if (r.date !== date) dayCache.delete(`${uid}|${r.date}`)
+        showToast(message, inserted.map((r) => r.id))
+        reload()
+        return true
+      } catch (err) {
+        console.error(err)
+        toast(friendlyError(err, t), 'error')
+        return false
+      } finally {
+        addKeys.current.delete(key)
+      }
     }
+    const result = addChain.current.then(run)
+    addChain.current = result
+    return result
   }
 
   // The food picked while choosing a swap goes onto the coach option, then
@@ -344,6 +356,10 @@ function Diary() {
     })
 
   async function logFood(food, option, qty, m) {
+    if (parseNum(qty) * option.g > MAX_ENTRY_G) {
+      toast(t('nutrition.amountTooBig', { max: MAX_ENTRY_G.toLocaleString('en-US') }), 'error')
+      return false
+    }
     const row = foodLogRow({ uid, date, meal: m, food, lang, option, qty })
     const ok = await addLogs([row], t('nutrition.added', { name: row.name }))
     if (ok) {
@@ -365,7 +381,10 @@ function Diary() {
     const options = buildUnitOptions(food, lang, t)
     const option = options.find((o) => o.kind === 'unit') || options.find((o) => o.kind === '100g')
     const row = foodLogRow({ uid, date, meal, food, lang, option, qty: 1 })
-    if (await addLogs([row], t('nutrition.added', { name: row.name }))) backToAdd()
+    if (await addLogs([row], t('nutrition.added', { name: row.name }))) {
+      forgetLabelFood()
+      backToAdd()
+    }
   }
 
   async function copyPrevious() {
@@ -566,9 +585,12 @@ function Diary() {
         </div>
       )}
       {loadError && !notSetUp && (
-        <div>
-          <LoadError onRetry={reload} />
-        </div>
+        <>
+          <div>
+            <LoadError onRetry={reload} />
+          </div>
+          {addRow}
+        </>
       )}
 
       {targetsKnown && (

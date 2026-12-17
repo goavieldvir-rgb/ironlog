@@ -19,6 +19,8 @@ import {
   updateBodyWeightEntry,
   deleteBodyWeightEntry,
 } from '../lib/db.js'
+import { weighInOk, weighInRange } from '../lib/bodyweight.js'
+import { isoDayNum, dayNumDate, timeAxis } from '../lib/timeAxis.js'
 import { Button, Card, EmptyState, LoadError, Field } from './ui.jsx'
 import { InfoTip } from './InfoTip.jsx'
 import MeasurementTracker from './MeasurementTracker.jsx'
@@ -64,9 +66,11 @@ const RANGES = [
   { id: 'all', days: null, key: 'bodyWeight.rangeAll' },
 ]
 const LIST_LIMIT = 20
-const DAY_MS = 86400000
-const dayNum = (iso) => Math.round(new Date(iso + 'T00:00:00').getTime() / DAY_MS)
+const dayNum = isoDayNum
 const round1 = (n) => Math.round(n * 10) / 10
+// Oldest first; two entries on one day are told apart by when they were saved.
+const byDayThenSaved = (a, b) =>
+  a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created_at || '') < (b.created_at || '') ? -1 : (a.created_at || '') > (b.created_at || '') ? 1 : 0
 
 export default function BodyWeight() {
   const { effectiveUid, actingAs } = useAdmin()
@@ -77,12 +81,25 @@ export default function BodyWeight() {
   const [form, setForm] = useState(() => emptyForm())
   const [editingId, setEditingId] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState(null)
   const [range, setRange] = useState('all')
   const [showAllEntries, setShowAllEntries] = useState(false)
 
-  const sorted = useMemo(() => [...entries].sort((a, b) => (a.date < b.date ? 1 : -1)), [entries])
-  const latest = sorted[0]
-  const first0 = [...entries].sort((a, b) => (a.date > b.date ? 1 : -1))[0]
+  const sorted = useMemo(() => [...entries].sort((a, b) => byDayThenSaved(b, a)), [entries])
+  // What every number and the chart use: one entry per day (the last one saved
+  // that day), and nothing dated in the future.
+  const daily = useMemo(() => {
+    const today = todayISO()
+    const out = []
+    for (const e of [...entries].sort(byDayThenSaved)) {
+      if (e.date > today) continue
+      if (out.length && out[out.length - 1].date === e.date) out[out.length - 1] = e
+      else out.push(e)
+    }
+    return out
+  }, [entries])
+  const latest = daily[daily.length - 1]
+  const first0 = daily[0]
   const displayUnit = latest?.unit || 'kg'
 
   // Once entries load, a blank new-entry form picks up the last unit used.
@@ -94,8 +111,7 @@ export default function BodyWeight() {
   // a short range are still averaged against the week before), then the range
   // only trims what's drawn.
   const fullData = useMemo(() => {
-    const asc = [...entries]
-      .sort((a, b) => (a.date > b.date ? 1 : -1))
+    const asc = daily
       .map((e) => ({ ...e, day: dayNum(e.date), kg: toKg(e.weight, e.unit) }))
     return asc.map((e, i) => {
       let sum = 0
@@ -108,7 +124,7 @@ export default function BodyWeight() {
         avg7: round1(fromKg(sum / n, displayUnit)),
       }
     })
-  }, [entries, displayUnit, lang])
+  }, [daily, displayUnit, lang])
   const chartData = useMemo(() => {
     const days = RANGES.find((r) => r.id === range)?.days
     if (!days) return fullData
@@ -116,6 +132,7 @@ export default function BodyWeight() {
     return fullData.filter((e) => e.day >= cutoff)
   }, [fullData, range])
 
+  const axis = useMemo(() => timeAxis(chartData.map((e) => e.day), lang), [chartData, lang])
   const first = fullData[0]
   // Change over the last 7 days: the latest entry against the newest one from a
   // week or more before it, or failing that the oldest one inside that week.
@@ -144,10 +161,29 @@ export default function BodyWeight() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (!form.weight) return
+    const w = Number(form.weight)
+    if (!weighInOk(w, form.unit)) {
+      const [min, max] = weighInRange(form.unit)
+      setFormError(t('bodyWeight.badWeight', { min, max, unit: form.unit }))
+      return
+    }
+    if (form.date > todayISO()) {
+      setFormError(t('bodyWeight.futureDate'))
+      return
+    }
+    setFormError(null)
     setSaving(true)
     try {
       if (editingId) {
-        await updateBodyWeightEntry(effectiveUid, editingId, form)
+        const updated = await updateBodyWeightEntry(effectiveUid, editingId, { date: form.date, weight: w, unit: form.unit })
+        if (!updated) {
+          // The entry is gone (deleted here or elsewhere): nothing was saved.
+          // Keep what was typed, but as a new entry.
+          setEditingId(null)
+          setFormError(t('bodyWeight.entryGone'))
+          refresh()
+          return
+        }
       } else {
         await addBodyWeightEntry(effectiveUid, form)
       }
@@ -163,11 +199,13 @@ export default function BodyWeight() {
   }
 
   function startEdit(entry) {
+    setFormError(null)
     setEditingId(entry.id)
     setForm({ date: entry.date, weight: String(entry.weight), unit: entry.unit })
   }
 
   function cancelEdit() {
+    setFormError(null)
     setEditingId(null)
     setForm(emptyForm(displayUnit))
   }
@@ -191,7 +229,7 @@ export default function BodyWeight() {
         </div>
       )}
 
-      {!loading && entries.length > 1 && (
+      {!loading && fullData.length > 1 && (
         <Card>
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h2 className="eyebrow">{t('bodyWeight.overTime')}</h2>
@@ -213,7 +251,7 @@ export default function BodyWeight() {
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} vertical={false} />
-                <XAxis dataKey="label" stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" type="number" interval={0} domain={axis.domain} ticks={axis.ticks} tickFormatter={axis.tickFormatter} padding={{ left: 14, right: 28 }} stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis
                   stroke={COLORS.chalkdim}
                   fontSize={12}
@@ -226,6 +264,7 @@ export default function BodyWeight() {
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
                   labelStyle={{ color: COLORS.chalk }}
+                  labelFormatter={(d) => fmtDate(lang, dayNumDate(d), { month: 'short', day: 'numeric' })}
                   formatter={(value, name) => [`${value}${displayUnit}`, name]}
                 />
                 <Line type="monotone" name={t('bodyWeight.weightTooltipLabel')} dataKey="weightDisplay" stroke={COLORS.iron} strokeWidth={2.5} dot={chartData.length > 60 ? false : { fill: COLORS.iron, r: 3 }} isAnimationActive={false} />
@@ -244,7 +283,7 @@ export default function BodyWeight() {
         <h2 className="eyebrow mb-3">{editingId ? t('bodyWeight.editEntry') : t('bodyWeight.logWeight')}</h2>
         <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
           <Field label={t('bodyWeight.date')}>
-            <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+            <input type="date" value={form.date} onChange={(e) => { setFormError(null); setForm({ ...form, date: e.target.value }) }} required />
           </Field>
           <Field label={t('bodyWeight.weightLabel')}>
             <input
@@ -252,14 +291,14 @@ export default function BodyWeight() {
               inputMode="decimal"
               step="0.1"
               value={form.weight}
-              onChange={(e) => setForm({ ...form, weight: e.target.value })}
+              onChange={(e) => { setFormError(null); setForm({ ...form, weight: e.target.value }) }}
               placeholder="0"
               className="w-24"
               required
             />
           </Field>
           <Field label={t('bodyWeight.unit')}>
-            <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
+            <select value={form.unit} onChange={(e) => { setFormError(null); setForm({ ...form, unit: e.target.value }) }}>
               <option value="kg">kg</option>
               <option value="lb">lb</option>
             </select>
@@ -273,6 +312,7 @@ export default function BodyWeight() {
             </Button>
           )}
         </form>
+        {formError && <p role="alert" className="text-irontext text-sm mt-3">{formError}</p>}
       </Card>
 
       {!loading && loadFailed && <LoadError onRetry={refresh} />}
@@ -305,6 +345,7 @@ export default function BodyWeight() {
                     if (!(await confirm({ title: t('bodyWeight.deleteConfirm'), confirmLabel: t('common.delete'), danger: true }))) return
                     try {
                       await deleteBodyWeightEntry(effectiveUid, e.id)
+                      if (editingId === e.id) cancelEdit()
                       refresh()
                       toast(t('feedback.deleted'))
                     } catch {

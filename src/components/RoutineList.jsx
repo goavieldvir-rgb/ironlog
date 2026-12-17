@@ -5,7 +5,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, deleteRoutine, addRoutine, copyRoutineToUser } from '../lib/db.js'
-import { clearDraft, loadDraft } from '../lib/draft.js'
+import { loadDraft } from '../lib/draft.js'
 import { supabase } from '../supabase.js'
 import { readAll } from '../lib/readAll.js'
 import { Button, Card, CategoryTag, EmptyState, LoadError } from './ui.jsx'
@@ -150,10 +150,13 @@ export default function RoutineList() {
                   aria-label={t('common.delete')}
                   className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded hover:bg-ironsoft text-chalkdim hover:text-irontext"
                   onClick={async () => {
-                    if (!(await confirm({ title: t('routines.deleteConfirm')(r.name), confirmLabel: t('common.delete'), danger: true }))) return
+                    // An unfinished workout of this routine is kept (drafts are
+                    // keyed by the same account id the routine belongs to) and
+                    // can still be finished from the draft alone.
+                    const hasDraft = !!loadDraft(effectiveUid, r.id)
+                    if (!(await confirm({ title: t('routines.deleteConfirm')(r.name), ...(hasDraft ? { body: t('routines.deleteDraftNote') } : {}), confirmLabel: t('common.delete'), danger: true }))) return
                     try {
                       await deleteRoutine(effectiveUid, r.id)
-                      clearDraft(effectiveUid, r.id)
                       refresh()
                       toast(t('feedback.deleted'))
                     } catch {

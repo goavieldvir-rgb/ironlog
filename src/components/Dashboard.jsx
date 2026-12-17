@@ -7,9 +7,10 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { fmtDate, toLocalISODate, weekStartOf } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
+import { useCollection, SESSION_LIGHT_COLUMNS, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
+import { weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
-import { listDrafts, clearDraft } from '../lib/draft.js'
+import { listDrafts, clearDraft, loggedExerciseCount, DRAFTS_CHANGED } from '../lib/draft.js'
 import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
@@ -70,7 +71,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [exercises, exercisesLoading, refreshExercises, exercisesError] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const [routines, routinesLoading, refreshRoutines, routinesError] = useCollection(effectiveUid, 'routines', 'created_at', 'desc')
-  const [sessions, sessionsLoading, refreshSessions, sessionsError] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  const [sessions, sessionsLoading, refreshSessions, sessionsError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { columns: SESSION_LIGHT_COLUMNS })
   const [schedule, scheduleLoading, refreshSchedule, scheduleError] = useCollection(effectiveUid, 'weekly_schedule', 'day_of_week', 'asc')
   const [weights, weightsLoading, refreshWeights, weightsError] = useCollection(effectiveUid, 'body_weight_logs', 'date', 'desc')
   // Hides the quick weight card right after saving, before the list refetches.
@@ -158,9 +159,12 @@ export default function Dashboard() {
     const onVisible = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', refresh)
+    // A workout finished saving (or failed to) while this screen was open.
+    window.addEventListener(DRAFTS_CHANGED, refresh)
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', refresh)
+      window.removeEventListener(DRAFTS_CHANGED, refresh)
     }
   }, [effectiveUid])
 
@@ -341,7 +345,7 @@ export default function Dashboard() {
             </div>
             <p className="text-[20px] font-semibold leading-tight">{isFreestyleSession(draft) ? t('workout.freestyleSession') : draft.routineName}</p>
             <p className="text-chalkdim text-[13px] mt-1">
-              {timeAgo(draft.savedAt, t)} · {t('dashboard.exerciseLoggedSoFar')(draft.entries?.length || 0)}
+              {timeAgo(draft.savedAt, t)} · {t('dashboard.exerciseLoggedSoFar')(loggedExerciseCount(draft))}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -601,21 +605,20 @@ function OnboardingChecklist({ steps, t }) {
 // One number, one tap: today's weight without leaving the home screen.
 // Only shown while today has no entry. The unit follows the last entry;
 // a first-time user picks kg or lb here instead of being stuck with kg.
-const WEIGHT_RANGE = { kg: [20, 400], lb: [44, 880] }
 function WeightQuickCard({ last, t, onSave, onHide }) {
   const [value, setValue] = useState('')
   const [saving, setSaving] = useState(false)
   const [pickedUnit, setPickedUnit] = useState('kg')
   const [rangeError, setRangeError] = useState(false)
   const unit = last?.unit || pickedUnit
-  const [min, max] = WEIGHT_RANGE[unit] || WEIGHT_RANGE.kg
+  const [min, max] = weighInRange(unit)
   const num = Number(value.replace(',', '.'))
   const valid = value.trim() !== '' && Number.isFinite(num) && num > 0
   async function submit(e) {
     e.preventDefault()
     if (!valid || saving) return
     // A slip like 800 would poison every later "last weight" and chart.
-    if (num < min || num > max) {
+    if (!weighInOk(num, unit)) {
       setRangeError(true)
       return
     }

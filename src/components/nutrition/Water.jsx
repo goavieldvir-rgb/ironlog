@@ -79,10 +79,14 @@ export default function Water({ uid, date, today, onPickDate, onToast, focus, on
   const reload = useCallback(() => setReloadN((n) => n + 1), [])
   const closeSheet = useCallback(() => setSheet(null), [])
 
+  // The new amount shows at once; it is swapped for the saved entry when the
+  // server answers, and taken back (with the error toast) if the save fails.
   async function add(ml) {
+    const tmp = `tmp-${Date.now()}-${Math.random()}`
+    setRows((r) => [...r, { id: tmp, user_id: uid, date, ml, created_at: new Date().toISOString() }])
     try {
       const row = await addWater(uid, date, ml)
-      setRows((r) => [...r, row])
+      setRows((r) => (r.some((x) => x.id === tmp) ? r.map((x) => (x.id === tmp ? row : x)) : r.some((x) => x.id === row.id) ? r : [...r, row]))
       onToast(t('water.added', { ml }), [row.id], async () => {
         await deleteWater([row.id])
         reload()
@@ -90,12 +94,14 @@ export default function Water({ uid, date, today, onPickDate, onToast, focus, on
       return true
     } catch (err) {
       console.error(err)
+      setRows((r) => r.filter((x) => x.id !== tmp))
       toast(friendlyError(err, t), 'error')
       return false
     }
   }
 
   async function remove(id) {
+    if (String(id).startsWith('tmp-')) return // still being saved
     if (!(await confirm({ title: t('water.deleteTitle'), body: t('water.deleteBody'), confirmLabel: t('nutrition.delete'), danger: true }))) return
     try {
       await deleteWater([id])

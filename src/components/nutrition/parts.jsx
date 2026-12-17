@@ -4,7 +4,8 @@ import { BadgeCheck, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Minus
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
 import { useScrollLock } from '../../lib/scrollLock.js'
-import { badgeKind, fmt, logUnit, activeMeals, customMealName, MEAL_KEY } from '../../lib/nutrition.js'
+import { MAX_ENTRY_G } from '../../lib/foodLimits.js'
+import { badgeKind, fmt, logUnit, parseNum, activeMeals, customMealName, MEAL_KEY } from '../../lib/nutrition.js'
 
 // Number that never gets reordered inside Hebrew text.
 export function N({ children, mono = false, className = '' }) {
@@ -172,11 +173,17 @@ export function UnitChips({ options, value, onChange, scroll = false }) {
 
 // The amount as the one big thing on the screen: round - and + either side
 // of the number, the unit and the weight underneath.
-export function AmountControl({ value, unit, grams, onChange, onStep }) {
+export function AmountControl({ value, unit, grams, totalG, onChange, onStep }) {
   const { t } = useLanguage()
   const b = 'w-12 h-12 rounded-full bg-surface2 inline-flex items-center justify-center text-chalk hover:bg-surface2/70 press shrink-0'
   const len = Math.max(1, String(value).length)
   const showGrams = grams > 0 && unit !== t('nutrition.g')
+  // Grams in the entry, for the upper limit. The callers that know pass
+  // totalG; otherwise it is read from the unit shown ("g", "x 100 g", or a
+  // household unit whose grams are given).
+  const typed = parseNum(value)
+  const entryG = totalG != null ? totalG : grams > 0 ? grams : unit === t('nutrition.g') ? typed : /^×\s*100/.test(unit || '') ? typed * 100 : 0
+  const tooMuch = entryG > MAX_ENTRY_G
   return (
     <div className="flex flex-col items-center gap-1">
       <div className="flex items-center justify-center gap-5 w-full">
@@ -206,6 +213,11 @@ export function AmountControl({ value, unit, grams, onChange, onStep }) {
           </>
         )}
       </p>
+      {tooMuch && (
+        <p className="text-sm text-irontext text-center" role="alert">
+          {t('nutrition.amountTooBig', { max: MAX_ENTRY_G.toLocaleString('en-US') })}
+        </p>
+      )}
     </div>
   )
 }

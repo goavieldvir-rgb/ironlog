@@ -12,6 +12,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { supabase } from '../supabase.js'
 import { readAll } from '../lib/readAll.js'
 import { deleteAllPhotos } from '../lib/photos.js'
+import { clearLocalDataFor } from '../lib/localData.js'
 import { confirmedApps, removeApp, recoveryCodesLeft } from '../lib/mfa.js'
 import { TwoStepSetup, makeAndShowRecoveryCodes } from './TwoStep.jsx'
 import GymSettings from './GymSettings.jsx'
@@ -265,6 +266,9 @@ export default function Account({ removed = false }) {
       await deleteAllPhotos(effectiveUid).catch((err) => console.error(err))
       const { error } = await supabase.rpc('delete_my_account')
       if (error) throw error
+      // The account is gone: its unfinished and waiting workouts and drafts
+      // must not stay on this phone (or be sent again at sign-out).
+      clearLocalDataFor(user?.uid)
       await logout()
       navigate('/')
     } catch (err) {

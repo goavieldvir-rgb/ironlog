@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Check, CopyPlus, Library, Pencil, Plus, Repeat, Trash2, X } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
@@ -25,7 +25,8 @@ import {
   DEFAULT_MEALS,
   MEAL_KEY,
 } from '../../lib/nutrition.js'
-import { MACROS, macroGrams, setMacroPct, splitFromTargets, splitTotal } from '../../lib/macroSplit.js'
+import { DEFAULT_SPLIT, KCAL_PER_G, MACROS, macroGrams, setMacroPct, splitTotal } from '../../lib/macroSplit.js'
+import { KCAL_TARGET_MAX, KCAL_TARGET_MIN, MAX_ENTRY_G, MAX_MACRO_TARGET_G, MAX_QUICK_KCAL } from '../../lib/foodLimits.js'
 import { AmountControl, AmountText, MacroInputs, MacroPanel, MealTabs, N, Name, SheetHeader, UnitChips, mealLabel, useDirtyForm } from './parts.jsx'
 
 const round2 = (n) => Math.round(n * 100) / 100
@@ -73,7 +74,13 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
   const q = parseNum(qty)
   const newGrams = hasGrams && q > 0 ? round1(q * opt.g) : 0
   const factor = hasGrams ? newGrams / Number(row.grams) : 1
-  const scaled = (k) => round1(Number(row[k]) * factor)
+  // A food still in the list gives its per-100 g values, so a changed amount
+  // is worked out from those and not from the already rounded numbers of the
+  // entry (1 g of olive oil logged as 8.8 kcal is 884 kcal at 100 g, not 880).
+  // Entries without a food (quick add) are scaled.
+  const food = row.food
+  const fromFood = (k) => !!row.food_id && newGrams !== Number(row.grams) && food?.[k] != null && Number.isFinite(Number(food[k]))
+  const scaled = (k) => (fromFood(k) ? round1((Number(food[k]) * newGrams) / 100) : round1(Number(row[k]) * factor))
 
   function pickUnit(i) {
     // keep the same amount, expressed in the other unit
@@ -82,7 +89,8 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
     setQty(String(round2(cur / options[i].g)))
   }
   const num = (v) => (Number.isFinite(parseNum(v)) ? Math.max(0, parseNum(v)) : 0)
-  const valid = hasGrams ? newGrams > 0 : vals.kcal !== '' && Number.isFinite(parseNum(vals.kcal))
+  const tooMuch = hasGrams ? newGrams > MAX_ENTRY_G : parseNum(vals.kcal) > MAX_QUICK_KCAL
+  const valid = !tooMuch && (hasGrams ? newGrams > 0 : vals.kcal !== '' && Number.isFinite(parseNum(vals.kcal)))
 
   // The entry as edited. A food unit other than the logged one becomes the
   // entry's unit.
@@ -163,6 +171,7 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
                 value={qty}
                 unit={opt.label}
                 grams={opt.key === 'u' ? newGrams : 0}
+                totalG={newGrams}
                 onChange={setQty}
                 onStep={(d) => setQty(String(Math.max(0, round2((Number.isFinite(q) ? q : 0) + d * opt.step))))}
               />
@@ -177,6 +186,11 @@ export function EditLog({ row, maxDate, adding = false, onBack, onClose, onSave,
               <input dir="auto" value={vals.name} onChange={(e) => setVals((s) => ({ ...s, name: e.target.value }))} />
             </label>
             <MacroInputs values={vals} onChange={(k, v) => setVals((s) => ({ ...s, [k]: v }))} />
+            {tooMuch && (
+              <p className="text-sm text-irontext" role="alert">
+                {t('nutrition.quickTooBig', { max: MAX_QUICK_KCAL.toLocaleString('en-US') })}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -220,46 +234,84 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
   const { t } = useLanguage()
   const g = t('nutrition.g')
   const [kcalText, setKcalText] = useState(targets?.kcal != null ? String(targets.kcal) : '')
-  const [split, setSplit] = useState(() => splitFromTargets(targets))
+  // The grams a macro is saved with are what the sheet holds, exactly as
+  // stored: opening and saving never re-derives them from a whole-percent
+  // split. `gtxt` is null only for a person with no macro targets yet; then
+  // the 40/40/20 split (`fsplit`) proposes them until a gram box is typed in.
+  const [gtxt, setGtxt] = useState(() =>
+    MACROS.some((k) => targets?.[k] != null) ? Object.fromEntries(MACROS.map((k) => [k, targets?.[k] != null ? String(targets[k]) : ''])) : null,
+  )
+  const [fsplit, setFsplit] = useState({ ...DEFAULT_SPLIT })
   const [fiberText, setFiberText] = useState(targets?.fiber != null ? String(targets.fiber) : '')
   const [band, setBand] = useState(targets?.kcal_band ?? 10)
   const [meals, setMeals] = useState(() => mealRows(targets?.meals))
   // The split before the current slider started moving; the other two keep
   // its ratio. Replaced whenever a different slider is touched.
-  const [anchor, setAnchor] = useState({ key: null, split })
-  const [start] = useState({ kcalText, split, fiberText, band, meals: JSON.stringify(meals) })
+  const [anchor, setAnchor] = useState({ key: null, split: null })
+  const [start] = useState({ kcalText, gtxt: JSON.stringify(gtxt), fiberText, band, meals: JSON.stringify(meals) })
+  const [error, setError] = useState('')
+  // A refused Save brings its message into view (the sheet scrolls, and the
+  // message sits below every field), even when the same message comes twice.
+  const [errorTick, setErrorTick] = useState(0)
+  const errorRef = useRef(null)
+  const fail = (message) => {
+    setError(message)
+    setErrorTick((n) => n + 1)
+  }
+  useEffect(() => {
+    if (errorTick) errorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [errorTick])
+  const [busy, setBusy] = useState(false)
+  const kcal = parseNum(kcalText) > 0 ? Math.round(parseNum(kcalText)) : null
+  // Grams per macro as they stand now, and the percentage of the calories
+  // they make up (what the sliders show).
+  const gramsNow = (k) => (gtxt ? Math.max(0, parseNum(gtxt[k]) || 0) : macroGrams(kcal, fsplit[k], k) || 0)
+  const gramsText = (k) => (gtxt ? gtxt[k] : kcal ? String(round1(gramsNow(k))) : '')
+  const pctNow = (k) => (gtxt ? (kcal && gramsNow(k) > 0 ? Math.min(100, Math.round((gramsNow(k) * KCAL_PER_G[k] * 100) / kcal)) : 0) : fsplit[k])
+  const split = Object.fromEntries(MACROS.map((k) => [k, pctNow(k)]))
+  const total = splitTotal(split)
+  // Only what the person changed is written.
+  const changed = (k) => round1(gramsNow(k)) !== round1(Number(targets?.[k]) || 0)
   useDirtyForm(
-    kcalText !== start.kcalText || MACROS.some((k) => split[k] !== start.split[k]) ||
-      fiberText !== start.fiberText || band !== start.band || JSON.stringify(meals) !== start.meals,
+    kcalText !== start.kcalText || JSON.stringify(gtxt) !== start.gtxt ||
+      fiberText !== start.fiberText || band !== start.band || JSON.stringify(meals) !== start.meals ||
+      (!gtxt && MACROS.some((k) => fsplit[k] !== DEFAULT_SPLIT[k])),
   )
   const setMeal = (key, patch) => setMeals((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
   const mealsOn = meals.filter((r) => r.on).length
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const kcal = parseNum(kcalText) > 0 ? Math.round(parseNum(kcalText)) : null
-  const total = splitTotal(split)
   function move(key, value) {
     const base = anchor.key === key ? anchor.split : split
     if (anchor.key !== key) setAnchor({ key, split })
-    setSplit(setMacroPct(base, key, value))
+    const next = setMacroPct(base, key, value)
+    if (!gtxt) return setFsplit(next)
+    if (!kcal) return
+    setGtxt(Object.fromEntries(MACROS.map((k) => [k, String(round1(macroGrams(kcal, next[k], k)))])))
+  }
+  function typeGrams(key, text) {
+    setAnchor({ key: null, split: null })
+    setGtxt((cur) => ({ ...(cur || Object.fromEntries(MACROS.map((k) => [k, gramsText(k)]))), [key]: text.replace(/[^\d.,]/g, '') }))
   }
   async function submit(e) {
     e.preventDefault()
-    if (!kcal) return setError(t('nutrition.targetInvalid'))
-    if (total !== 100) return setError(t('nutrition.splitMustTotal', { n: total }))
+    if (!kcal) return fail(t('nutrition.targetInvalid'))
+    const kcalChanged = kcal !== (targets?.kcal ?? null)
+    if (kcalChanged && (kcal < KCAL_TARGET_MIN || kcal > KCAL_TARGET_MAX)) return fail(t('nutrition.targetRange', { min: KCAL_TARGET_MIN, max: KCAL_TARGET_MAX }))
+    if (MACROS.some((k) => changed(k) && gramsNow(k) > MAX_MACRO_TARGET_G)) return fail(t('nutrition.macroGramsRange', { max: MAX_MACRO_TARGET_G }))
     setError('')
+    const out = {}
+    if (kcalChanged) out.kcal = kcal
+    // Grams to one decimal. 0 g is stored as "no target", as before.
+    for (const k of MACROS) if (changed(k)) out[k] = round1(gramsNow(k)) || null
+    const fiber = parseNum(fiberText) > 0 ? Math.min(199, round1(parseNum(fiberText))) : null
+    // Only sent once changed, so an app ahead of the database still saves.
+    if (fiberText !== start.fiberText) out.fiber = fiber
+    if (band !== start.band) out.kcal_band = band
+    if (coach && JSON.stringify(meals) !== start.meals) out.meals = mealsValue(meals)
+    // Nothing changed: nothing to write.
+    if (!Object.keys(out).length) return (onBack || onClose)()
     setBusy(true)
     try {
-      // Grams to one decimal (fat at 2,500 kcal / 20% is 55.6 g). 0 g is
-      // stored as "no target", as before.
-      const grams = (k) => round1(macroGrams(kcal, split[k], k)) || null
-      const fiber = parseNum(fiberText) > 0 ? Math.min(199, round1(parseNum(fiberText))) : null
-      const extras = {}
-      // Only sent once changed, so an app ahead of the database still saves.
-      if (fiberText !== start.fiberText) extras.fiber = fiber
-      if (band !== start.band) extras.kcal_band = band
-      if (coach && JSON.stringify(meals) !== start.meals) extras.meals = mealsValue(meals)
-      await onSave({ kcal, protein: grams('protein'), carbs: grams('carbs'), fat: grams('fat'), ...extras })
+      await onSave(out)
     } finally {
       setBusy(false)
     }
@@ -283,36 +335,41 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
           <div className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between">
               <span className="eyebrow">{t('nutrition.macroSplit')}</span>
-              <span className={`text-sm num ${total === 100 ? 'text-chalkdim' : 'text-irontext'}`} dir="ltr">
+              <span className={`text-sm num ${total > 100 ? 'text-irontext' : 'text-chalkdim'}`} dir="ltr">
                 {t('nutrition.splitTotal', { n: total })}
               </span>
             </div>
-            {MACROS.map((k) => {
-              const grams = macroGrams(kcal, split[k], k)
-              return (
-                <label key={k} className="flex flex-col gap-1">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-chalk">{t(`nutrition.${k}`)}</span>
-                    <span className="num" dir="ltr">
-                      <span className="text-chalk text-lg">{split[k]}%</span>
-                      <span className="text-chalkdim text-sm ms-2">
-                        {grams == null ? '—' : fmt(grams, 1)} {g}
-                      </span>
-                    </span>
+            {MACROS.map((k) => (
+              <div key={k} className="flex flex-col gap-1">
+                <span className="flex items-center justify-between gap-3">
+                  <span className="text-chalk">{t(`nutrition.${k}`)}</span>
+                  <span className="num flex items-center gap-2" dir="ltr">
+                    <span className="text-chalk text-lg">{split[k]}%</span>
+                    <input
+                      inputMode="decimal"
+                      dir="ltr"
+                      aria-label={`${t(`nutrition.${k}`)} (${g})`}
+                      className="num text-center !text-base !min-h-[44px] !py-1 !px-1 w-[80px]"
+                      placeholder="—"
+                      value={gramsText(k)}
+                      onChange={(e) => typeGrams(k, e.target.value)}
+                    />
+                    <span className="text-chalkdim text-sm">{g}</span>
                   </span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="1"
-                    value={split[k]}
-                    onChange={(e) => move(k, e.target.value)}
-                    aria-valuetext={`${split[k]}%`}
-                    className="w-full !bg-transparent !px-0 !border-0 accent-accent"
-                  />
-                </label>
-              )
-            })}
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={split[k]}
+                  onChange={(e) => move(k, e.target.value)}
+                  aria-label={t(`nutrition.${k}`)}
+                  aria-valuetext={`${split[k]}%`}
+                  className="w-full !bg-transparent !px-0 !border-0 accent-accent"
+                />
+              </div>
+            ))}
             <p className="text-chalkdim text-xs">{t('nutrition.splitHint')}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -379,13 +436,13 @@ export function TargetsView({ targets, note, coach = false, onBack, onClose, onS
             </div>
           )}
           {error && (
-            <p className="text-sm text-irontext" role="alert">
+            <p ref={errorRef} className="text-sm text-irontext" role="alert">
               {error}
             </p>
           )}
         </div>
         <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] shrink-0">
-          <Button type="submit" variant="brass" className="w-full min-h-[52px] text-base" disabled={busy || total !== 100}>
+          <Button type="submit" variant="brass" className="w-full min-h-[52px] text-base" disabled={busy}>
             <Check size={20} /> {t('nutrition.save')}
           </Button>
         </div>

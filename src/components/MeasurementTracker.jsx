@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, Pencil, Ruler } from 'lucide-react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
+import { isoDayNum, dayNumDate, timeAxis } from '../lib/timeAxis.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import {
@@ -46,6 +47,7 @@ export default function MeasurementTracker({ uid }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
+  const [formError, setFormError] = useState(null)
 
   useEffect(() => {
     if (!uid) return
@@ -83,10 +85,14 @@ export default function MeasurementTracker({ uid }) {
   const label = (k) => measurementLabel(k, types, t, lang)
   const list = entries.filter((e) => e.kind === kind)
   const sorted = [...list].reverse()
-  const latest = sorted[0]
-  const first = sorted[sorted.length - 1]
+  // Current, first and the chart skip anything dated in the future.
+  const today = toLocalISODate()
+  const counted = list.filter((e) => e.date <= today)
+  const latest = counted[counted.length - 1]
+  const first = counted[0]
   const displayUnit = latest?.unit ?? ''
-  const chartData = list.map((e) => ({ ...e, label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
+  const chartData = [...counted].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((e) => ({ ...e, day: isoDayNum(e.date), label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
+  const axis = timeAxis(chartData.map((e) => e.day), lang)
   const change = latest && first && latest.id !== first.id ? round1(convert(latest.value, latest.unit, displayUnit) - convert(first.value, first.unit, displayUnit)) : null
 
   const unitOf = (k) => {
@@ -100,6 +106,15 @@ export default function MeasurementTracker({ uid }) {
     e.preventDefault()
     const filled = formKinds.filter((k) => values[k] !== undefined && values[k] !== '')
     if (filled.length === 0) return
+    if (filled.some((k) => !(Number(values[k]) > 0) || Number(values[k]) > 1000)) {
+      setFormError(t('measure.badValue'))
+      return
+    }
+    if (date > toLocalISODate()) {
+      setFormError(t('measure.futureDate'))
+      return
+    }
+    setFormError(null)
     setSaving(true)
     try {
       if (editing) {
@@ -121,6 +136,7 @@ export default function MeasurementTracker({ uid }) {
   }
 
   function startEdit(entry) {
+    setFormError(null)
     setEditing(entry)
     setDate(entry.date)
     setValues({ [entry.kind]: String(entry.value) })
@@ -128,6 +144,7 @@ export default function MeasurementTracker({ uid }) {
   }
 
   function cancelEdit() {
+    setFormError(null)
     setEditing(null)
     setValues({})
     setDate(toLocalISODate())
@@ -167,18 +184,19 @@ export default function MeasurementTracker({ uid }) {
         </div>
       )}
 
-      {list.length > 1 && (
+      {counted.length > 1 && (
         <Card>
           <h3 className="eyebrow mb-4">{onlyWaist ? t('waist.overTime') : t('measure.overTime', { name: label(kind) })}</h3>
           <div dir="ltr">
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-                <XAxis dataKey="label" stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" type="number" interval={0} domain={axis.domain} ticks={axis.ticks} tickFormatter={axis.tickFormatter} padding={{ left: 14, right: 28 }} stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} width={40} domain={[(min) => Math.floor(min - 2), (max) => Math.ceil(max + 2)]} tickFormatter={(v) => String(Math.round(v * 10) / 10)} />
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
                   labelStyle={{ color: CHALK }}
+                  labelFormatter={(d) => fmtDate(lang, dayNumDate(d), { month: 'short', day: 'numeric' })}
                   formatter={(value) => [fmt(value, displayUnit), label(kind)]}
                 />
                 <Line type="monotone" dataKey="shown" stroke={ACCENT_FILL} strokeWidth={2.5} dot={{ fill: ACCENT_FILL, r: 3 }} />
@@ -195,7 +213,7 @@ export default function MeasurementTracker({ uid }) {
           </h3>
           <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
             <Field label={t('waist.date')}>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <input type="date" value={date} onChange={(e) => { setFormError(null); setDate(e.target.value) }} required />
             </Field>
             {formKinds.map((k) => {
               const unitKind = typeFor(k, types)?.unitKind
@@ -207,7 +225,7 @@ export default function MeasurementTracker({ uid }) {
                     step="0.1"
                     min="0"
                     value={values[k] ?? ''}
-                    onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
+                    onChange={(e) => { setFormError(null); setValues((v) => ({ ...v, [k]: e.target.value })) }}
                     placeholder="0"
                     className="w-24"
                     required={formKinds.length === 1}
@@ -232,6 +250,7 @@ export default function MeasurementTracker({ uid }) {
               </Button>
             )}
           </form>
+          {formError && <p role="alert" className="text-irontext text-sm mt-3">{formError}</p>}
           {!editing && formKinds.length > 1 && <p className="text-xs text-chalkdim mt-2">{t('measure.formHint')}</p>}
         </Card>
       )}

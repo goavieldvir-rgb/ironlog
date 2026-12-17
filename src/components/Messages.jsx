@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { dateLocale } from '../lib/dates.js'
-import { fetchThread, sendMessage, markThreadRead, clearUnread, refreshUnread, useMessagesState, reportMessage, fetchBlocked, setBlocked, MESSAGE_MAX } from '../lib/messages.js'
+import { fetchThread, THREAD_LIMIT, sendMessage, markThreadRead, clearUnread, refreshUnread, useMessagesState, reportMessage, fetchBlocked, setBlocked, MESSAGE_MAX } from '../lib/messages.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
@@ -39,6 +39,11 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
   const areaRef = useRef(null)
   const stick = useRef(true)
   const seq = useRef(0)
+  // Messages sent from here: a poll that was already on its way when one was
+  // sent must not take it off the screen.
+  const sent = useRef(new Set())
+  const [hasEarlier, setHasEarlier] = useState(null)
+  const [loadingEarlier, setLoadingEarlier] = useState(false)
 
   // A coach arriving from "Message about this" (?draft=...) gets the text in
   // the composer once: never sent for them, never over what they already
@@ -70,7 +75,17 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     async (quiet) => {
       try {
         const data = await fetchThread(traineeId)
-        setRows(data)
+        const full = data.length >= THREAD_LIMIT
+        const ids = new Set(data.map((m) => m.id))
+        for (const id of ids) sent.current.delete(id)
+        setRows((prev) => {
+          if (!prev) return data
+          // Keep what this poll cannot know about: a message just sent, and
+          // older ones already loaded with "Load earlier".
+          const keep = prev.filter((m) => !ids.has(m.id) && (sent.current.has(m.id) || (full && m.created_at < data[0].created_at)))
+          return keep.length ? [...keep, ...data].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0)) : data
+        })
+        setHasEarlier((h) => (h === null ? full : h))
         setLoadError(null)
         // Opening (or still watching) the thread is what marks the other
         // side's messages read.
@@ -95,6 +110,8 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     setRows(null)
     setPending([])
     setLoadError(null)
+    setHasEarlier(null)
+    sent.current = new Set()
     setBlockedState(false)
     let cancelled = false
     fetchBlocked(traineeId).then((b) => !cancelled && setBlockedState(b))
@@ -133,12 +150,22 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
 
   async function deliver(tmp) {
     try {
-      const saved = await sendMessage({ traineeId, senderId: viewerId, body: tmp.body })
+      const saved = await sendMessage({ id: tmp.uuid, traineeId, senderId: viewerId, body: tmp.body })
       setPending((p) => p.filter((m) => m.id !== tmp.id))
-      if (saved) setRows((r) => (r && !r.some((m) => m.id === saved.id) ? [...r, saved] : r))
-      else load(true)
+      if (saved) {
+        sent.current.add(saved.id)
+        setRows((r) => (r && !r.some((m) => m.id === saved.id) ? [...r, saved] : r))
+      } else load(true)
       if (side === 'trainee') refreshUnread(viewerId)
     } catch (e) {
+      // The same message id was already stored: an earlier try of this very
+      // message did arrive, so it is sent, not failed. Show the stored one.
+      if (e?.code === '23505') {
+        setPending((p) => p.filter((m) => m.id !== tmp.id))
+        sent.current.add(tmp.uuid)
+        load(true)
+        return
+      }
       console.error(e)
       setPending((p) => p.map((m) => (m.id === tmp.id ? { ...m, failed: true } : m)))
     }
@@ -147,11 +174,29 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
   function send() {
     const body = text.trim()
     if (!body || body.length > MESSAGE_MAX) return
-    const tmp = { id: `tmp-${++seq.current}`, body, created_at: new Date().toISOString(), sender_id: viewerId }
+    const tmp = { id: `tmp-${++seq.current}`, uuid: newMessageId(), body, created_at: new Date().toISOString(), sender_id: viewerId }
     stick.current = true
     setPending((p) => [...p, tmp])
     setText('')
     deliver(tmp)
+  }
+
+  async function loadEarlier() {
+    const oldest = rows?.[0]?.created_at
+    if (!oldest || loadingEarlier) return
+    setLoadingEarlier(true)
+    try {
+      const older = await fetchThread(traineeId, oldest)
+      // Keep the reader where they were instead of jumping to the newest.
+      stick.current = false
+      setRows((r) => [...older.filter((m) => !r.some((x) => x.id === m.id)), ...r])
+      setHasEarlier(older.length >= THREAD_LIMIT)
+    } catch (e) {
+      console.error(e)
+      toast(t('messages.loadEarlierFailed'), 'error')
+    } finally {
+      setLoadingEarlier(false)
+    }
   }
 
   function retry(tmp) {
@@ -211,6 +256,11 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
       <div ref={listRef} onScroll={onScroll} role="log" aria-label={t('messages.title')} className={`overflow-y-auto overscroll-contain flex flex-col gap-2 ${listClass}`}>
         {empty && (
           <p className="text-chalkdim text-sm text-center py-8 px-4 my-auto">{side === 'trainee' ? t('messages.emptyTrainee') : t('messages.emptyCoach')}</p>
+        )}
+        {hasEarlier === true && (
+          <button type="button" onClick={loadEarlier} disabled={loadingEarlier} className="press self-center min-h-11 px-3 rounded-[14px] bg-surface2 text-chalk text-sm font-semibold shrink-0">
+            {t('messages.loadEarlier')}
+          </button>
         )}
         {rows.map((m) => (
           <Bubble key={m.id} own={m.sender_id === viewerId} body={m.body} meta={stamp(lang, m.created_at)} seen={m.sender_id === viewerId && !!m.read_at} t={t}
@@ -299,6 +349,19 @@ function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, onReport, t
 }
 
 // The trainee's screen: the thread with their coach.
+// One id per message, made here so a retried send saves once. Older phones
+// and insecure pages have no crypto.randomUUID: build a v4-shaped id by hand.
+function newMessageId() {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0
+      return (c === 'x' ? r : (r & 3) | 8).toString(16)
+    })
+  }
+}
+
 export default function Messages() {
   const { user } = useAuth()
   const { isAdmin } = useAdmin()

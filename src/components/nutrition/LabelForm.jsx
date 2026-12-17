@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { AlertCircle, AlertTriangle, Check, ChevronDown } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { Button } from '../ui.jsx'
-import { createLabelFood, findFoodsByBarcode, foodName, friendlyError, parseNum, round1, sanityCheck, fmt } from '../../lib/nutrition.js'
+import { createLabelFood, findFoodsByBarcode, forgetLabelFood, foodName, friendlyError, parseNum, round1, sanityCheck, fmt } from '../../lib/nutrition.js'
 import { MacroInputs, Name, SheetHeader, SourceLabel, useDirtyForm } from './parts.jsx'
 
 // Add a product from its label ("new product"). Values are per 100 g or per
@@ -31,6 +31,9 @@ export default function LabelForm({ barcode: initialBarcode = '', prefill, uid, 
   const [more, setMore] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const [initial] = useState(f)
+  // Cancelling or leaving the form forgets the product it just made, so a later
+  // form with the same numbers creates its own.
+  useEffect(() => forgetLabelFood, [])
   useDirtyForm(Object.keys(f).some((k) => f[k] !== initial[k]))
 
   const perServing = f.mode === 'serving'

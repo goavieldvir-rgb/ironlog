@@ -8,11 +8,12 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, logSession, addExercise, clearExerciseNote, isCompletedSet, cleanEntries, addBodyWeightEntry } from '../lib/db.js'
+import { findOutOfRange } from '../lib/setLimits.js'
 import { queueSession, isNetworkError, listQueued, CHANGED as OUTBOX_CHANGED } from '../lib/outbox.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { bodyWeightFor, bodyWeightIn, usesBodyWeight } from '../lib/bodyweight.js'
 import { useGyms, sessionGymId, gymHistory, exerciseAtGym, gymLabel } from '../lib/gyms.js'
-import { saveDraft, loadDraft, clearDraft, FREESTYLE_KEY } from '../lib/draft.js'
+import { saveDraft, loadDraft, clearDraft, markDraftFinishing, FREESTYLE_KEY } from '../lib/draft.js'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { Button, Card, Field, LoadError } from './ui.jsx'
 import { WorkoutSkeleton } from './Skeletons.jsx'
@@ -251,7 +252,20 @@ export default function WorkoutSession() {
   // interval for cardio — so what the lifter sees and what the coach gets
   // notified about never disagree.
   const { personalBests, pastStrengthSets } = useMemo(() => recordBaseline(recordSessions), [recordSessions])
-  const routine = useMemo(() => routines.find((r) => r.id === routineId), [routines, routineId])
+  const liveRoutine = useMemo(() => routines.find((r) => r.id === routineId), [routines, routineId])
+  // A routine deleted while its workout was unfinished: the draft still holds
+  // the exercises and sets, so the workout carries on from the draft alone
+  // (and is saved under the routine's name). Latched once found, so it stays
+  // put after the draft is cleared on Finish.
+  const goneRoutine = useRef(null)
+  if (!liveRoutine && !isFreestyle && !routinesLoading && !routinesError && goneRoutine.current?.id !== routineId) {
+    const orphan = loadDraft(effectiveUid, routineId)
+    if (orphan && orphan.routineId === routineId) {
+      goneRoutine.current = { id: orphan.routineId, name: orphan.routineName, category: orphan.category || 'strength', exercises: [], gone: true }
+    }
+  }
+  // Only the one for this routine: opening another workout never shows it.
+  const routine = liveRoutine || (goneRoutine.current?.id === routineId ? goneRoutine.current : null)
   // Each routine keeps its own in-progress workout, so starting a second
   // one never overwrites an unfinished first.
   const draftKey = isFreestyle ? FREESTYLE_KEY : routineId
@@ -295,6 +309,12 @@ export default function WorkoutSession() {
   // Set when a resumed draft was started long ago: when it was started.
   const [staleSince, setStaleSince] = useState(null)
   const [saving, setSaving] = useState(false)
+  // Set from the moment Finish starts saving until it ends: the draft is then
+  // marked as being saved (Home doesn't offer it) and isn't rewritten.
+  const finishingRef = useRef(false)
+  // Bumped when a Finish fails, so the autosave below writes the draft once
+  // more with whatever was typed while the save was running.
+  const [draftTick, setDraftTick] = useState(0)
   useScrollLock(showLibraryPicker || creatingCustom)
   const [saved, setSaved] = useState(false)
   const [summary, setSummary] = useState(null)
@@ -411,7 +431,15 @@ export default function WorkoutSession() {
     preloadShareFonts()
   }, [])
 
+  // The draft is built only once routines AND exercises have answered, so the
+  // defaults (last weights, bodyweight, rest) never depend on which came first.
+  const [dataSettled, setDataSettled] = useState(false)
   useEffect(() => {
+    if (!routinesLoading && !exercisesLoading) setDataSettled(true)
+  }, [routinesLoading, exercisesLoading])
+
+  useEffect(() => {
+    if (!dataSettled) return
     if (isFreestyle) {
       const draft = loadDraft(effectiveUid, draftKey)
       if (draft && draft.routineId === null) {
@@ -448,7 +476,7 @@ export default function WorkoutSession() {
       setReady(true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routine?.id, exercises.length, isFreestyle, effectiveUid])
+  }, [routine?.id, exercises.length, isFreestyle, effectiveUid, dataSettled])
 
   const category = isFreestyle ? 'strength' : routine?.category || 'strength'
 
@@ -457,7 +485,7 @@ export default function WorkoutSession() {
   useEffect(() => {
     // Once the workout is saved, a late change (an Undo tapped on the recap)
     // must not bring the draft back for a session that's already logged.
-    if (!ready || saved || entries.length === 0) return
+    if (!ready || saved || finishingRef.current || entries.length === 0) return
     saveDraft(effectiveUid, draftKey, {
       routineId: isFreestyle ? null : routine?.id || null,
       // Canonical name; the UI shows the translated label at display time.
@@ -472,7 +500,7 @@ export default function WorkoutSession() {
       ...(gymChoice !== undefined ? { gymId: gymChoice } : {}),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, date, notes, ready, saved, startedAt, gymChoice, sessionId])
+  }, [entries, date, notes, ready, saved, startedAt, gymChoice, sessionId, draftTick])
 
   // Ticks the elapsed-time display. Once a minute is plenty for a workout.
   useEffect(() => {
@@ -596,7 +624,9 @@ export default function WorkoutSession() {
   // Duration only means something for a workout logged live today — not
   // one being backfilled for a past date, and not a draft abandoned
   // overnight and finished the next morning (hence the 5-hour cap).
-  const isLive = startedAt && date === todayISO()
+  // "Live" is decided from when it started, not from today's date, so a
+  // workout that runs past midnight keeps its clock and its duration.
+  const isLive = startedAt && date === toLocalISODate(new Date(startedAt)) && now - startedAt <= 300 * 60000
   const elapsedMin = isLive ? Math.max(0, Math.round((now - startedAt) / 60000)) : null
   function finalDuration() {
     if (!isLive) return null
@@ -825,9 +855,17 @@ export default function WorkoutSession() {
   }
 
   async function clearLastNote(exerciseId) {
+    const ok = await confirm({
+      title: t('sessionCard.clearNoteTitle'),
+      body: t('sessionCard.clearNoteBody'),
+      confirmLabel: t('common.remove'),
+      danger: true,
+    })
+    if (!ok) return
     try {
       await clearExerciseNote(effectiveUid, exerciseId)
       refreshExercises()
+      toast(t('sessionCard.noteCleared'), 'success')
     } catch (err) {
       console.error(err)
       toast(t('sessionCard.clearNoteFailed'), 'error')
@@ -835,6 +873,19 @@ export default function WorkoutSession() {
   }
 
   async function handleFinish() {
+    // Nothing typed outside the limits, and no workout from the future, is saved.
+    if (date > todayISO()) {
+      toast(t('workout.dateInFuture'), 'error')
+      return
+    }
+    const bad = findOutOfRange(entries)
+    if (bad) {
+      const sets = entries[bad.entryIndex].sets
+      const n = isWarmup(sets[bad.setIndex]) ? t('sessionCard.warmupShort') : workingSets(sets.slice(0, bad.setIndex)).length + 1
+      toast(t('workout.setOutOfRange', { name: liveName(entries[bad.entryIndex]), n }), 'error')
+      scrollToEntry(bad.entryIndex)
+      return
+    }
     // Sets that won't be saved as typed: planned but empty are dropped, and
     // ones with numbers but no tick are saved as done. Say so once, up front.
     let dropped = 0
@@ -862,6 +913,8 @@ export default function WorkoutSession() {
       if (!ok) return
     }
     setSaving(true)
+    finishingRef.current = true
+    markDraftFinishing(effectiveUid, draftKey, true)
     try {
       // The recap is a bonus: if building it ever fails, saving carries on
       // and we go to History exactly as before.
@@ -946,7 +999,12 @@ export default function WorkoutSession() {
       // The draft is only cleared on success, so a failed save (usually
       // patchy gym signal) never loses anything — say so, so nobody
       // panics and starts re-typing their whole workout.
+      // Not saved after all: the workout is resumable again, as it was.
+      finishingRef.current = false
+      markDraftFinishing(effectiveUid, draftKey, false)
+      setDraftTick((n) => n + 1)
       if (err?.message === 'EMPTY_SESSION') toast(t('workout.nothingLogged'), 'error')
+      else if (err?.code === 'SET_RANGE') toast(t('sessionCard.rangeToast'), 'error')
       else toast(t('workout.saveFailedKept'), 'error')
     } finally {
       setSaving(false)
@@ -978,8 +1036,6 @@ export default function WorkoutSession() {
   }
 
   if (!isFreestyle && !routinesLoading && !routine) {
-    const draft = loadDraft(effectiveUid, draftKey)
-    if (draft?.routineId === routineId) clearDraft(effectiveUid, draftKey)
     return (
       <div className="flex flex-col items-start gap-4">
         <p className="text-chalkdim">{t('workout.routineNotFound')}</p>
@@ -1051,12 +1107,18 @@ export default function WorkoutSession() {
           <Link
             to="/"
             // Leaving keeps the draft; say so, so it doesn't feel like a loss.
-            onClick={() => {
+            onClick={(e) => {
+              // Leaving mid-save would strand the workout on Home.
+              if (saving) {
+                e.preventDefault()
+                return
+              }
               if (!saved && entries.some((e) => e.sets.some((s) => setHasLogged(e, s)))) toast(t('workout.leftSaved'))
             }}
             aria-label={t('common.close')}
+            aria-disabled={saving || undefined}
             title={t('common.close')}
-            className="press w-11 h-11 flex items-center justify-center text-chalkdim hover:text-chalk"
+            className={`press w-11 h-11 flex items-center justify-center text-chalkdim hover:text-chalk ${saving ? 'opacity-40' : ''}`}
           >
             <X size={22} strokeWidth={1.75} />
           </Link>
@@ -1081,7 +1143,13 @@ export default function WorkoutSession() {
                 ref={dateInputRef}
                 type="date"
                 value={date}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
+                max={todayISO()}
+                onChange={(e) => {
+                  if (!e.target.value) return
+                  // The picker's max isn't enforced by every browser.
+                  if (e.target.value > todayISO()) toast(t('workout.dateInFuture'), 'error')
+                  else setDate(e.target.value)
+                }}
                 tabIndex={-1}
                 aria-hidden="true"
                 className="sr-only"
@@ -1098,6 +1166,12 @@ export default function WorkoutSession() {
             {saved ? t('workout.saved') : saving ? t('workout.saving') : t('workout.finish')}
           </button>
         </header>
+
+        {routine?.gone && !liveRoutine && (
+          <p className="rounded-xl bg-surface2 px-3 py-2 text-[13px] text-chalk" role="status">
+            {t('workout.routineGoneNote')}
+          </p>
+        )}
 
         {staleSince && (
           <div className="rounded-xl bg-surface2 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" role="status">
@@ -1116,9 +1190,12 @@ export default function WorkoutSession() {
               >
                 {t('workout.staleKeep')}
               </button>
-              <button type="button" onClick={startFresh} className="press min-h-[44px] px-3 text-chalkdim hover:text-chalk">
-                {t('workout.staleFresh')}
-              </button>
+              {/* Starting over would need the routine's template, which is gone. */}
+              {!routine?.gone && (
+                <button type="button" onClick={startFresh} className="press min-h-[44px] px-3 text-chalkdim hover:text-chalk">
+                  {t('workout.staleFresh')}
+                </button>
+              )}
             </div>
           </div>
         )}
