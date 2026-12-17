@@ -45,7 +45,8 @@ export function isNetworkError(err) {
 // else keeps retrying: network trouble, 5xx, sign-in or permission answers
 // (401, 403, 42501 can clear once login or two-step renews), 404/408/409/429,
 // PostgREST schema-cache codes, and any answer with no code at all (a hotel
-// or café sign-in page answering in place of the server).
+// or café sign-in page answering in place of the server). Those are not
+// retried without end either: see REFUSALS_BEFORE_ASKING below.
 // Numbers outside the set limits are never checked for a queued workout (see
 // logQueuedSession in db.js), so SET_RANGE only counts if it ever arrives.
 export function isPermanentRejection(err) {
@@ -53,7 +54,23 @@ export function isPermanentRejection(err) {
   if (err.code === 'SET_RANGE' || err.code === 'EMPTY_SESSION' || err.message === 'EMPTY_SESSION') return true
   const status = Number(err.status)
   if (!(status >= 400 && status < 500)) return false
-  return /^2[23][0-9A-Z]{3}$/.test(String(err.code || ''))
+  const code = String(err.code || '')
+  // P0001 is a database rule written by hand ("raise exception"), also final.
+  return /^2[23][0-9A-Z]{3}$/.test(code) || (status === 400 && code === 'P0001')
+}
+
+// Any other answer from a server that is not a success (a 4xx such as a lost
+// permission, an unknown column, a too-large request, or a sign-in page from a
+// café network) may clear by itself, so it is retried. But not for ever with
+// no word: after REFUSALS_BEFORE_ASKING such answers spread over at least
+// REFUSAL_WINDOW_MS the workout is set aside like a final refusal, and the
+// person gets the same bar with "Try again" and "Delete this workout".
+const REFUSALS_BEFORE_ASKING = 5
+const REFUSAL_WINDOW_MS = 60 * 60 * 1000
+const isRefusal = (err) => {
+  if (!err || isNetworkError(err)) return false
+  const status = Number(err.status)
+  return status >= 400 && status < 500
 }
 
 // Puts a finished workout in the queue. Returns false when storage isn't
@@ -99,13 +116,23 @@ function remove(key) {
   }
 }
 
-function markFailed(item) {
+// Returns true when this failure used up the workout's patience (see
+// REFUSALS_BEFORE_ASKING) and it should be set aside for the person.
+function markFailed(item, err) {
   try {
     const { key, ...rest } = item
-    localStorage.setItem(key, JSON.stringify({ ...rest, attempts: (rest.attempts || 0) + 1, lastTriedAt: Date.now() }))
+    const now = Date.now()
+    const next = { ...rest, attempts: (rest.attempts || 0) + 1, lastTriedAt: now }
+    if (isRefusal(err)) {
+      next.refusals = (rest.refusals || 0) + 1
+      next.firstRefusedAt = rest.firstRefusedAt || now
+      if (next.refusals >= REFUSALS_BEFORE_ASKING && now - next.firstRefusedAt >= REFUSAL_WINDOW_MS) return true
+    }
+    localStorage.setItem(key, JSON.stringify(next))
   } catch {
     // ignore
   }
+  return false
 }
 
 function markRejected(item, err) {
@@ -127,7 +154,8 @@ export function retryRejected(authUid, key) {
   const item = listQueued(authUid).find((q) => q.key === key)
   if (!item) return
   try {
-    const { key: k, rejected, ...rest } = item
+    // A fresh start: the count of earlier refusals goes too.
+    const { key: k, rejected, refusals, firstRefusedAt, ...rest } = item
     localStorage.setItem(k, JSON.stringify(rest))
   } catch {
     // ignore
@@ -164,10 +192,10 @@ export function flushOutbox(authUid, send) {
         sent++
       } catch (err) {
         console.error(err)
-        if (isPermanentRejection(err)) {
+        if (isPermanentRejection(err) || markFailed(item, err)) {
           markRejected(item, err)
           setAside = true
-        } else markFailed(item)
+        }
         if (isNetworkError(err)) break
       }
     }

@@ -3,7 +3,8 @@
 // waiting to be sent, routines being built, favourites, hidden cards and the
 // like. Every one of those keys holds the account id as a whole ":"-separated
 // piece (ironlog:draft:<uid>:..., ironlog:outbox:<uid>:..., the routine
-// builder's <signed-in uid>:<routine owner uid>, ...), so one sweep finds them,
+// builder's <signed-in uid>:<routine owner uid>, omes:streak-seen:<uid>, ...),
+// so one sweep finds them,
 // including a coach's builder drafts for that person. A queued workout of
 // someone else's that was meant for this account is removed too: it could
 // never be accepted now.
@@ -17,7 +18,7 @@ export function clearLocalDataFor(uid) {
     const keys = []
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
-      if (!key || !key.startsWith('ironlog:')) continue
+      if (!key || !(key.startsWith('ironlog:') || key.startsWith('omes:'))) continue
       if (key.split(':').includes(uid)) {
         keys.push(key)
         continue
