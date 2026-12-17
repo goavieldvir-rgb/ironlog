@@ -22,11 +22,13 @@
     --c-tip: 21 21 23;
     --c-muted: 138 138 144;
     --c-muted2: 142 142 148;
-    /* Unselected tab-bar labels, and what small text does when faded. */
-    --c-tablabel: 138 138 144;
-    --dim-k: 0.7;
-    --done-k: 0.5;
+    /* Unselected tab-bar labels. They sit on glass over whatever scrolls
+       behind it, so they are brighter than chalkdim. */
+    --c-tablabel: 190 190 196;
+    --dim-k: 1;
+    --done-k: 1;
     --link-mix: 16%;
+    --chip-mix: 30%;
     --c-faint: 94 94 100;
     --c-mutedbar: 58 58 64;
     --c-off: 74 74 80;
@@ -86,6 +88,7 @@
     --dim-k: 1;
     --done-k: 1;
     --link-mix: 14%;
+    --chip-mix: 14%;
     --c-faint: 160 160 166;
     --c-mutedbar: 206 203 196;
     --c-off: 190 188 182;
@@ -750,10 +753,10 @@
     color: rgb(var(--accent-text)); /* for browsers without color-mix */
     color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
   }
-  /* Same on a light accent chip (bg-accentsoft): light theme only. */
-  :root[data-theme='light'] .bg-accentsoft.text-accent,
-  :root[data-theme='light'] .bg-brasssoft.text-brass {
-    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
+  /* Same on an accent chip (bg-accentsoft), both themes. */
+  .bg-accentsoft.text-accent,
+  .bg-brasssoft.text-brass {
+    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--chip-mix));
   }
   /* Small round buttons that sit on the page: a glass bead, no blur. */
   .glass-bead {
