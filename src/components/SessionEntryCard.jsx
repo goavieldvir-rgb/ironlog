@@ -930,7 +930,7 @@ export default function SessionEntryCard({
               const bad = setProblem(entry, s)
               if (!bad) return null
               const [min, max] = rangeFor(entry, bad)
-              const names = { weight: t('sessionCard.wt'), reps: isTimed ? t('sessionCard.seconds') : t('sessionCard.reps'), rir: 'RIR', duration: t('sessionCard.min'), intensity: intensityLabel, distance: distanceUnit }
+              const names = { weight: t('sessionCard.weightName'), reps: isTimed ? t('sessionCard.seconds') : t('sessionCard.reps'), rir: 'RIR', duration: t('sessionCard.min'), intensity: intensityLabel, distance: distanceUnit }
               return (
                 <p role="alert" className="num text-[12px] leading-4 text-irontext pb-1.5 ps-[34px]">
                   {t('sessionCard.rangeHint', { label: names[bad], min, max })}

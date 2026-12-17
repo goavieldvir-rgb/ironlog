@@ -7,27 +7,6 @@ export const DEFAULT_SPLIT = { carbs: 40, protein: 40, fat: 20 }
 
 export const splitTotal = (s) => MACROS.reduce((a, k) => a + s[k], 0)
 
-// Whole percentages that add up to exactly 100, from any non-negative weights.
-// Largest remainder: floor everything, then hand the missing points to the
-// biggest fractions, so no value moves by more than one point.
-function toWholePercents(weights) {
-  const sum = MACROS.reduce((a, k) => a + weights[k], 0)
-  if (!(sum > 0)) return { ...DEFAULT_SPLIT }
-  const raw = MACROS.map((k) => [k, (weights[k] / sum) * 100])
-  const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)]))
-  let left = 100 - splitTotal(out)
-  raw
-    .map(([k, v]) => [k, v - Math.floor(v)])
-    .sort((a, b) => b[1] - a[1])
-    .forEach(([k]) => {
-      if (left > 0) {
-        out[k] += 1
-        left -= 1
-      }
-    })
-  return out
-}
-
 // Sets one macro and shares the rest between the other two in proportion to
 // their values in `anchor` (the split before the user started moving this
 // slider), so their ratio holds however far the slider travels. Anchoring
@@ -51,14 +30,4 @@ export function macroGrams(kcal, pct, key) {
   const k = Number(kcal)
   if (!(k > 0)) return null
   return (k * pct) / 100 / KCAL_PER_G[key]
-}
-
-// The split a saved set of gram targets represents, or the 40/40/20 default
-// when there is nothing to read it from. Saved grams are whole numbers, so
-// the percentages are rounded back to whole points that total 100.
-export function splitFromTargets(targets) {
-  const kcal = Number(targets?.kcal)
-  const has = MACROS.some((k) => targets?.[k] != null)
-  if (!(kcal > 0) || !has) return { ...DEFAULT_SPLIT }
-  return toWholePercents(Object.fromEntries(MACROS.map((k) => [k, (Number(targets[k]) || 0) * KCAL_PER_G[k]])))
 }

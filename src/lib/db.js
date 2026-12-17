@@ -608,10 +608,9 @@ export async function markFeedbackSeen(uid, sessionId) {
   if (error) throw error
 }
 
-// Editing a past session only touches that session's own row — it
-// deliberately does NOT update the "last performance" snapshot on
-// exercises, since that should reflect the most recent session overall,
-// not whichever one happens to be getting corrected right now.
+// Editing a past session changes that session's own row, then rebuilds the
+// "last time" hint of every exercise it had or now has from the sessions that
+// actually exist (recomputeLastKnown), so a corrected number shows up there.
 export async function updateSession(uid, id, patch) {
   forgetCollection('sessions')
   const row = {}
