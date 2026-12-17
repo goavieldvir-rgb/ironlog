@@ -47,9 +47,37 @@ function savedEnd() {
   return Number.isFinite(n) && n > Date.now() - RESTORE_OVERTIME_MS ? n : null
 }
 
+// One shared audio context, made on the first tap (a browser only lets sound
+// start from a tap) and reused for every beep. A new one per beep started
+// suspended when the rest ended on a timer, and too many open ones are refused.
+let audioCtx = null
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return null
+    audioCtx = new AC()
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume?.().catch(() => {})
+  return audioCtx
+}
+if (typeof document !== 'undefined') {
+  const unlock = () => {
+    try {
+      getAudioCtx()
+    } catch {
+      // Web Audio not available: nothing to unlock.
+    }
+    document.removeEventListener('pointerdown', unlock, true)
+    document.removeEventListener('keydown', unlock, true)
+  }
+  document.addEventListener('pointerdown', unlock, true)
+  document.addEventListener('keydown', unlock, true)
+}
+
 function beep() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)()
+    const ctx = getAudioCtx()
+    if (!ctx) return
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.connect(gain)
