@@ -6,7 +6,7 @@ import { fmtDate } from './dates.js'
 
 const DAY_MS = 86400000
 const MAX_TICKS = 4
-const DAY_STEPS = [1, 2, 3, 5, 7, 10, 14, 21]
+const DAY_STEPS = [1, 2, 3, 5, 7, 10, 14, 21, 28, 35]
 const MONTH_STEPS = [1, 2, 3, 6, 12, 24, 60]
 
 export const isoDayNum = (iso) => {
@@ -50,10 +50,11 @@ export function timeAxis(days, lang) {
     const step = MONTH_STEPS.find((s) => build(s).length <= MAX_TICKS) || MONTH_STEPS[MONTH_STEPS.length - 1]
     ticks = build(step)
     const crossesYears = dayNumDate(min).getFullYear() !== dayNumDate(max).getFullYear()
-    // The year goes on the first label and on each January, so it stays short.
+    // The year goes on the first label and on each January, so it stays short
+    // (and on every label when the labels are a year or more apart).
     tickFormatter = (n) => {
       const d = dayNumDate(n)
-      return fmtDate(lang, d, crossesYears && (n === ticks[0] || d.getMonth() === 0) ? { month: 'short', year: 'numeric' } : { month: 'short' })
+      return fmtDate(lang, d, crossesYears && (step >= 12 || n === ticks[0] || d.getMonth() === 0) ? { month: 'short', year: 'numeric' } : { month: 'short' })
     }
   }
   return { domain: [min, max], ticks, tickFormatter }

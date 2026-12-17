@@ -59,7 +59,13 @@ const Landing = lazyRetry(() => import('./components/Landing.jsx'))
 // works with no connection. A failure here is harmless (they load on tap).
 if (typeof window !== 'undefined') {
   const warm = () => {
-    if (navigator.onLine === false) return
+    // Not for visitors who are signed out, nor when the phone asks to save data.
+    if (navigator.onLine === false || navigator.connection?.saveData) return
+    try {
+      if (!Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))) return
+    } catch {
+      return
+    }
     ;[
       () => import('./components/WorkoutSession.jsx'),
       () => import('./components/RoutineList.jsx'),
