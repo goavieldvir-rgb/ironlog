@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, Pencil, Ruler } from 'lucide-react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
+import { isoDayNum, dayNumDate, timeAxis } from '../lib/timeAxis.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import {
@@ -90,7 +91,8 @@ export default function MeasurementTracker({ uid }) {
   const latest = counted[counted.length - 1]
   const first = counted[0]
   const displayUnit = latest?.unit ?? ''
-  const chartData = counted.map((e) => ({ ...e, label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
+  const chartData = [...counted].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((e) => ({ ...e, day: isoDayNum(e.date), label: shortDate(lang, e.date), shown: round1(convert(e.value, e.unit, displayUnit)) }))
+  const axis = timeAxis(chartData.map((e) => e.day), lang)
   const change = latest && first && latest.id !== first.id ? round1(convert(latest.value, latest.unit, displayUnit) - convert(first.value, first.unit, displayUnit)) : null
 
   const unitOf = (k) => {
@@ -189,11 +191,12 @@ export default function MeasurementTracker({ uid }) {
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-                <XAxis dataKey="label" stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" type="number" interval={0} domain={axis.domain} ticks={axis.ticks} tickFormatter={axis.tickFormatter} padding={{ left: 14, right: 28 }} stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke={CHALKDIM} fontSize={12} tickLine={false} axisLine={false} width={40} domain={[(min) => Math.floor(min - 2), (max) => Math.ceil(max + 2)]} tickFormatter={(v) => String(Math.round(v * 10) / 10)} />
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
                   labelStyle={{ color: CHALK }}
+                  labelFormatter={(d) => fmtDate(lang, dayNumDate(d), { month: 'short', day: 'numeric' })}
                   formatter={(value) => [fmt(value, displayUnit), label(kind)]}
                 />
                 <Line type="monotone" dataKey="shown" stroke={ACCENT_FILL} strokeWidth={2.5} dot={{ fill: ACCENT_FILL, r: 3 }} />

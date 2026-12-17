@@ -20,6 +20,7 @@ import {
   deleteBodyWeightEntry,
 } from '../lib/db.js'
 import { weighInOk, weighInRange } from '../lib/bodyweight.js'
+import { isoDayNum, dayNumDate, timeAxis } from '../lib/timeAxis.js'
 import { Button, Card, EmptyState, LoadError, Field } from './ui.jsx'
 import { InfoTip } from './InfoTip.jsx'
 import MeasurementTracker from './MeasurementTracker.jsx'
@@ -65,8 +66,7 @@ const RANGES = [
   { id: 'all', days: null, key: 'bodyWeight.rangeAll' },
 ]
 const LIST_LIMIT = 20
-const DAY_MS = 86400000
-const dayNum = (iso) => Math.round(new Date(iso + 'T00:00:00').getTime() / DAY_MS)
+const dayNum = isoDayNum
 const round1 = (n) => Math.round(n * 10) / 10
 // Oldest first; two entries on one day are told apart by when they were saved.
 const byDayThenSaved = (a, b) =>
@@ -132,6 +132,7 @@ export default function BodyWeight() {
     return fullData.filter((e) => e.day >= cutoff)
   }, [fullData, range])
 
+  const axis = useMemo(() => timeAxis(chartData.map((e) => e.day), lang), [chartData, lang])
   const first = fullData[0]
   // Change over the last 7 days: the latest entry against the newest one from a
   // week or more before it, or failing that the oldest one inside that week.
@@ -250,7 +251,7 @@ export default function BodyWeight() {
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke={COLORS.grid} vertical={false} />
-                <XAxis dataKey="label" stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" type="number" interval={0} domain={axis.domain} ticks={axis.ticks} tickFormatter={axis.tickFormatter} padding={{ left: 14, right: 28 }} stroke={COLORS.chalkdim} fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis
                   stroke={COLORS.chalkdim}
                   fontSize={12}
@@ -263,6 +264,7 @@ export default function BodyWeight() {
                 <Tooltip
                   contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
                   labelStyle={{ color: COLORS.chalk }}
+                  labelFormatter={(d) => fmtDate(lang, dayNumDate(d), { month: 'short', day: 'numeric' })}
                   formatter={(value, name) => [`${value}${displayUnit}`, name]}
                 />
                 <Line type="monotone" name={t('bodyWeight.weightTooltipLabel')} dataKey="weightDisplay" stroke={COLORS.iron} strokeWidth={2.5} dot={chartData.length > 60 ? false : { fill: COLORS.iron, r: 3 }} isAnimationActive={false} />
