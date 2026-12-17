@@ -116,6 +116,11 @@
     --n2: clamp(0px, var(--ramp), calc(var(--ts, 1) * 21px + 7px));
     --n6c: clamp(0px, var(--ramp), 63px);
     --n3c: clamp(0px, var(--ramp), 36px);
+    /* Rows with a fifth column (effort, or timed sets) ask for 5 digits, so
+       the Previous column keeps enough room to stay readable. */
+    --n5: clamp(0px, var(--ramp), calc(var(--ts, 1) * 47px + 7px));
+    --n5c: clamp(0px, var(--ramp), 54px);
+    --n4c: clamp(0px, var(--ramp), 44px);
   }
   :root[data-theme='light'] {
     --accent-text: 201 34 0;
