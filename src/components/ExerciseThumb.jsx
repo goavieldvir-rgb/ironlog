@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronRight, Dumbbell, Play, X } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
+import { useBackToClose } from '../lib/useBackToClose.js'
 import { exerciseClipFor } from '../lib/exerciseClips.js'
 import { demoVideoFor, resolveExerciseVideo } from '../lib/demoVideos.js'
 import { VideoModal } from './ExerciseVideo.jsx'
@@ -118,6 +119,7 @@ function prefersReducedMotion() {
 export function ClipPlayer({ clip, name, onClose, deepDive = false, onDeepDive }) {
   const { t } = useLanguage()
   useScrollLock(true)
+  useBackToClose(true, onClose)
   const [tab, setTab] = useState('main')
   const [paused, setPaused] = useState(prefersReducedMotion)
   const [progress, setProgress] = useState(0)

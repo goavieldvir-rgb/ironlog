@@ -4,6 +4,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tool
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
+import { haptics } from '../lib/haptics.js'
 import {
   useMeasurementSetup,
   fetchMeasurements,
@@ -107,6 +108,7 @@ export default function MeasurementTracker({ uid }) {
       } else {
         for (const k of filled) await addMeasurement(uid, { kind: k, date, value: values[k], unit: unitOf(k) })
       }
+      haptics.tap()
       setValues({})
       setEditing(null)
       setDate(toLocalISODate())

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { BadgeCheck, Plus, Star } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { useFeedback } from '../../context/FeedbackContext.jsx'
+import { haptics } from '../../lib/haptics.js'
 import { Button } from '../ui.jsx'
 import { approveFood, fmt, foodName, friendlyError, isFavorite, setFavorite } from '../../lib/nutrition.js'
 import { useAmount } from './useAmount.js'
@@ -29,6 +30,7 @@ export default function FoodDetail({ food: initial, meal, setMeal, targets, tota
   }, [favUid, food.id])
   async function toggleFav() {
     const next = !fav
+    haptics.tap()
     setFav(next)
     try {
       await setFavorite(favUid, food, next)
