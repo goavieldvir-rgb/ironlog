@@ -258,13 +258,14 @@ export default function WorkoutSession() {
   // (and is saved under the routine's name). Latched once found, so it stays
   // put after the draft is cleared on Finish.
   const goneRoutine = useRef(null)
-  if (!liveRoutine && !isFreestyle && !routinesLoading && !routinesError && !goneRoutine.current) {
+  if (!liveRoutine && !isFreestyle && !routinesLoading && !routinesError && goneRoutine.current?.id !== routineId) {
     const orphan = loadDraft(effectiveUid, routineId)
     if (orphan && orphan.routineId === routineId) {
       goneRoutine.current = { id: orphan.routineId, name: orphan.routineName, category: orphan.category || 'strength', exercises: [], gone: true }
     }
   }
-  const routine = liveRoutine || goneRoutine.current
+  // Only the one for this routine: opening another workout never shows it.
+  const routine = liveRoutine || (goneRoutine.current?.id === routineId ? goneRoutine.current : null)
   // Each routine keeps its own in-progress workout, so starting a second
   // one never overwrites an unfinished first.
   const draftKey = isFreestyle ? FREESTYLE_KEY : routineId
@@ -311,6 +312,9 @@ export default function WorkoutSession() {
   // Set from the moment Finish starts saving until it ends: the draft is then
   // marked as being saved (Home doesn't offer it) and isn't rewritten.
   const finishingRef = useRef(false)
+  // Bumped when a Finish fails, so the autosave below writes the draft once
+  // more with whatever was typed while the save was running.
+  const [draftTick, setDraftTick] = useState(0)
   useScrollLock(showLibraryPicker || creatingCustom)
   const [saved, setSaved] = useState(false)
   const [summary, setSummary] = useState(null)
@@ -488,7 +492,7 @@ export default function WorkoutSession() {
       ...(gymChoice !== undefined ? { gymId: gymChoice } : {}),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries, date, notes, ready, saved, startedAt, gymChoice, sessionId])
+  }, [entries, date, notes, ready, saved, startedAt, gymChoice, sessionId, draftTick])
 
   // Ticks the elapsed-time display. Once a minute is plenty for a workout.
   useEffect(() => {
@@ -980,6 +984,7 @@ export default function WorkoutSession() {
       // Not saved after all: the workout is resumable again, as it was.
       finishingRef.current = false
       markDraftFinishing(effectiveUid, draftKey, false)
+      setDraftTick((n) => n + 1)
       if (err?.message === 'EMPTY_SESSION') toast(t('workout.nothingLogged'), 'error')
       else if (err?.code === 'SET_RANGE') toast(t('sessionCard.rangeToast'), 'error')
       else toast(t('workout.saveFailedKept'), 'error')
