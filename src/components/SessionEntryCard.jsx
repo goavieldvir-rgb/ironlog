@@ -546,9 +546,10 @@ export default function SessionEntryCard({
         disabled={!!s.done}
         onClick={() => copyPrevious(j, data)}
         aria-label={`${t('sessionCard.copyPrevious')} ${text}`}
-        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150 whitespace-nowrap overflow-hidden text-ellipsis"
+        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150"
       >
-        <bdi dir="ltr">{text}</bdi>
+        {/* At a larger text size the numbers wrap between words ("225.5" / "× 10", "30 min" / "· 6") instead of being cut off. */}
+        <bdi dir="ltr">{text.replace(/ ([×·]) /g, ' $1\u00A0').replace(/^(\d+(?:\.\d+)?) (?![×·])/, '$1\u00A0')}</bdi>
       </button>
     )
   }

@@ -57,10 +57,12 @@ function sessionMeta(s, t, lang, gym) {
   }
   const parts = []
   if (gym) parts.push(gym)
-  if (sets > 0) parts.push(`${sets} ${t(sets === 1 ? 'history.setLabelOne' : 'history.setsLabel')}`)
-  if (s.duration_minutes) parts.push(t('workout.durationShort', { min: s.duration_minutes }))
-  if (volume > 0) parts.push(`${Math.round(volume).toLocaleString(dateLocale(lang))} ${unit}`)
-  if (km > 0) parts.push(`${formatDistance(km)} ${kmLabel}`)
+  // A number and its unit stay together (non-breaking space); the line breaks between the pieces instead.
+  const NB = '\u00A0'
+  if (sets > 0) parts.push(`${sets}${NB}${t(sets === 1 ? 'history.setLabelOne' : 'history.setsLabel')}`)
+  if (s.duration_minutes) parts.push(t('workout.durationShort', { min: s.duration_minutes }).replace(/(\d) /, `$1${NB}`))
+  if (volume > 0) parts.push(`${Math.round(volume).toLocaleString(dateLocale(lang))}${NB}${unit}`)
+  if (km > 0) parts.push(`${formatDistance(km)}${NB}${kmLabel}`)
   // Each piece is isolated left-to-right so a Hebrew unit can't reorder its number.
   return parts.map((p) => `\u2066${p}\u2069`).join(' · ')
 }
@@ -289,7 +291,7 @@ export default function History() {
                         {sessionTitle(s, t)}
                       </span>
                       {names(s) && <span className="text-[0.8125rem] leading-[1.125rem] text-chalkdim truncate">{names(s)}</span>}
-                    <span className="text-[0.8125rem] leading-[1.125rem] text-chalkdim truncate tabular-nums">{sessionMeta(s, t, lang, gymsOn ? gymLabel(sessionGymId(s, gyms), gyms, mainName, t) : null)}</span>
+                    <span className="text-[0.8125rem] leading-[1.125rem] text-chalkdim break-words tabular-nums">{sessionMeta(s, t, lang, gymsOn ? gymLabel(sessionGymId(s, gyms), gyms, mainName, t) : null)}</span>
                     </div>
                   </Link>
                   {/* Straight to the share cards, for a workout saved without sharing. */}

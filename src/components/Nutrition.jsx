@@ -1029,14 +1029,17 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
           <div key={label} className="min-w-0">
             <span className="text-chalkdim">
               {label}{' '}
-              <N mono className="text-chalk font-medium">{fmt(v, 0)}</N>
-              {target != null && (
-                <>
-                  {' / '}
-                  <N mono>{fmt(target, 1)}</N>
-                </>
-              )}{' '}
-              {g}
+              {/* The figures and their unit wrap as one piece, never "190 / g". */}
+              <span className="whitespace-nowrap">
+                <N mono className="text-chalk font-medium">{fmt(v, 0)}</N>
+                {target != null && (
+                  <>
+                    {' / '}
+                    <N mono>{fmt(target, 1)}</N>
+                  </>
+                )}{' '}
+                {g}
+              </span>
             </span>
             {target != null && (
               <div className="text-chalkdim text-xs mt-0.5">

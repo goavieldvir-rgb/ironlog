@@ -1069,7 +1069,7 @@ export default function WorkoutSession() {
           </Link>
           <div className="flex flex-col items-center min-w-0">
             <h1 className="text-[0.9375rem] leading-5 font-semibold truncate max-w-full">{title}</h1>
-            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim num flex items-center gap-1 max-w-full">
+            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim num flex flex-wrap items-center justify-center gap-x-1 max-w-full">
               {elapsedMin != null && elapsedMin <= 300 && (
                 <>
                   <span className="truncate">{t('workout.elapsed', { min: elapsedMin })}</span>

@@ -525,7 +525,7 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
         <h2 className="text-base text-chalk">{t('sessionDetail.compareTitle')}</h2>
         <span className="text-xs text-chalkdim">{t('sessionDetail.compareCount')(previous.length)}</span>
       </div>
-      <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 -my-1 py-1">
+      <div role="tablist" className="flex flex-wrap gap-1.5 -mx-1 px-1 -my-1 py-1">
         {options.map(([n, label]) => (
           <button
             key={n}
