@@ -7,14 +7,30 @@ const AdminContext = createContext(null)
 
 // How often, at most, coming back to the app re-reads the profile.
 const RESUME_REFRESH_MS = 60_000
+const ACTING_KEY = 'omes:acting'
 
 export function AdminProvider({ children }) {
   const { user } = useAuth()
   const [profile, setProfile] = useState(null)
   const [loadingProfile, setLoadingProfile] = useState(true)
+  // The first read of the profile failed: the app can't tell a trainee from a
+  // coach yet, so it asks to try again instead of opening as a trainee.
+  const [profileFailed, setProfileFailed] = useState(false)
+  const [profileTick, setProfileTick] = useState(0)
   // Whose profile is loaded (see the profile effect below).
   const loadedFor = useRef(null)
   const [actingAs, setActingAsState] = useState(null)
+  // Acting as a trainee lives in memory only, so a reload drops it. A note of
+  // who was being viewed (this tab only) lets the app take the coach back to
+  // that person's page instead of leaving the trainee's page on the coach's
+  // own data. Read once, before anything can clear it.
+  const [leftActing, setLeftActing] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(ACTING_KEY) || 'null')
+    } catch {
+      return null
+    }
+  })
   // What the person's coach switched off for them (supabase-coach-extras.sql);
   // empty until that runs.
   const [traineeSettings, setTraineeSettings] = useState({})
@@ -76,6 +92,7 @@ export function AdminProvider({ children }) {
     if (!user) {
       loadedFor.current = null
       setProfile(null)
+      setProfileFailed(false)
       setLoadingProfile(false)
       return
     }
@@ -87,6 +104,7 @@ export function AdminProvider({ children }) {
     if (!samePerson) {
       setProfile(null)
       setLoadingProfile(true)
+      setProfileFailed(false)
     }
     supabase
       .from('profiles')
@@ -103,16 +121,22 @@ export function AdminProvider({ children }) {
         if (data || !samePerson) {
           setProfile(data || null)
           loadedFor.current = data ? user.uid : null
+          setProfileFailed(!data)
         }
         setLoadingProfile(false)
       })
     return () => {
       cancelled = true
     }
-  }, [user, resumeTick])
+  }, [user, resumeTick, profileTick])
 
   useEffect(() => {
     setActingAsState(null)
+    try {
+      sessionStorage.removeItem(ACTING_KEY)
+    } catch {
+      // storage unavailable
+    }
   }, [user?.uid])
 
   // The owner is the original admin; other coaches only manage their own
@@ -133,6 +157,12 @@ export function AdminProvider({ children }) {
 
   function setActingAs(uid, name, email) {
     setActingAsState(uid ? { uid, name, email } : null)
+    try {
+      if (uid && user) sessionStorage.setItem(ACTING_KEY, JSON.stringify({ coach: user.uid, uid }))
+      else sessionStorage.removeItem(ACTING_KEY)
+    } catch {
+      // storage unavailable: a reload then simply lands on the coach's own pages
+    }
   }
 
   const value = {
@@ -147,6 +177,10 @@ export function AdminProvider({ children }) {
     brand,
     refreshBrand: () => setBrandTick((n) => n + 1),
     loadingProfile,
+    profileFailed,
+    retryProfile: () => setProfileTick((n) => n + 1),
+    leftActing,
+    clearLeftActing: () => setLeftActing(null),
     actingAs,
     setActingAs,
     effectiveUid: actingAs?.uid || user?.uid,

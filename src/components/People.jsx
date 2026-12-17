@@ -238,9 +238,9 @@ export default function People() {
   const nothing = shownSections.length === 0 && !showInvited
   const firstId = shownSections[0]?.[2][0]?.id
 
-  function openAccount(p) {
+  function openAccount(p, path = '/') {
     setActingAs(p.id, p.full_name || p.email, p.email)
-    navigate('/')
+    navigate(path)
   }
 
   async function removeInvite(email) {
@@ -442,7 +442,7 @@ export default function People() {
           messagesOn={messagesOn}
           canEdit={attentionAvailable}
           onClose={() => setSheet(null)}
-          onOpenAccount={() => openAccount(sheetTrainee)}
+          onOpenAccount={(path) => openAccount(sheetTrainee, path)}
           onTogglePriority={togglePriority}
           onToggleAttention={toggleAttention}
         />
