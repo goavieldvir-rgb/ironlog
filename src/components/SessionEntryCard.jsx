@@ -581,12 +581,12 @@ export default function SessionEntryCard({
   // the room, since it also holds the clock button (24px).
   const cols = isTimed
     ? showRir
-      ? 'grid-cols-[28px_minmax(0,1fr)_minmax(var(--n6),0.8fr)_minmax(calc(var(--n6)+24px),1.3fr)_minmax(var(--n2),0.7fr)_44px]'
-      : 'grid-cols-[28px_minmax(0,1.1fr)_minmax(var(--n6),0.8fr)_minmax(calc(var(--n6)+24px),1.3fr)_44px]'
+      ? 'grid-cols-[28px_minmax(0,1fr)_minmax(var(--n5),0.8fr)_minmax(calc(var(--n5)+24px),1.3fr)_minmax(var(--n2),0.7fr)_44px]'
+      : 'grid-cols-[28px_minmax(0,1.1fr)_minmax(var(--n5),0.8fr)_minmax(calc(var(--n5)+24px),1.3fr)_44px]'
     : isCardio
-    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6c),1fr)_minmax(var(--n3c),1fr)_minmax(var(--n6c),0.8fr)_44px]'
+    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n5c),1fr)_minmax(var(--n4c),1fr)_minmax(var(--n5c),0.8fr)_44px]'
     : showRir
-    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6),1fr)_minmax(var(--n6),1fr)_minmax(var(--n2),0.8fr)_44px]'
+    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n5),1fr)_minmax(var(--n5),1fr)_minmax(var(--n2),0.8fr)_44px]'
     : 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6),1fr)_minmax(var(--n6),1fr)_44px]'
   const rowBase = `grid gap-[6px] items-center min-h-[52px] ${cols}`
   const prevHead = (
