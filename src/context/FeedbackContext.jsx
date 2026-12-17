@@ -32,7 +32,16 @@ export function FeedbackProvider({ children }) {
     })
   }, [])
 
+  // For a moment after the dialog closes, a see-through layer takes the taps:
+  // the second tap of a double tap must not land on the page underneath.
+  const [shield, setShield] = useState(false)
+  const shieldTimer = useRef(null)
+  useEffect(() => () => clearTimeout(shieldTimer.current), [])
+
   function close(result) {
+    setShield(true)
+    clearTimeout(shieldTimer.current)
+    shieldTimer.current = setTimeout(() => setShield(false), 400)
     setDialog(null)
     resolverRef.current?.(result)
     resolverRef.current = null
@@ -62,6 +71,8 @@ export function FeedbackProvider({ children }) {
   return (
     <FeedbackContext.Provider value={{ confirm, toast }}>
       {children}
+
+      {shield && !dialog && <div className="fixed inset-0 z-50" aria-hidden="true" />}
 
       {dialog && (
         <div className="fixed inset-0 bg-veil/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }} onClick={() => close(false)}>
