@@ -8,6 +8,26 @@ const AdminContext = createContext(null)
 // How often, at most, coming back to the app re-reads the profile.
 const RESUME_REFRESH_MS = 60_000
 const ACTING_KEY = 'omes:acting'
+// Remembers, per account on this phone, that the last profile read showed a
+// plain trainee. If a later first read fails (no signal at the gym) the app
+// still opens for them as before; coaches, owners, removed and never-seen
+// accounts get the "try again" screen instead of the trainee app.
+const plainKey = (uid) => `ironlog:plain:${uid}`
+function rememberPlain(uid, data) {
+  try {
+    if (data && !data.is_admin && !data.is_coach && !data.removed_at) localStorage.setItem(plainKey(uid), '1')
+    else localStorage.removeItem(plainKey(uid))
+  } catch {
+    // storage unavailable
+  }
+}
+function wasPlain(uid) {
+  try {
+    return localStorage.getItem(plainKey(uid)) === '1'
+  } catch {
+    return false
+  }
+}
 
 export function AdminProvider({ children }) {
   const { user } = useAuth()
@@ -121,8 +141,9 @@ export function AdminProvider({ children }) {
         if (data || !samePerson) {
           setProfile(data || null)
           loadedFor.current = data ? user.uid : null
-          setProfileFailed(!data)
+          setProfileFailed(!data && !wasPlain(user.uid))
         }
+        if (data) rememberPlain(user.uid, data)
         setLoadingProfile(false)
       })
     return () => {

@@ -57,21 +57,24 @@ function getAudioCtx() {
     if (!AC) return null
     audioCtx = new AC()
   }
-  if (audioCtx.state === 'suspended') audioCtx.resume?.().catch(() => {})
+  if (audioCtx.state !== 'running') audioCtx.resume?.().catch(() => {})
   return audioCtx
 }
 if (typeof document !== 'undefined') {
+  // Some phones only let sound start on the end of a tap, so keep listening
+  // until the context is really running.
+  const EVENTS = ['pointerdown', 'touchend', 'click', 'keydown']
   const unlock = () => {
+    let ctx = null
     try {
-      getAudioCtx()
+      ctx = getAudioCtx()
     } catch {
       // Web Audio not available: nothing to unlock.
     }
-    document.removeEventListener('pointerdown', unlock, true)
-    document.removeEventListener('keydown', unlock, true)
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC || ctx?.state === 'running') EVENTS.forEach((e) => document.removeEventListener(e, unlock, true))
   }
-  document.addEventListener('pointerdown', unlock, true)
-  document.addEventListener('keydown', unlock, true)
+  EVENTS.forEach((e) => document.addEventListener(e, unlock, true))
 }
 
 function beep() {

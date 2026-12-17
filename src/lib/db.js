@@ -540,21 +540,21 @@ export async function deleteSession(uid, id) {
 // retried once; if it still fails the exercises are remembered on this device
 // and repaired by the next edit or delete (and the hint is never worse than
 // the stale value it was).
-const PENDING_HINTS_KEY = 'omes:hintRepair'
+// One key per person, holding the account id as a ":" piece so deleting the
+// account clears it (see localData.js).
+const pendingHintsKey = (uid) => `omes:hintRepair:${uid}`
 function pendingHints(uid) {
   try {
-    const all = JSON.parse(localStorage.getItem(PENDING_HINTS_KEY) || '{}')
-    return Array.isArray(all[uid]) ? all[uid] : []
+    const ids = JSON.parse(localStorage.getItem(pendingHintsKey(uid)) || '[]')
+    return Array.isArray(ids) ? ids : []
   } catch {
     return []
   }
 }
 function setPendingHints(uid, ids) {
   try {
-    const all = JSON.parse(localStorage.getItem(PENDING_HINTS_KEY) || '{}')
-    if (ids.length) all[uid] = ids
-    else delete all[uid]
-    localStorage.setItem(PENDING_HINTS_KEY, JSON.stringify(all))
+    if (ids.length) localStorage.setItem(pendingHintsKey(uid), JSON.stringify(ids))
+    else localStorage.removeItem(pendingHintsKey(uid))
   } catch {
     // storage unavailable: the hint just stays as it was
   }

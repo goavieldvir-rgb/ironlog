@@ -174,7 +174,7 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
   function send() {
     const body = text.trim()
     if (!body || body.length > MESSAGE_MAX) return
-    const tmp = { id: `tmp-${++seq.current}`, uuid: crypto.randomUUID(), body, created_at: new Date().toISOString(), sender_id: viewerId }
+    const tmp = { id: `tmp-${++seq.current}`, uuid: newMessageId(), body, created_at: new Date().toISOString(), sender_id: viewerId }
     stick.current = true
     setPending((p) => [...p, tmp])
     setText('')
@@ -349,6 +349,19 @@ function Bubble({ own, body, meta, seen, failed, onRetry, onDiscard, onReport, t
 }
 
 // The trainee's screen: the thread with their coach.
+// One id per message, made here so a retried send saves once. Older phones
+// and insecure pages have no crypto.randomUUID: build a v4-shaped id by hand.
+function newMessageId() {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0
+      return (c === 'x' ? r : (r & 3) | 8).toString(16)
+    })
+  }
+}
+
 export default function Messages() {
   const { user } = useAuth()
   const { isAdmin } = useAdmin()
