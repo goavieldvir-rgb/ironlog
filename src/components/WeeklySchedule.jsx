@@ -226,10 +226,10 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
               aria-current={isToday ? 'date' : undefined}
               className="press flex flex-col items-center gap-2 min-h-11 py-1"
             >
-              <span className="text-xs leading-4 text-chalkdim/70">{t(`dashboard.dayShort${dow}`).charAt(0)}</span>
+              <span className="text-xs leading-4 text-chalkfade">{t(`dashboard.dayShort${dow}`).charAt(0)}</span>
               <span
                 className={`w-9 h-9 rounded-full flex items-center justify-center text-[15px] tabular-nums ${
-                  isToday ? 'bg-chalk text-ink font-semibold' : logged ? 'bg-surface2 text-chalk font-medium' : 'text-chalkdim/70 font-medium'
+                  isToday ? 'bg-chalk text-ink font-semibold' : logged ? 'bg-surface2 text-chalk font-medium' : 'text-chalkfade font-medium'
                 }`}
               >
                 {dateNum}
@@ -448,7 +448,7 @@ function CoachWeek({ t, today, weekDates, planLoading, hasRoutines, readOnly, ro
               >
                 <span className={`w-10 shrink-0 text-xs ${isToday ? 'text-chalk font-semibold' : 'text-chalkdim'}`}>
                   {t(`dashboard.dayShort${dow}`)}
-                  <span className="block num text-[11px] text-chalkdim/70 font-normal">{Number(weekDates[dow].slice(8))}</span>
+                  <span className="block num text-[11px] text-chalkfade font-normal">{Number(weekDates[dow].slice(8))}</span>
                 </span>
                 <span className={`flex-1 min-w-0 text-sm break-words ${list.length > 0 ? 'text-chalk' : 'text-chalkdim'}`}>{plan}</span>
                 {logged && (

@@ -348,7 +348,7 @@ export default function People() {
                 }`}
               >
                 {label}
-                <span className="num opacity-70">{n}</span>
+                <span className="num opacity-[var(--dim-k)]">{n}</span>
               </button>
             ))}
             {/* Keeps the last chip clear of the screen edge when scrolled to the end. */}

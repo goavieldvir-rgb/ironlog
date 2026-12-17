@@ -279,7 +279,7 @@ export default function History() {
                 >
                   <Link to={`/history/${s.id}`} className="flex-1 min-w-0 flex items-center gap-3.5 self-stretch ps-4 py-2 text-chalk">
                     <div className="w-[34px] shrink-0 flex flex-col items-center">
-                      <span className="text-[11px] leading-[14px] text-chalkdim/70">{dow}</span>
+                      <span className="text-[11px] leading-[14px] text-chalkfade">{dow}</span>
                       <span className="text-[19px] leading-6 font-semibold tabular-nums">{day}</span>
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">

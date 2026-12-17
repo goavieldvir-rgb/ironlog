@@ -22,6 +22,11 @@
     --c-tip: 21 21 23;
     --c-muted: 138 138 144;
     --c-muted2: 142 142 148;
+    /* Unselected tab-bar labels, and what small text does when faded. */
+    --c-tablabel: 138 138 144;
+    --dim-k: 0.7;
+    --done-k: 0.5;
+    --link-mix: 16%;
     --c-faint: 94 94 100;
     --c-mutedbar: 58 58 64;
     --c-off: 74 74 80;
@@ -74,6 +79,13 @@
     --c-tip: 234 231 224;
     --c-muted: 112 112 118;
     --c-muted2: 112 112 118;
+    /* Same grey as chalkdim: the glass bar is see-through, so 112 fell to
+       about 4.3:1 over a tinted page. Fading small text drops it under 4.5:1
+       on light, so it is not faded there. */
+    --c-tablabel: 96 96 103;
+    --dim-k: 1;
+    --done-k: 1;
+    --link-mix: 14%;
     --c-faint: 160 160 166;
     --c-mutedbar: 206 203 196;
     --c-off: 190 188 182;
@@ -96,9 +108,13 @@
     --c-card: 255 255 255;
     --card-k: 0.62;
     --mat-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 0.5px rgb(20 21 23 / 0.05), 0 6px 20px rgb(20 21 23 / 0.05);
-    --glass-bg: rgb(255 255 255 / 0.58);
+    /* 0.58 let a dark element or photo behind the bar pull its labels to
+       2.8 to 3.8:1; at 0.78 they stay above 4.6:1 even over solid black. */
+    --glass-bg: rgb(255 255 255 / 0.78);
     --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(20 21 23 / 0.07);
-    --glass-drop: 0 10px 30px rgb(20 21 23 / 0.16), 0 1px 2px rgb(20 21 23 / 0.08);
+    /* Lighter than before: small grey text that scrolls under the bar's edge
+       was dropping to 3.8:1 inside the shadow; now above 4.6:1. */
+    --glass-drop: 0 8px 24px rgb(20 21 23 / 0.08);
     --glass-lens: rgb(20 21 23 / 0.07);
     --glass-bead: rgb(255 255 255 / 0.72);
     --glass-filter: blur(24px) saturate(180%) brightness(1.03);
@@ -726,6 +742,17 @@
   /* The picked tab keeps its readable label; its icon takes the accent. */
   .glass-lens svg {
     color: rgb(var(--accent-text));
+  }
+  /* Accent-coloured words on an accent-tinted card. --accent-text is 4.5:1
+     on the plain page; the tint lowers that (about 4.1:1), so the words take
+     a little of the text colour. Works for any coach colour. */
+  .accent-link {
+    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
+  }
+  /* Same on a light accent chip (bg-accentsoft): light theme only. */
+  :root[data-theme='light'] .bg-accentsoft.text-accent,
+  :root[data-theme='light'] .bg-brasssoft.text-brass {
+    color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
   }
   /* Small round buttons that sit on the page: a glass bead, no blur. */
   .glass-bead {

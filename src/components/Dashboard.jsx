@@ -583,7 +583,7 @@ function OnboardingChecklist({ steps, t }) {
           <Link
             key={i}
             to={s.to}
-            className={`flex items-center gap-3 py-3 ${s.done ? 'opacity-50' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
+            className={`flex items-center gap-3 py-3 ${s.done ? 'opacity-[var(--done-k)]' : 'hover:bg-surface2 -mx-2 px-2 rounded-[10px]'}`}
           >
             {s.done ? <Check size={18} className="text-chalkdim shrink-0" /> : <Circle size={18} className="text-chalkdim shrink-0" />}
             <div className="min-w-0">
@@ -707,7 +707,7 @@ function MessageBanner({ to, title, preview, count, t }) {
           <span className="num shrink-0 mt-px text-[11px] leading-[18px] font-bold rounded-full bg-accent text-onaccent px-1.5 min-w-[18px] text-center">{count > 99 ? '99+' : count}</span>
         </span>
         {preview && <span className="text-[14px] leading-5 text-chalkdim mt-1 line-clamp-2 break-words">{preview}</span>}
-        <span className="block text-[13px] text-accent font-medium mt-1.5">{t('messages.openReply')}</span>
+        <span className="block text-[13px] accent-link font-medium mt-1.5">{t('messages.openReply')}</span>
       </span>
       <ForwardChevron size={16} className="text-chalkdim shrink-0 self-center" />
     </Link>

@@ -412,7 +412,7 @@ export default function Layout() {
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
                   `press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium transition-colors duration-150 ${
-                    isActive ? 'glass-lens text-chalk' : 'text-muted'
+                    isActive ? 'glass-lens text-chalk' : 'text-tablabel'
                   }`
                 }
               >
@@ -429,7 +429,7 @@ export default function Layout() {
               data-tour="tab-more"
               aria-expanded={open}
               aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium text-muted"
+              className="press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium text-tablabel"
             >
               <span className="relative">
                 <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />
