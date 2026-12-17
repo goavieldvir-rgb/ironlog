@@ -265,7 +265,7 @@ export default function Login({ linkProblem }) {
                     role="tab"
                     aria-selected={mode === m}
                     onClick={() => switchMode(m)}
-                    className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${mode === m ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
+                    className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-base ${mode === m ? 'bg-raised2 text-chalk' : 'text-chalkdim'}`}
                   >
                     {label}
                   </button>

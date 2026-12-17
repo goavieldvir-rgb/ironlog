@@ -253,7 +253,7 @@ export default function RoutineBuilder() {
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
       {tourOpen && <Tour steps={tourSteps} onClose={closeTour} />}
-      <Link to="/routines" onClick={leave} className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-11">
+      <Link to="/routines" data-page-back onClick={leave} className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-11">
         <BackChevron size={15} /> {t('routines.title')}
       </Link>
 

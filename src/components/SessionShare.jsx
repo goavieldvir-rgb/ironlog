@@ -73,7 +73,7 @@ export default function SessionShare() {
   if (summary === false) {
     return (
       <div className="flex flex-col gap-4 max-w-2xl">
-        <Link to={`/history/${session.id}`} className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
+        <Link to={`/history/${session.id}`} data-page-back className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
           <BackChevron size={16} /> {t('share.back')}
         </Link>
         <p className="text-chalkdim">{t('share.nothingToShare')}</p>

@@ -136,7 +136,7 @@ export default function ZoomPane({ src, alt, view, onView, onSwipe, loading, chi
           src={src}
           alt={alt}
           draggable={false}
-          className={`absolute inset-0 w-full h-full object-contain pointer-events-none ${view.smooth ? 'transition-transform duration-200 ease-out' : ''}`}
+          className={`absolute inset-0 w-full h-full object-contain pointer-events-none ${view.smooth ? 'transition-transform duration-base ease-out' : ''}`}
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
         />
       )}

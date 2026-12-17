@@ -36,6 +36,7 @@ import { preloadShareFonts } from '../lib/shareCard.js'
 import { weeklyStreak } from '../lib/streak.js'
 import WorkoutDone from './WorkoutDone.jsx'
 import Tour, { useFirstTour } from './Tour.jsx'
+import { haptics } from '../lib/haptics.js'
 
 function todayISO() {
   return toLocalISODate()
@@ -943,6 +944,7 @@ export default function WorkoutSession() {
       clearDraft(effectiveUid, draftKey)
       clearSavedRest()
       setSaved(true)
+      haptics.success()
       setPendingSync(queued)
       toast(queued ? t('workout.savedOffline') : t('workout.sessionSaved'))
       // Show the recap (with Share) instead of jumping straight to History.
@@ -1051,7 +1053,7 @@ export default function WorkoutSession() {
   }
 
   return (
-    <div className="flex flex-col">
+    <div data-no-compact-title className="flex flex-col">
       <div className="flex flex-col gap-3 max-w-2xl pb-48">
         {reorder.overlay}
         <header className="grid grid-cols-[88px_minmax(0,1fr)_88px] items-center -mx-2">
@@ -1157,7 +1159,7 @@ export default function WorkoutSession() {
         )}
 
         <div className="h-[3px] rounded-full bg-surface2 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={allWorking.length} aria-valuenow={doneCount}>
-          <div className="h-full rounded-full bg-accent transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none" style={{ width: `${progressPct}%` }} />
+          <div className="h-full rounded-full bg-accent transition-[width] duration-slow ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none" style={{ width: `${progressPct}%` }} />
         </div>
 
         {entries.map((entry, i) => (

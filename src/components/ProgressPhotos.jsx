@@ -3,6 +3,7 @@ import { Camera, Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
+import { haptics } from '../lib/haptics.js'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import {
   ANGLES,
@@ -130,6 +131,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
       try {
         const row = await addPhoto(uid, file, date, angle)
         setPhotos((list) => [row, ...list].sort(newestFirst))
+        haptics.tap()
         toast(t('photos.added'))
       } catch (err) {
         console.error(err)

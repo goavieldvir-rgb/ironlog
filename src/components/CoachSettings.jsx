@@ -115,7 +115,7 @@ export default function CoachSettings() {
       {section ? (
         // A sub-page is its own page: one back link and its name once, as the title.
         <div>
-          <Link to="/coach-settings" className="hit eyebrow inline-flex items-center gap-1 mb-1">
+          <Link to="/coach-settings" data-page-back className="hit eyebrow inline-flex items-center gap-1 mb-1">
             <BackChevron size={14} /> {t('coachTabs.backToSettings')}
           </Link>
           <h1 className="text-3xl">{t(SECTION_TITLE[section])}</h1>

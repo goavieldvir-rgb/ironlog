@@ -144,7 +144,7 @@ export default function SessionDetail() {
   if (!session) {
     return (
       <div className="flex flex-col gap-5 max-w-2xl pb-[120px]">
-        <Link to="/history" className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
+        <Link to="/history" data-page-back className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
           <BackChevron size={16} /> {t('sessionDetail.back')}
         </Link>
         <SessionDetailSkeleton />
@@ -173,7 +173,7 @@ export default function SessionDetail() {
 
   return (
     <div className="flex flex-col gap-5 max-w-2xl pb-[120px]">
-      <Link to="/history" className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
+      <Link to="/history" data-page-back className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
         <BackChevron size={16} /> {t('sessionDetail.back')}
       </Link>
 

@@ -185,7 +185,7 @@ export default function Landing() {
 
       {/* Phones: the ask stays one tap away once the first button scrolls off. */}
       <div
-        className={`lg:hidden fixed inset-x-0 bottom-0 z-30 px-4 pt-3 bg-ink/90 backdrop-blur-md border-t border-line transition-[transform,opacity] duration-300 ${showBar ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}`}
+        className={`lg:hidden fixed inset-x-0 bottom-0 z-30 px-4 pt-3 bg-ink/90 backdrop-blur-md border-t border-line transition-[transform,opacity] duration-slow ${showBar ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
         aria-hidden={!showBar}
       >

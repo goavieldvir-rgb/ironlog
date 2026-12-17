@@ -4,6 +4,7 @@ import { useLanguage } from './LanguageContext.jsx'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useDialog } from '../components/Modal.jsx'
 import { useBackToClose } from '../lib/useBackToClose.js'
+import { haptics } from '../lib/haptics.js'
 
 // One place for the two kinds of feedback every screen needs:
 //
@@ -35,6 +36,8 @@ export function FeedbackProvider({ children }) {
   }, [])
 
   function close(result) {
+    // Confirming a delete (or any danger dialog) is a warning-weight buzz.
+    if (result && dialog?.danger) haptics.warning()
     setDialog(null)
     resolverRef.current?.(result)
     resolverRef.current = null
@@ -52,6 +55,7 @@ export function FeedbackProvider({ children }) {
   const toast = useCallback((message, tone = 'success', action) => {
     // Errors stay up longer — they usually need reading, not just noticing.
     const ms = tone === 'error' || action ? 6000 : 2800
+    if (tone === 'error') haptics.error()
     // The same message already showing is not stacked again: its timer restarts.
     const dup = !action && toastsRef.current.find((x) => x.message === message && x.tone === tone && !x.action)
     const id = dup ? dup.id : Math.random().toString(36).slice(2)

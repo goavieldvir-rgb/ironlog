@@ -20,6 +20,7 @@ import {
 } from '../../lib/water.js'
 import { Button, Card } from '../ui.jsx'
 import { N, Sheet, SheetHeader, Stepper } from './parts.jsx'
+import { haptics } from '../../lib/haptics.js'
 
 // Water card for the nutrition diary: the selected day's total against the
 // goal, quick adds, and the seven days up to the selected one. Tapping a day
@@ -83,6 +84,7 @@ export default function Water({ uid, date, today, onPickDate, onToast, focus, on
     try {
       const row = await addWater(uid, date, ml)
       setRows((r) => [...r, row])
+      haptics.tap()
       onToast(t('water.added', { ml }), [row.id], async () => {
         await deleteWater([row.id])
         reload()

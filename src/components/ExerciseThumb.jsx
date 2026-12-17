@@ -199,7 +199,7 @@ export function ClipPlayer({ clip, name, onClose, deepDive = false, onDeepDive }
           minWidth: 'min(240px, 100%)',
           transform: drag ? `translateY(${drag}px)` : undefined,
           opacity: drag ? Math.max(0.4, 1 - drag / 400) : undefined,
-          transition: drag ? 'none' : 'transform 200ms, opacity 200ms',
+          transition: drag ? 'none' : 'transform var(--dur-base), opacity var(--dur-base)',
         }}
         onClick={(e) => e.stopPropagation()}
       >

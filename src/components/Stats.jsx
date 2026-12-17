@@ -441,7 +441,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setCardioMetric(k)}
                     aria-pressed={metric === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${metric === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-base ${metric === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {metricLabel[k]}
                   </button>
@@ -457,7 +457,7 @@ export default function Stats() {
                     type="button"
                     onClick={() => setLiftMetric(k)}
                     aria-pressed={lift === k}
-                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-200 ${lift === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
+                    className={`min-h-[44px] px-4 rounded-full text-sm font-medium transition-colors duration-base ${lift === k ? 'bg-raised2 text-chalk' : 'bg-surface2 text-chalkdim'}`}
                   >
                     {liftLabel[k]}
                   </button>

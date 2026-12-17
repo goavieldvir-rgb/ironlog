@@ -207,7 +207,7 @@ export default function History() {
             role="tab"
             aria-selected={tab === o.id}
             onClick={() => setTab(o.id)}
-            className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-200 ${
+            className={`min-h-[44px] rounded-[9px] text-sm font-medium transition-colors duration-base ${
               tab === o.id ? 'bg-raised2 text-chalk' : 'bg-transparent text-chalkdim'
             }`}
           >

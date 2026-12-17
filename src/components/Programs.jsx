@@ -114,7 +114,7 @@ export default function Programs() {
     <div className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
-          <Link to="/coach-settings" className="hit eyebrow inline-flex items-center gap-1 mb-2">
+          <Link to="/coach-settings" data-page-back className="hit eyebrow inline-flex items-center gap-1 mb-2">
             <BackChevron size={14} /> {t('coachSettings.title')}
           </Link>
           <h1 className="text-3xl">{t('programs.title')}</h1>

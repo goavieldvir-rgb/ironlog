@@ -32,7 +32,7 @@ export default function RoutineView() {
   if (!loading && !routine) return <p className="text-chalkdim">{t('routines.notFound')}</p>
 
   const back = (
-    <Link to="/routines" className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
+    <Link to="/routines" data-page-back className="text-chalkdim text-sm inline-flex items-center gap-1 hover:text-chalk w-fit min-h-[44px] -mb-3">
       <BackChevron size={16} /> {t('routines.title')}
     </Link>
   )

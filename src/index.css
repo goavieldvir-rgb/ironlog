@@ -93,6 +93,13 @@
     --accent-text-d: 255 91 58;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    /* The three motion speeds. UI transitions use one of these (Tailwind:
+       duration-fast / duration-base / duration-slow). Deliberate long
+       animations (celebrations, the opening, charts, the 500 ms sheet rise,
+       skeletons) keep their own times. */
+    --dur-fast: 150ms;
+    --dur-base: 220ms;
+    --dur-slow: 320ms;
     /* The phone's text-size setting as a number (1 = default), kept between
        1 and 1.2 (never smaller than normal: small labels and tap areas
        must not shrink; not above 1.2 because the whole layout grows with
@@ -222,7 +229,7 @@
      Kept small and fast: noticeable while your thumb is down, invisible
      otherwise. */
   .press {
-    transition: transform 160ms var(--ease-out);
+    transition: transform var(--dur-fast) var(--ease-out);
   }
   .press:active {
     transform: scale(0.97);
@@ -260,7 +267,7 @@
     }
   }
   .pr-pop {
-    animation: prpop 320ms cubic-bezier(0.25, 1, 0.5, 1);
+    animation: prpop var(--dur-slow) cubic-bezier(0.25, 1, 0.5, 1);
   }
   /* The round "back to <exercise>" button rises into place; the card it jumps
      to glows once after the scroll lands. */
@@ -271,7 +278,7 @@
     }
   }
   .jump-pill {
-    animation: pilldrop 260ms cubic-bezier(0.23, 1, 0.32, 1);
+    animation: pilldrop var(--dur-base) cubic-bezier(0.23, 1, 0.32, 1);
   }
   @keyframes jumpglow {
     0%,
@@ -305,11 +312,11 @@
   }
   /* A card sinks slightly while the finger rests on it. */
   .reorder-press {
-    transition: transform 160ms ease-out;
+    transition: transform var(--dur-fast) ease-out;
   }
   .reorder-press.reorder-arming {
     transform: scale(0.965);
-    transition: transform 300ms cubic-bezier(0.2, 0, 0.2, 1);
+    transition: transform var(--dur-slow) cubic-bezier(0.2, 0, 0.2, 1);
   }
   @keyframes reorderfade {
     from {
@@ -317,12 +324,12 @@
     }
   }
   .reorder-overlay {
-    animation: reorderfade 150ms ease-out;
+    animation: reorderfade var(--dur-fast) ease-out;
   }
   /* Rows step aside with a small overshoot, so a swap lands instead of
      just changing places. The held row follows the finger with no delay. */
   .reorder-row {
-    transition: transform 240ms cubic-bezier(0.3, 1.45, 0.5, 1);
+    transition: transform var(--dur-base) cubic-bezier(0.3, 1.45, 0.5, 1);
     will-change: transform;
   }
   .reorder-row.reorder-follow {
@@ -330,8 +337,8 @@
   }
   .reorder-card {
     transition:
-      transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
-      box-shadow 240ms ease-out;
+      transform var(--dur-base) cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow var(--dur-base) ease-out;
   }
   @keyframes reorderin {
     from {
@@ -340,7 +347,7 @@
     }
   }
   .reorder-in {
-    animation: reorderin 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    animation: reorderin var(--dur-base) cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
   /* Picked up: it jumps toward you, tilts a touch and casts a shadow. */
   @keyframes reorderlift {
@@ -360,7 +367,7 @@
     box-shadow:
       0 18px 40px -8px rgb(0 0 0 / calc(0.55 * var(--shadow-k))),
       0 4px 12px rgb(0 0 0 / calc(0.3 * var(--shadow-k)));
-    animation: reorderlift 260ms cubic-bezier(0.23, 1, 0.32, 1);
+    animation: reorderlift var(--dur-base) cubic-bezier(0.23, 1, 0.32, 1);
   }
   /* Put down: flat again, shadow gone, as it slides into its slot. */
   .reorder-landing {
@@ -629,7 +636,40 @@
       opacity: 0;
     }
   }
+  /* Page change: a short fade (opacity only, see Layout.jsx). */
+  @keyframes pagein {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .page-in {
+    animation: pagein var(--dur-fast) var(--ease-out);
+  }
+  /* The compact title bar (CompactTitle.jsx): the page colour, a little see
+     through, over a blur. Solid where the blur isn't available or the person
+     asked for less transparency. */
+  .compact-bar {
+    background-color: rgb(var(--c-ink) / 0.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .compact-bar {
+      background-color: rgb(var(--c-ink));
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .compact-bar {
+      background-color: rgb(var(--c-ink));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
+    .page-in,
     .skeleton,
     .skeleton-in,
     .press,

@@ -1,4 +1,5 @@
 import ExerciseThumb from './ExerciseThumb.jsx'
+import { vibrate } from '../lib/haptics.js'
 import ExerciseVideo from './ExerciseVideo.jsx'
 import { exerciseClipFor } from '../lib/exerciseClips.js'
 import React, { useEffect, useRef, useState } from 'react'
@@ -55,7 +56,7 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
     onChange(String(next))
     // Android and most desktop browsers can buzz; iOS Safari can't, which
     // is why the press animation carries the feel on iPhone.
-    if (navigator.vibrate) navigator.vibrate(8)
+    vibrate(8)
   }
 
   // Press and hold to run the number up, instead of tapping twenty times
@@ -337,7 +338,7 @@ export default function SessionEntryCard({
     }
     if (!celebrated.current) {
       celebrated.current = true
-      if (navigator.vibrate) navigator.vibrate([90, 60, 140])
+      vibrate([90, 60, 140])
     }
   }, [bestThisSession])
 
@@ -350,7 +351,7 @@ export default function SessionEntryCard({
 
   function flashFilled(idxs) {
     setJustFilled(idxs)
-    if (navigator.vibrate) navigator.vibrate(12)
+    vibrate(12)
     setTimeout(() => setJustFilled((cur) => (cur === idxs ? [] : cur)), 700)
   }
 
@@ -451,7 +452,7 @@ export default function SessionEntryCard({
     } else {
       setHold({ idx: j, start: Date.now() })
     }
-    if (navigator.vibrate) navigator.vibrate(10)
+    vibrate(10)
   }
 
   function toggleDone(j) {
@@ -490,7 +491,7 @@ export default function SessionEntryCard({
       return
     }
     onUpdateSet(j, patch)
-    if (navigator.vibrate) navigator.vibrate(10)
+    vibrate(10)
     onSetDone?.(j)
   }
 
@@ -546,7 +547,7 @@ export default function SessionEntryCard({
         disabled={!!s.done}
         onClick={() => copyPrevious(j, data)}
         aria-label={`${t('sessionCard.copyPrevious')} ${text}`}
-        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-150"
+        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-fast"
       >
         {/* At a larger text size the numbers wrap between words ("225.5" / "× 10", "30 min" / "· 6") instead of being cut off. */}
         <bdi dir="ltr">{text.replace(/ ([×·]) /g, ' $1\u00A0').replace(/^(\d+(?:\.\d+)?) (?![×·])/, '$1\u00A0')}</bdi>
@@ -564,11 +565,11 @@ export default function SessionEntryCard({
         onClick={() => toggleDone(j)}
         aria-pressed={done}
         aria-label={doneLabel}
-        className={`press justify-self-center w-11 h-11 rounded-[11px] border-[1.5px] flex items-center justify-center transition-[background-color,border-color] duration-150 ${
+        className={`press justify-self-center w-11 h-11 rounded-[11px] border-[1.5px] flex items-center justify-center transition-[background-color,border-color] duration-fast ${
           done ? 'bg-accent border-transparent' : 'border-mutedbar'
         }`}
       >
-        <Check size={18} strokeWidth={2.6} className={`text-onaccent transition-[opacity,transform] duration-150 ${done ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`} />
+        <Check size={18} strokeWidth={2.6} className={`text-onaccent transition-[opacity,transform] duration-fast ${done ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`} />
       </button>
     )
   }
