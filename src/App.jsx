@@ -4,24 +4,11 @@ import { useAuth } from './context/AuthContext.jsx'
 import { useLanguage } from './context/LanguageContext.jsx'
 import { useAdmin } from './context/AdminContext.jsx'
 import { supabase, openedFromAuthLink, authLinkKind, authLinkExpired } from './supabase.js'
-import Login from './components/Login.jsx'
 import Layout from './components/Layout.jsx'
 import Dashboard from './components/Dashboard.jsx'
-import RoutineList from './components/RoutineList.jsx'
-import RoutineBuilder from './components/RoutineBuilder.jsx'
 import RoutineView from './components/RoutineView.jsx'
-import ExerciseLibrary from './components/ExerciseLibrary.jsx'
-import WorkoutSession from './components/WorkoutSession.jsx'
-import History from './components/History.jsx'
-import SessionDetail from './components/SessionDetail.jsx'
-import SessionShare from './components/SessionShare.jsx'
-import EditSession from './components/EditSession.jsx'
-import ResetPassword from './components/ResetPassword.jsx'
 import ConsentGate from './components/ConsentGate.jsx'
 import Privacy from './components/Privacy.jsx'
-import DeleteAccountInfo from './components/DeleteAccountInfo.jsx'
-import Reports from './components/Reports.jsx'
-import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
 import { LoadError } from './components/ui.jsx'
 import { skipSting } from './lib/splash.js'
@@ -35,6 +22,23 @@ import { pageToResume, markResumed, rememberPage, forgetPage } from './lib/lastP
 // boundary then explains it instead of showing a generic crash.
 const lazyRetry = (load) =>
   lazy(() => load().catch(() => new Promise((r) => setTimeout(r, 800)).then(load)))
+// Home (Dashboard) and the app frame stay in the first download. The rest of
+// the trainee screens, sign-in, two-step and the small public pages load when
+// first opened (Landing and the coach screens below already did).
+const Login = lazyRetry(() => import('./components/Login.jsx'))
+const ResetPassword = lazyRetry(() => import('./components/ResetPassword.jsx'))
+const DeleteAccountInfo = lazyRetry(() => import('./components/DeleteAccountInfo.jsx'))
+const TwoStepChallenge = lazyRetry(() => import('./components/TwoStep.jsx').then((m) => ({ default: m.TwoStepChallenge })))
+const TwoStepRequired = lazyRetry(() => import('./components/TwoStep.jsx').then((m) => ({ default: m.TwoStepRequired })))
+const RoutineList = lazyRetry(() => import('./components/RoutineList.jsx'))
+const RoutineBuilder = lazyRetry(() => import('./components/RoutineBuilder.jsx'))
+const ExerciseLibrary = lazyRetry(() => import('./components/ExerciseLibrary.jsx'))
+const WorkoutSession = lazyRetry(() => import('./components/WorkoutSession.jsx'))
+const History = lazyRetry(() => import('./components/History.jsx'))
+const SessionDetail = lazyRetry(() => import('./components/SessionDetail.jsx'))
+const SessionShare = lazyRetry(() => import('./components/SessionShare.jsx'))
+const EditSession = lazyRetry(() => import('./components/EditSession.jsx'))
+const Reports = lazyRetry(() => import('./components/Reports.jsx'))
 const Nutrition = lazyRetry(() => import('./components/Nutrition.jsx'))
 const People = lazyRetry(() => import('./components/People.jsx'))
 const PersonDetail = lazyRetry(() => import('./components/PersonDetail.jsx'))
@@ -133,7 +137,7 @@ export default function App() {
   // The privacy notice has to be readable before anyone signs in.
   if (!user && location.pathname === '/privacy') return <Privacy standalone />
   // The "how to delete your account" page is public too: app stores link to it.
-  if (location.pathname === '/delete-account') return <DeleteAccountInfo />
+  if (location.pathname === '/delete-account') return <Suspense fallback={<ScreenLoader />}><DeleteAccountInfo /></Suspense>
 
   if (!user && showLanding(location.pathname, linkProblem))
     return (
@@ -142,11 +146,21 @@ export default function App() {
       </Suspense>
     )
 
-  if (!user) return <Login linkProblem={linkProblem} />
+  if (!user)
+    return (
+      <Suspense fallback={<ScreenLoader />}>
+        <Login linkProblem={linkProblem} />
+      </Suspense>
+    )
 
   // A password alone (or a reset link) is not enough for an account with
   // two-step verification on. The database enforces this too.
-  if (needsCode) return <TwoStepChallenge />
+  if (needsCode)
+    return (
+      <Suspense fallback={<ScreenLoader />}>
+        <TwoStepChallenge />
+      </Suspense>
+    )
 
   if (loadingProfile && !profile) return <ScreenLoader />
 
@@ -181,7 +195,12 @@ export default function App() {
 
   // The coach account sees every trainee's data, so it can't be used
   // without two-step verification.
-  if (isAdmin && !hasTwoStep) return <TwoStepRequired />
+  if (isAdmin && !hasTwoStep)
+    return (
+      <Suspense fallback={<ScreenLoader />}>
+        <TwoStepRequired />
+      </Suspense>
+    )
 
   // Setting a new password has to stay reachable — someone arriving from a
   // reset link shouldn't be asked to accept terms before they can even get
