@@ -100,7 +100,7 @@ export default function You() {
         <div className="min-w-0">
           <p className="text-lg font-semibold leading-tight truncate">{name}</p>
           {/* Both roles: the email, then (for a trainee) whose app this is. Skipped when the name is the email already. */}
-          {user?.email && user.email !== name && <p className="text-sm text-chalkdim truncate"><bdi>{user.email}</bdi></p>}
+          {user?.email && user.email !== name && <p dir="ltr" className="text-sm text-chalkdim truncate text-start rtl:text-right">{user.email}</p>}
           {!isAdmin && brand?.name && (
             <p className="text-sm text-chalkdim truncate">{t('brand.coachedByLabel')} <bdi>{brand.name}</bdi></p>
           )}
