@@ -220,6 +220,22 @@ export default function SessionEntryCard({
   const [justFilled, setJustFilled] = useState([])
   // Set whose weight box has the cursor: it gets the +/- chips and plate line.
   const [focusSet, setFocusSet] = useState(null)
+  // The chip row stays until the tap that blurred the box has finished (the
+  // blur comes on pointer down); hiding it at once moved everything below up
+  // and the tap landed on nothing. With no pointer (Tab, Done) it goes after a moment.
+  function releaseStrip(j) {
+    const hide = () => setFocusSet((cur) => (cur === j ? null : cur))
+    let timer
+    const onUp = () => {
+      clearTimeout(timer)
+      timer = setTimeout(hide, 300)
+    }
+    document.addEventListener('pointerup', onUp, { once: true, capture: true })
+    timer = setTimeout(() => {
+      document.removeEventListener('pointerup', onUp, true)
+      hide()
+    }, 1500)
+  }
   // Running hold stopwatch for a timed set: { idx, start } in wall-clock ms,
   // so it keeps counting through re-renders and a backgrounded tab.
   const [hold, setHold] = useState(null)
@@ -602,7 +618,9 @@ export default function SessionEntryCard({
     ? showRir
       ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_44px]'
       : 'grid-cols-[28px_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_44px]'
-    : isCardio || showRir
+    : isCardio
+    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_minmax(0,1.1fr)_44px]'
+    : showRir
     ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_44px]'
     : 'grid-cols-[28px_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_44px]'
   const rowBase = `grid gap-1.5 items-center min-h-[52px] ${cols}`
@@ -880,7 +898,7 @@ export default function SessionEntryCard({
                 ) : null
               }
               onFocusCell={key === 'weight' ? () => setFocusSet(j) : undefined}
-              onBlurCell={key === 'weight' ? () => setFocusSet((cur) => (cur === j ? null : cur)) : undefined}
+              onBlurCell={key === 'weight' ? () => releaseStrip(j) : undefined}
               step={opts.step ?? stepFor(key)}
               min={opts.min ?? rangeFor(entry, key)?.[0]}
               max={opts.max ?? rangeFor(entry, key)?.[1]}
