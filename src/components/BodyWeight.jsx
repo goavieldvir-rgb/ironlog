@@ -13,6 +13,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
+import { haptics } from '../lib/haptics.js'
 import {
   useCollection,
   addBodyWeightEntry,
@@ -151,6 +152,7 @@ export default function BodyWeight() {
       } else {
         await addBodyWeightEntry(effectiveUid, form)
       }
+      haptics.tap()
       refresh()
       setForm(emptyForm(form.unit))
       setEditingId(null)

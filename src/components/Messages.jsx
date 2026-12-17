@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { dateLocale } from '../lib/dates.js'
 import { fetchThread, sendMessage, markThreadRead, clearUnread, refreshUnread, useMessagesState, reportMessage, fetchBlocked, setBlocked, MESSAGE_MAX } from '../lib/messages.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
+import { haptics } from '../lib/haptics.js'
 import { LoadError } from './ui.jsx'
 import { PageLoader } from './Loading.jsx'
 import { pushStatus } from '../lib/push.js'
@@ -149,6 +150,7 @@ export function MessageThread({ traineeId, viewerId, side, listClass = 'max-h-[2
     if (!body || body.length > MESSAGE_MAX) return
     const tmp = { id: `tmp-${++seq.current}`, body, created_at: new Date().toISOString(), sender_id: viewerId }
     stick.current = true
+    haptics.tap()
     setPending((p) => [...p, tmp])
     setText('')
     deliver(tmp)
