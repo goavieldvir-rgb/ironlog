@@ -5,7 +5,7 @@ import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, updateSession, cleanEntries, findChangedOutOfRange } from '../lib/db.js'
+import { useCollection, useSession, updateSession, cleanEntries, findChangedOutOfRange } from '../lib/db.js'
 import { Button, Card, CategoryTag, Field, LoadError } from './ui.jsx'
 import SessionEntryCard from './SessionEntryCard.jsx'
 import { exerciseMap, entryName } from '../lib/names.js'
@@ -22,8 +22,7 @@ export default function EditSession() {
   const { toast } = useFeedback()
   const { id } = useParams()
   const navigate = useNavigate()
-  const [sessions, loading, refresh, loadError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { fresh: true })
-  const session = sessions.find((s) => s.id === id)
+  const [session, loading, refresh, loadError] = useSession(effectiveUid, id)
   const [exercises] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const exById = exerciseMap(exercises)
 

@@ -7,7 +7,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { fmtDate, toLocalISODate, weekStartOf } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
+import { useCollection, SESSION_LIGHT_COLUMNS, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
 import { listDrafts, clearDraft, loggedExerciseCount, DRAFTS_CHANGED } from '../lib/draft.js'
@@ -71,7 +71,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [exercises, exercisesLoading, refreshExercises, exercisesError] = useCollection(effectiveUid, 'exercises', 'name', 'asc')
   const [routines, routinesLoading, refreshRoutines, routinesError] = useCollection(effectiveUid, 'routines', 'created_at', 'desc')
-  const [sessions, sessionsLoading, refreshSessions, sessionsError] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  const [sessions, sessionsLoading, refreshSessions, sessionsError] = useCollection(effectiveUid, 'sessions', 'date', 'desc', { columns: SESSION_LIGHT_COLUMNS })
   const [schedule, scheduleLoading, refreshSchedule, scheduleError] = useCollection(effectiveUid, 'weekly_schedule', 'day_of_week', 'asc')
   const [weights, weightsLoading, refreshWeights, weightsError] = useCollection(effectiveUid, 'body_weight_logs', 'date', 'desc')
   // Hides the quick weight card right after saving, before the list refetches.
