@@ -172,3 +172,14 @@ export function dropExpiredDrafts() {
   }
   dropExpiredRoutineDrafts()
 }
+
+// How many exercises in a saved draft have at least one set ticked or filled
+// in. Cardio starts with its duration and intensity pre-filled, so only a tick
+// or a typed distance counts there. Planned-but-untouched exercises don't.
+export function loggedExerciseCount(draft) {
+  return (draft?.entries || []).filter((e) =>
+    (e.sets || []).some((s) =>
+      s.done || (e.category === 'cardio' ? s.distance !== '' && s.distance != null : [s.weight, s.reps].some((v) => v !== '' && v != null)),
+    ),
+  ).length
+}

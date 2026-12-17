@@ -10,7 +10,7 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
 import { weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
-import { listDrafts, clearDraft, DRAFTS_CHANGED } from '../lib/draft.js'
+import { listDrafts, clearDraft, loggedExerciseCount, DRAFTS_CHANGED } from '../lib/draft.js'
 import { Button, Card, LoadError } from './ui.jsx'
 import { ForwardChevron } from './DirectionalIcon.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
@@ -345,7 +345,7 @@ export default function Dashboard() {
             </div>
             <p className="text-[20px] font-semibold leading-tight">{isFreestyleSession(draft) ? t('workout.freestyleSession') : draft.routineName}</p>
             <p className="text-chalkdim text-[13px] mt-1">
-              {timeAgo(draft.savedAt, t)} · {t('dashboard.exerciseLoggedSoFar')(draft.entries?.length || 0)}
+              {timeAgo(draft.savedAt, t)} · {t('dashboard.exerciseLoggedSoFar')(loggedExerciseCount(draft))}
             </p>
           </div>
           <div className="flex items-center gap-2">
