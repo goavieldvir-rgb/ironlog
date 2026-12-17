@@ -3965,8 +3965,8 @@ RIR הוא "חזרות בשמורה": כמה חזרות נוספות יכולת�
       removedNoMessages: 'הוא הוסר מהאפליקציה, ולכן לא יכול לקרוא הודעות או לענות. שחזרו אותו כדי לשלוח לו הודעות שוב.',
       coachRemoved: '{name} כבר לא מאמן.',
       invitedByOther: 'מאמן אחר כבר הזמין את המייל הזה ב-30 הימים האחרונים. אחרי שההזמנה שלו תפוג, תוכלו להזמין אותו.',
-      // The address is isolated (U+2066 ... U+2069) so the full stop after it stays at the end of the sentence.
-      badEmail: 'הזינו כתובת מייל תקינה, למשל \u2066name@example.com\u2069.',
+      // No full stop after the example address: at the end of a Hebrew sentence it is drawn on the far side of the address and reads as ".name@example.com".
+      badEmail: 'הזינו כתובת מייל תקינה, למשל name@example.com',
       inviteFailed: 'לא הצלחנו לרשום את ההזמנה, ולכן שום דבר לא הועתק. בדקו את החיבור ונסו שוב.',
       returnButton: 'החזרה אל {owner}',
       returnTitle: 'להחזיר את {name} אל {owner}?',
