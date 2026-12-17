@@ -5,11 +5,10 @@ import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, updateSession, cleanEntries } from '../lib/db.js'
+import { useCollection, updateSession, cleanEntries, findChangedOutOfRange } from '../lib/db.js'
 import { Button, Card, CategoryTag, Field, LoadError } from './ui.jsx'
 import SessionEntryCard from './SessionEntryCard.jsx'
 import { exerciseMap, entryName } from '../lib/names.js'
-import { findOutOfRange } from '../lib/setLimits.js'
 import { isWarmup, workingSets } from '../lib/warmup.js'
 import { useGyms, sessionGymId, gymLabel } from '../lib/gyms.js'
 
@@ -101,7 +100,7 @@ export default function EditSession() {
       // A number outside the limits is something the person can fix: say
       // which exercise and set, and bring it into view, instead of a
       // "check your connection" message.
-      const bad = err?.code === 'SET_RANGE' ? findOutOfRange(entries) : null
+      const bad = err?.code === 'SET_RANGE' ? findChangedOutOfRange(entries, session.entries) : null
       if (bad) {
         const sets = entries[bad.entryIndex].sets
         const n = isWarmup(sets[bad.setIndex]) ? t('sessionCard.warmupShort') : workingSets(sets.slice(0, bad.setIndex)).length + 1
@@ -180,7 +179,9 @@ export default function EditSession() {
             {t('editSession.saveHint')}
           </p>
         )}
-        <Button onClick={handleSave} disabled={saving || saved || !canSave} variant={saved ? 'subtle' : 'primary'}>
+        {/* Pressing Save must not take focus from a weight box: the chip row
+            under it would close, the page would move up and the tap would miss. */}
+        <Button onClick={handleSave} onMouseDown={(e) => e.preventDefault()} disabled={saving || saved || !canSave} variant={saved ? 'subtle' : 'primary'}>
           {saved ? (
             <>
               <Check size={16} /> {t('workout.saved')}

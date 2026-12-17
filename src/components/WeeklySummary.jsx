@@ -9,7 +9,7 @@ import { useCollection } from '../lib/db.js'
 import { useMeasurementSetup, measurementLabel, typeFor } from '../lib/measurements.js'
 import { sessionTitle, entryName, exerciseMap } from '../lib/names.js'
 import { toLocalISODate, fmtDate, dateLocale, weekStartDate } from '../lib/dates.js'
-import { Button, Card, CategoryTag, EmptyState, Field } from './ui.jsx'
+import { Button, Card, CategoryTag, EmptyState, Field, LoadError } from './ui.jsx'
 import { InfoTip } from './InfoTip.jsx'
 import { isWarmup, workingSets } from '../lib/warmup.js'
 import { formatSeconds, applyCurrentTimed } from '../lib/timed.js'
@@ -523,7 +523,10 @@ export default function WeeklySummary() {
   const { t, lang } = useLanguage()
   const { toast } = useFeedback()
   const MODES = getModes(t)
-  const [rawSessions, loading] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  const [rawSessions, sessionsLoading, refreshSessions, sessionsError] = useCollection(effectiveUid, 'sessions', 'date', 'desc')
+  // Sessions that failed to load are not "nothing logged": say so, with a retry.
+  const sessionsFailed = !!sessionsError && rawSessions.length === 0
+  const loading = sessionsLoading || sessionsFailed
   const [bodyWeightAll] = useCollection(effectiveUid, 'body_weight_logs', 'date', 'desc')
   const [waistAll] = useCollection(effectiveUid, 'waist_logs', 'date', 'desc')
   const [otherMeasuresAll] = useCollection(effectiveUid, 'body_measurements', 'date', 'desc')
@@ -730,7 +733,9 @@ export default function WeeklySummary() {
         </div>
       )}
 
-      {!loading && periodSessions.length === 0 ? (
+      {sessionsFailed && !sessionsLoading ? (
+        <LoadError onRetry={refreshSessions} />
+      ) : !loading && periodSessions.length === 0 ? (
         <EmptyState
           title={t('summary.emptyTitle')}
           body={t('summary.emptyBody')}

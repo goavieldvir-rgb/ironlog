@@ -12,7 +12,7 @@ import { useAdmin } from '../context/AdminContext.jsx'
 
 const MISSING_KEY = 'ironlog:messages-missing'
 export const MESSAGE_MAX = 2000
-const THREAD_LIMIT = 200
+export const THREAD_LIMIT = 200
 
 let missing = false
 try {
@@ -56,24 +56,24 @@ function check({ data, error }, fallback) {
 
 export const messagesMissing = () => missing
 
-// Oldest first, newest 200.
-export async function fetchThread(traineeId) {
-  const rows = check(
-    await supabase
-      .from('coach_messages')
-      .select('id, trainee_id, sender_id, body, created_at, read_at')
-      .eq('trainee_id', traineeId)
-      .order('created_at', { ascending: false })
-      .limit(THREAD_LIMIT),
-    [],
-  )
+// Oldest first, newest 200; with `before` (a created_at), the 200 just before it.
+export async function fetchThread(traineeId, before) {
+  let q = supabase
+    .from('coach_messages')
+    .select('id, trainee_id, sender_id, body, created_at, read_at')
+    .eq('trainee_id', traineeId)
+  if (before) q = q.lt('created_at', before)
+  const rows = check(await q.order('created_at', { ascending: false }).limit(THREAD_LIMIT), [])
   return (rows || []).slice().reverse()
 }
 
 // Returns the saved row, or null when the server sent nothing back.
-export async function sendMessage({ traineeId, senderId, body }) {
+// `id` is made once per message on the device, so a send retried after a
+// lost answer cannot make a second row: the server refuses the repeat id
+// (error code 23505) and the first one is the message.
+export async function sendMessage({ id, traineeId, senderId, body }) {
   const rows = check(
-    await supabase.from('coach_messages').insert({ trainee_id: traineeId, sender_id: senderId, body }).select('id, trainee_id, sender_id, body, created_at, read_at'),
+    await supabase.from('coach_messages').insert({ ...(id ? { id } : {}), trainee_id: traineeId, sender_id: senderId, body }).select('id, trainee_id, sender_id, body, created_at, read_at'),
     null,
   )
   return rows?.[0] || null
