@@ -431,7 +431,15 @@ export default function WorkoutSession() {
     preloadShareFonts()
   }, [])
 
+  // The draft is built only once routines AND exercises have answered, so the
+  // defaults (last weights, bodyweight, rest) never depend on which came first.
+  const [dataSettled, setDataSettled] = useState(false)
   useEffect(() => {
+    if (!routinesLoading && !exercisesLoading) setDataSettled(true)
+  }, [routinesLoading, exercisesLoading])
+
+  useEffect(() => {
+    if (!dataSettled) return
     if (isFreestyle) {
       const draft = loadDraft(effectiveUid, draftKey)
       if (draft && draft.routineId === null) {
@@ -468,7 +476,7 @@ export default function WorkoutSession() {
       setReady(true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routine?.id, exercises.length, isFreestyle, effectiveUid])
+  }, [routine?.id, exercises.length, isFreestyle, effectiveUid, dataSettled])
 
   const category = isFreestyle ? 'strength' : routine?.category || 'strength'
 
@@ -616,7 +624,9 @@ export default function WorkoutSession() {
   // Duration only means something for a workout logged live today — not
   // one being backfilled for a past date, and not a draft abandoned
   // overnight and finished the next morning (hence the 5-hour cap).
-  const isLive = startedAt && date === todayISO()
+  // "Live" is decided from when it started, not from today's date, so a
+  // workout that runs past midnight keeps its clock and its duration.
+  const isLive = startedAt && date === toLocalISODate(new Date(startedAt)) && now - startedAt <= 300 * 60000
   const elapsedMin = isLive ? Math.max(0, Math.round((now - startedAt) / 60000)) : null
   function finalDuration() {
     if (!isLive) return null
@@ -845,9 +855,17 @@ export default function WorkoutSession() {
   }
 
   async function clearLastNote(exerciseId) {
+    const ok = await confirm({
+      title: t('sessionCard.clearNoteTitle'),
+      body: t('sessionCard.clearNoteBody'),
+      confirmLabel: t('common.remove'),
+      danger: true,
+    })
+    if (!ok) return
     try {
       await clearExerciseNote(effectiveUid, exerciseId)
       refreshExercises()
+      toast(t('sessionCard.noteCleared'), 'success')
     } catch (err) {
       console.error(err)
       toast(t('sessionCard.clearNoteFailed'), 'error')
