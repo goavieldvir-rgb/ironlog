@@ -365,6 +365,32 @@ export function assertSetsInRange(entries) {
   }
 }
 
+// Same check for an edit of a saved workout: a set that is exactly as it was
+// saved is not checked again (an old workout may hold a number from before
+// the limits existed and must still be re-savable after editing something
+// else); a set that was added or changed here is checked as usual.
+// Returns where the first bad one is (see findOutOfRange), or null.
+const SET_KEYS = ['weight', 'reps', 'rir', 'duration', 'intensity', 'distance']
+const setSig = (s) => SET_KEYS.map((k) => (s?.[k] === '' || s?.[k] == null ? '' : String(s[k]))).join('|')
+export function findChangedOutOfRange(entries, original) {
+  const used = new Set()
+  const changed = (entries || []).map((entry, i) => {
+    const orig = (original || [])[i]?.exerciseId === entry.exerciseId ? original[i] : (original || []).find((o, j) => !used.has(j) && o.exerciseId === entry.exerciseId)
+    const pool = (orig?.sets || []).map(setSig)
+    if (orig) used.add((original || []).indexOf(orig))
+    return {
+      ...entry,
+      sets: (entry.sets || []).map((s) => {
+        const at = pool.indexOf(setSig(s))
+        if (at === -1) return s
+        pool.splice(at, 1)
+        return {} // exactly as saved: nothing to check
+      }),
+    }
+  })
+  return findOutOfRange(changed)
+}
+
 // Strips sets that were planned but never filled in (e.g. a routine that
 // targets 3 sets when only 2 were done), and exercises left with no
 // completed sets at all. Without this, blank sets were stored permanently —
@@ -499,10 +525,54 @@ export async function deleteSession(uid, id) {
   forgetCollection('sessions')
   // Note which exercises this session touched BEFORE it's gone, so their
   // "previously logged" hint can be recalculated afterwards.
-  const { data: existing } = await supabase.from('sessions').select('entries').eq('id', id).eq('user_id', uid).single()
+  // If this read fails nothing has been deleted yet, so failing here is true.
+  const { data: existing, error: readError } = await supabase.from('sessions').select('entries').eq('id', id).eq('user_id', uid).maybeSingle()
+  if (readError) throw readError
   const { error } = await supabase.from('sessions').delete().eq('id', id).eq('user_id', uid)
   if (error) throw error
-  await recomputeLastKnown(uid, (existing?.entries || []).map((e) => e.exerciseId))
+  // The workout is gone: from here on the delete succeeded, whatever happens
+  // to the hint (see refreshLastKnown).
+  await refreshLastKnown(uid, (existing?.entries || []).map((e) => e.exerciseId))
+}
+
+// The "last time" hint is a follow-up to a save or delete that already
+// worked, so it never makes that save or delete report a failure. It is
+// retried once; if it still fails the exercises are remembered on this device
+// and repaired by the next edit or delete (and the hint is never worse than
+// the stale value it was).
+const PENDING_HINTS_KEY = 'omes:hintRepair'
+function pendingHints(uid) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PENDING_HINTS_KEY) || '{}')
+    return Array.isArray(all[uid]) ? all[uid] : []
+  } catch {
+    return []
+  }
+}
+function setPendingHints(uid, ids) {
+  try {
+    const all = JSON.parse(localStorage.getItem(PENDING_HINTS_KEY) || '{}')
+    if (ids.length) all[uid] = ids
+    else delete all[uid]
+    localStorage.setItem(PENDING_HINTS_KEY, JSON.stringify(all))
+  } catch {
+    // storage unavailable: the hint just stays as it was
+  }
+}
+async function refreshLastKnown(uid, exerciseIds) {
+  const ids = [...new Set([...(exerciseIds || []), ...pendingHints(uid)].filter(Boolean))]
+  if (!ids.length) return
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await recomputeLastKnown(uid, ids)
+      setPendingHints(uid, [])
+      return
+    } catch (err) {
+      console.error(err)
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 400))
+    }
+  }
+  setPendingHints(uid, ids)
 }
 
 // Rebuilds the cached "last time you did this" values on an exercise from
@@ -528,6 +598,7 @@ export async function recomputeLastKnown(uid, exerciseIds) {
   )
   if (error) throw error
 
+  let failure = null
   for (const exerciseId of ids) {
     let found = null
     for (const s of sessions || []) {
@@ -542,18 +613,19 @@ export async function recomputeLastKnown(uid, exerciseIds) {
     // No sessions left for this exercise — clear the hint rather than
     // leaving a number from a workout that no longer exists.
     if (!found) {
-      await supabase
+      const { error: clearError } = await supabase
         .from('exercises')
         .update({ last_weight: null, last_reps: null, last_distance: null, last_date: null, last_sets: null })
         .eq('id', exerciseId)
         .eq('user_id', uid)
+      if (clearError) failure = clearError
       continue
     }
 
     const { session, entry, completed } = found
     const last = completed[completed.length - 1]
     const isCardio = entry.category === 'cardio'
-    await supabase
+    const { error: hintError } = await supabase
       .from('exercises')
       .update({
         last_weight: isCardio ? Number(last.duration) || 0 : Number(last.weight) || 0,
@@ -576,7 +648,10 @@ export async function recomputeLastKnown(uid, exerciseIds) {
       })
       .eq('id', exerciseId)
       .eq('user_id', uid)
+    if (hintError) failure = hintError
   }
+  // After trying every exercise, so one refusal doesn't leave the rest stale.
+  if (failure) throw failure
 }
 
 // Trainer feedback on a specific session — kept separate from the
@@ -617,15 +692,22 @@ export async function updateSession(uid, id, patch) {
   const row = {}
   if (patch.date !== undefined) row.date = patch.date
   if (patch.notes !== undefined) row.notes = patch.notes
-  if (patch.entries !== undefined) {
-    assertSetsInRange(patch.entries)
-    row.entries = cleanEntries(patch.entries)
-  }
   if (patch.gymId !== undefined) row.gym_id = patch.gymId || null
 
   // Exercises in the session before the edit, so one removed by the edit
-  // still gets its hint recalculated.
-  const { data: before } = await supabase.from('sessions').select('entries').eq('id', id).eq('user_id', uid).single()
+  // still gets its hint recalculated; also what counts as "untouched" for
+  // the range check.
+  // If this read fails nothing has been saved yet, so failing here is true.
+  const { data: before, error: readError } = await supabase.from('sessions').select('entries').eq('id', id).eq('user_id', uid).maybeSingle()
+  if (readError) throw readError
+  if (patch.entries !== undefined) {
+    if (findChangedOutOfRange(patch.entries, before?.entries)) {
+      const err = new Error('SET_RANGE')
+      err.code = 'SET_RANGE'
+      throw err
+    }
+    row.entries = cleanEntries(patch.entries)
+  }
 
   const { error } = await supabase.from('sessions').update(row).eq('id', id).eq('user_id', uid)
   if (error) throw error
@@ -634,7 +716,8 @@ export async function updateSession(uid, id, patch) {
     ...(before?.entries || []).map((e) => e.exerciseId),
     ...(row.entries || []).map((e) => e.exerciseId),
   ]
-  await recomputeLastKnown(uid, touched)
+  // Saved: the hint is best effort and never turns this into a failure.
+  await refreshLastKnown(uid, touched)
 }
 
 // ---- Body weight tracking ----
