@@ -776,3 +776,20 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
 }
+
+/* Coach person page stats: four columns, or two by two when the text size
+   leaves four columns too narrow to hold "64.7kg" in one piece. The width is
+   measured in rem, so it follows the text-size setting (a 390px phone is
+   about 21rem wide here at normal size and 17.8rem at 1.2). */
+.stats-wrap {
+  container-type: inline-size;
+}
+@container (max-width: 19rem) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+  .stats-grid > :nth-child(odd) {
+    border-inline-start-width: 0;
+  }
+}

@@ -547,9 +547,10 @@ export default function SessionEntryCard({
         disabled={!!s.done}
         onClick={() => copyPrevious(j, data)}
         aria-label={`${t('sessionCard.copyPrevious')} ${text}`}
-        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-fast whitespace-nowrap overflow-hidden text-ellipsis"
+        className="num h-11 min-w-0 w-full text-start text-[0.875rem] text-chalkdim active:text-chalk disabled:pointer-events-none transition-colors duration-fast"
       >
-        <bdi dir="ltr">{text}</bdi>
+        {/* At a larger text size the numbers wrap between words ("225.5" / "× 10", "30 min" / "· 6") instead of being cut off. */}
+        <bdi dir="ltr">{text.replace(/ ([×·]) /g, ' $1\u00A0').replace(/^(\d+(?:\.\d+)?) (?![×·])/, '$1\u00A0')}</bdi>
       </button>
     )
   }
@@ -763,7 +764,7 @@ export default function SessionEntryCard({
               placeholder={entry.unit === 'lb' ? 'lb' : 'kg'}
               className="num w-20 h-9 text-center !bg-surface border border-overlay/10 rounded-lg"
             />
-            <button type="submit" disabled={!(Number(bwDraft) > 0) || bwSaving} className="press h-9 px-3 rounded-full bg-accentsoft text-accent font-semibold disabled:opacity-50">
+            <button type="submit" disabled={!(Number(bwDraft) > 0) || bwSaving} className="press hit h-9 px-3 rounded-full bg-accentsoft text-accent font-semibold disabled:opacity-50">
               {t('common.save')}
             </button>
           </span>
@@ -781,7 +782,7 @@ export default function SessionEntryCard({
                 flashFilled([firstOpenIdx])
               }}
               title={t('sessionCard.tryHeavierTitle', { weight: `${nextWeight} ${entry.unit}` })}
-              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[0.8125rem] font-semibold num"
+              className="press hit z-[1] inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-accentsoft text-accent text-[0.8125rem] font-semibold num"
             >
               <ArrowUp size={13} />
               {t('sessionCard.tryHeavier')}{' '}
@@ -798,7 +799,7 @@ export default function SessionEntryCard({
               key={key}
               type="button"
               onClick={() => fillAll(data)}
-              className="press hit inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[0.8125rem] font-medium num"
+              className="press hit z-[1] inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-surface2 text-chalkdim text-[0.8125rem] font-medium num"
             >
               {t(key)}{' '}
               <b className="text-chalk font-semibold">

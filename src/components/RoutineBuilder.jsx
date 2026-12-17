@@ -421,26 +421,26 @@ export default function RoutineBuilder() {
                         value={it.restSeconds}
                         onChange={(v) => updateItem(i, { restSeconds: v })}
                         emptyLabel={exRest != null ? t('rest.exerciseDefault', { time: formatRest(exRest) }) : t('rest.timerDefault')}
-                        className="text-sm num ms-1 max-w-[9.5rem]"
+                        className="text-[1rem] num ms-1 max-w-[9.5rem]"
                       />
                     )
                   })()}
                 </>
               )}
               <div className="flex items-center ms-auto">
-                <button onClick={() => move(i, -1)} title={t('sessionCard.moveUp')} aria-label={t('sessionCard.moveUp')} className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30" disabled={i === 0}>
+                <button onClick={() => move(i, -1)} title={t('sessionCard.moveUp')} aria-label={t('sessionCard.moveUp')} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30" disabled={i === 0}>
                   <ArrowUp size={15} />
                 </button>
                 <button
                   onClick={() => move(i, 1)}
                   title={t('sessionCard.moveDown')}
                   aria-label={t('sessionCard.moveDown')}
-                  className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-chalk disabled:opacity-30"
                   disabled={i === items.length - 1}
                 >
                   <ArrowDown size={15} />
                 </button>
-                <button onClick={() => removeItem(i)} title={t('common.remove')} aria-label={t('common.remove')} className="inline-flex items-center justify-center min-w-[40px] min-h-[44px] text-chalkdim hover:text-irontext">
+                <button onClick={() => removeItem(i)} title={t('common.remove')} aria-label={t('common.remove')} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-chalkdim hover:text-irontext">
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -451,7 +451,7 @@ export default function RoutineBuilder() {
                 <button
                   type="button"
                   onClick={() => updateItem(i, { coachNote: '' })}
-                  className="inline-flex items-center gap-1 text-xs text-brass hover:underline w-fit min-h-[32px]"
+                  className="inline-flex items-center gap-1 text-xs text-brass hover:underline w-fit min-h-11"
                 >
                   <StickyNote size={12} /> {t('routines.addNote')}
                 </button>
@@ -479,7 +479,7 @@ export default function RoutineBuilder() {
                   role="switch"
                   aria-checked={!!it.supersetWithNext}
                   onClick={() => updateItem(i, { supersetWithNext: !it.supersetWithNext })}
-                  className={`inline-flex items-center gap-1.5 text-xs w-fit min-h-[32px] ${it.supersetWithNext ? 'text-brass' : 'text-chalkdim hover:text-chalk'}`}
+                  className={`inline-flex items-center gap-1.5 text-xs w-fit min-h-11 ${it.supersetWithNext ? 'text-brass' : 'text-chalkdim hover:text-chalk'}`}
                 >
                   <Link2 size={12} />
                   <span className={`inline-block w-3.5 h-3.5 rounded-sm border ${it.supersetWithNext ? 'bg-brass border-brass' : 'border-line'}`} aria-hidden="true" />

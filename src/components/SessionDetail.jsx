@@ -372,10 +372,10 @@ function TrainerComment({ session, effectiveUid, isAdmin, isNew, onSaved, t }) {
                 key={i}
                 type="button"
                 onClick={() => setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${sn}` : sn))}
-                className="max-w-full truncate min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
+                className="hit max-w-full inline-flex items-center min-h-9 px-3 rounded-full text-xs border border-line text-chalkdim hover:text-chalk"
                 title={sn}
               >
-                <bdi>{sn}</bdi>
+                <bdi className="min-w-0 truncate">{sn}</bdi>
               </button>
             ))}
           </div>
@@ -525,7 +525,7 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
         <h2 className="text-base text-chalk">{t('sessionDetail.compareTitle')}</h2>
         <span className="text-xs text-chalkdim">{t('sessionDetail.compareCount')(previous.length)}</span>
       </div>
-      <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 -my-1 py-1">
+      <div role="tablist" className="flex flex-wrap gap-1.5 -mx-1 px-1 -my-1 py-1">
         {options.map(([n, label]) => (
           <button
             key={n}

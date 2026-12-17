@@ -470,7 +470,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                           type="button"
                           onClick={() => unplace(day, s.slot)}
                           aria-label={t('programs.unplace')(routines.find((r) => r.id === s.routine_id)?.name || '', dayName)}
-                          className="w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-chalkdim hover:text-chalk"
+                          className="hit w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-chalkdim hover:text-chalk"
                         >
                           <X size={13} />
                         </button>
@@ -482,7 +482,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                         onChange={(e) => place(day, e.target.value)}
                         aria-label={t('programs.addTo')(dayName)}
                         style={{ width: 'auto' }}
-                        className="text-base min-h-8 py-1 rounded-full text-chalkdim"
+                        className="text-base min-h-11 py-1 rounded-full text-chalkdim"
                       >
                         <option value="">{t('programs.addShort')}</option>
                         {options.map((r) => (
@@ -629,7 +629,7 @@ function AssignSheet({ program, routines, trainees, onProgramIds, t, onClose }) 
             <div className="flex items-center justify-between gap-2">
               <span className="eyebrow">{t('programs.who')}</span>
               {shown.length > 1 && (
-                <button type="button" onClick={toggleAll} disabled={running} className="text-xs text-chalkdim hover:text-chalk min-h-9 px-1">
+                <button type="button" onClick={toggleAll} disabled={running} className="hit text-xs text-chalkdim hover:text-chalk min-h-9 px-1">
                   {allShown ? t('programs.selectNone') : t('programs.selectAll')}
                 </button>
               )}

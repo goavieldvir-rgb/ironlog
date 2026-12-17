@@ -170,7 +170,7 @@ export default function CoachSettings() {
                     disabled={!state.available}
                     aria-pressed={on}
                     onClick={() => toggleIn('default_measurements', k)}
-                    className={`min-h-9 px-3 rounded-full text-sm border inline-flex items-center gap-1 ${on ? 'bg-accent text-onaccent border-accent' : 'border-line text-chalkdim hover:text-chalk'}`}
+                    className={`hit min-h-9 px-3 rounded-full text-sm border inline-flex items-center gap-1 ${on ? 'bg-accent text-onaccent border-accent' : 'border-line text-chalkdim hover:text-chalk'}`}
                   >
                     {on && <Check size={13} />}
                     <bdi>{measurementLabel(k, types, t, lang)}</bdi>
@@ -191,7 +191,7 @@ export default function CoachSettings() {
                   const on = !form.tasks_off.includes(k)
                   return (
                     <li key={k} className="py-2.5 flex flex-col gap-1.5">
-                      <label className="flex items-center gap-3 min-h-9 cursor-pointer">
+                      <label className="flex items-center gap-3 min-h-11 cursor-pointer">
                         <input type="checkbox" checked={on} onChange={() => toggleIn('tasks_off', k)} className="w-5 h-5" />
                         <span className="text-sm">{t(`coachSettings.task.${k}`)}</span>
                       </label>
@@ -223,7 +223,7 @@ export default function CoachSettings() {
             </Card>
 
             <Card className="flex flex-col gap-2">
-              <label className="flex items-center gap-3 min-h-9 cursor-pointer">
+              <label className="flex items-center gap-3 min-h-11 cursor-pointer">
                 <input type="checkbox" checked={form.pr_alerts} onChange={() => set({ pr_alerts: !form.pr_alerts })} className="w-5 h-5" />
                 <span className="text-base text-chalk">{t('coachSettings.prAlerts')}</span>
               </label>
@@ -308,7 +308,7 @@ export default function CoachSettings() {
                             aria-label={t(`brand.colors.${c}`)}
                             title={t(`brand.colors.${c}`)}
                             onClick={() => set({ brand_color: c === 'ember' ? null : c })}
-                            className={`w-10 h-10 rounded-full inline-flex items-center justify-center ${on ? 'ring-2 ring-chalk ring-offset-2 ring-offset-surface' : ''}`}
+                            className={`hit w-10 h-10 rounded-full inline-flex items-center justify-center ${on ? 'ring-2 ring-chalk ring-offset-2 ring-offset-surface' : ''}`}
                             style={{ background: rgbOf(c) }}
                           >
                             {on && <Check size={16} style={{ color: fgOf(c) }} />}
@@ -319,7 +319,7 @@ export default function CoachSettings() {
                           a very dark color is lifted just enough to show on the dark app. */}
                       <label
                         title={t('brand.colors.custom')}
-                        className={`relative w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer ${isCustomColor(form.brand_color) ? 'ring-2 ring-chalk ring-offset-2 ring-offset-surface' : 'border border-dashed border-chalkdim'}`}
+                        className={`hit relative w-10 h-10 rounded-full inline-flex items-center justify-center cursor-pointer ${isCustomColor(form.brand_color) ? 'ring-2 ring-chalk ring-offset-2 ring-offset-surface' : 'border border-dashed border-chalkdim'}`}
                         style={isCustomColor(form.brand_color) ? { background: rgbOf(form.brand_color) } : { background: 'conic-gradient(#DC2626, #FACC15, #16A34A, #2563EB, #7C3AED, #DC2626)' }}
                       >
                         <input
