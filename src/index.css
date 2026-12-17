@@ -747,6 +747,7 @@
      on the plain page; the tint lowers that (about 4.1:1), so the words take
      a little of the text colour. Works for any coach colour. */
   .accent-link {
+    color: rgb(var(--accent-text)); /* for browsers without color-mix */
     color: color-mix(in srgb, rgb(var(--accent-text)), rgb(var(--c-chalk)) var(--link-mix));
   }
   /* Same on a light accent chip (bg-accentsoft): light theme only. */
