@@ -23,7 +23,7 @@ import { usesBodyWeight } from '../lib/bodyweight.js'
 
 const hasVal = (v) => v !== '' && v != null
 
-function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done, onFocusCell, onBlurCell, adorn, readOnly }) {
+function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done, onFocusCell, onBlurCell, adorn, readOnly, fixedSize }) {
   const holdRef = useRef(null)
   const justFocused = useRef(false)
 
@@ -124,8 +124,8 @@ function Stepper({ value, onChange, step, min = 0, max, label, placeholder, done
         aria-label={label}
         // Suggestions (placeholders) are lighter than typed values so a
         // number that is only a suggestion never reads as logged.
-        className={`num text-center !px-0.5 min-w-0 w-full text-[1.0625rem] font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
-          adorn ? '!pe-6' : ''
+        className={`num text-center !px-[2px] min-w-0 w-full ${fixedSize ? 'text-[length:17px]' : 'text-[1.0625rem]'} font-medium placeholder:text-muted2 placeholder:font-normal !rounded-[10px] min-[560px]:!rounded-none ${
+          adorn ? '!pe-[24px]' : ''
         } ${done ? '!bg-transparent' : ''}`}
       />
       {adorn}
@@ -575,17 +575,23 @@ export default function SessionEntryCard({
   }
 
   const headLabel = 'text-[0.75rem] leading-4 text-chalkdim'
-  // Timed sets give the seconds box the room, since it also holds the clock button.
+  // At a larger text size the number boxes need more room for their digits
+  // while the Previous column wraps, so each box asks for its width
+  // (--n6, --n5c ... in src/index.css; 0 at the normal size, so nothing moves
+  // there) and Previous gives up what is left. Timed sets give the seconds box
+  // the room, since it also holds the clock button (24px).
   const cols = isTimed
     ? showRir
-      ? 'grid-cols-[28px_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_44px]'
-      : 'grid-cols-[28px_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,1.3fr)_44px]'
-    : isCardio || showRir
-    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_44px]'
-    : 'grid-cols-[28px_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_44px]'
-  const rowBase = `grid gap-1.5 items-center min-h-[52px] ${cols}`
+      ? 'grid-cols-[28px_minmax(0,1fr)_minmax(var(--n6),0.8fr)_minmax(calc(var(--n6)+24px),1.3fr)_minmax(var(--n2),0.7fr)_44px]'
+      : 'grid-cols-[28px_minmax(0,1.1fr)_minmax(var(--n6),0.8fr)_minmax(calc(var(--n6)+24px),1.3fr)_44px]'
+    : isCardio
+    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6c),1fr)_minmax(var(--n3c),1fr)_minmax(var(--n6c),0.8fr)_44px]'
+    : showRir
+    ? 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6),1fr)_minmax(var(--n6),1fr)_minmax(var(--n2),0.8fr)_44px]'
+    : 'grid-cols-[28px_minmax(0,1.25fr)_minmax(var(--n6),1fr)_minmax(var(--n6),1fr)_44px]'
+  const rowBase = `grid gap-[6px] items-center min-h-[52px] ${cols}`
   const prevHead = (
-    <span className="inline-flex items-center gap-1 text-start">
+    <span className={`inline-flex items-center gap-1 text-start ${isCardio ? 'flex-wrap gap-y-0' : ''}`}>
       {t('sessionCard.prevCol')} <InfoTip text={t('sessionCard.previousTip')} />
     </span>
   )
@@ -842,6 +848,7 @@ export default function SessionEntryCard({
           const running = hold?.idx === j
           const cell = (key, label, opts = {}) => (
             <Stepper
+              fixedSize={isCardio}
               value={running && key === 'reps' ? String(holdSecs()) : s[key]}
               readOnly={running && key === 'reps'}
               adorn={
@@ -851,7 +858,7 @@ export default function SessionEntryCard({
                     onClick={() => toggleHold(j)}
                     aria-pressed={running}
                     aria-label={t(running ? 'sessionCard.holdStop' : 'sessionCard.holdStart')}
-                    className={`hit press absolute end-0 inset-y-0 w-6 flex items-center justify-center rounded-[8px] ${running ? 'text-accent' : 'text-chalkdim'}`}
+                    className={`hit press absolute end-0 inset-y-0 w-[24px] flex items-center justify-center rounded-[8px] ${running ? 'text-accent' : 'text-chalkdim'}`}
                   >
                     {running ? <Square size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
                   </button>
