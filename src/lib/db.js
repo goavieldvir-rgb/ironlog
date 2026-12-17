@@ -352,11 +352,12 @@ export function isCompletedSet(entry, s) {
   return repsOk && weightOk
 }
 
-// Throws before anything is saved when a set holds a number outside its
-// limits (see setLimits.js), so nothing absurd is stored and nothing typed is
-// dropped or changed behind the person's back.
+// Throws before anything is saved when a set that would be stored holds a
+// number outside its limits (see setLimits.js), so nothing absurd is stored and
+// nothing typed is changed behind the person's back. Sets that are dropped
+// anyway (not completed) are not looked at: nobody needs to fix those.
 export function assertSetsInRange(entries) {
-  if (findOutOfRange(entries)) {
+  if (findOutOfRange(entries, isCompletedSet)) {
     const err = new Error('SET_RANGE')
     err.code = 'SET_RANGE'
     throw err
@@ -376,12 +377,19 @@ export function cleanEntries(entries) {
 }
 
 // ---- Sessions (a completed workout log) ----
-export async function logSession(uid, session) {
+// `skipRangeCheck` is for a workout sent from the offline queue: it was made
+// (maybe by an older version of the app) before the person could be asked to
+// fix a number, so it is sent as it was. The limits are for new input.
+export async function logSession(uid, session, { skipRangeCheck = false } = {}) {
   forgetCollection('sessions')
   forgetCollection('exercises')
-  assertSetsInRange(session.entries)
+  if (!skipRangeCheck) assertSetsInRange(session.entries)
   session = { ...session, entries: cleanEntries(session.entries) }
-  if (session.entries.length === 0) throw new Error('EMPTY_SESSION')
+  if (session.entries.length === 0) {
+    const err = new Error('EMPTY_SESSION')
+    err.code = 'EMPTY_SESSION'
+    throw err
+  }
   // The id is made once per workout on the client, so a Finish retried after
   // a timeout (the first request may have landed) can't create a second row.
   const row = {
@@ -482,6 +490,9 @@ export async function logSession(uid, session) {
     }),
   )
 }
+
+// What the offline queue sends with (see outbox.js).
+export const logQueuedSession = (uid, session) => logSession(uid, session, { skipRangeCheck: true })
 
 export async function deleteSession(uid, id) {
   forgetCollection('sessions')

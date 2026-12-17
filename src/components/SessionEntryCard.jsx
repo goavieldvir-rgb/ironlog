@@ -437,20 +437,26 @@ export default function SessionEntryCard({
     : [['weight', lastWeight], ['reps', lastReps], ...(showRir ? [['rir', undefined]] : [])]
   function placeholderFor(j, key, fallback) {
     if (isWarmup(entry.sets[j])) return ''
+    // A number outside its limits is never suggested to the sets below, so a
+    // slip in one box doesn't spread (or get ticked in) by itself.
+    const ok = (v) => hasVal(v) && !outOfRange(entry, key, v)
     for (let i = j - 1; i >= 0; i--) {
       if (isWarmup(entry.sets[i])) continue
-      if (hasVal(entry.sets[i][key])) return String(entry.sets[i][key])
+      if (ok(entry.sets[i][key])) return String(entry.sets[i][key])
     }
     const v = previousFor(j)?.[key]
-    if (hasVal(v)) return String(v)
+    if (ok(v)) return String(v)
     // Past the sets logged last time, fall back to the single last-known value.
-    return hasVal(fallback) ? String(fallback) : ''
+    return ok(fallback) ? String(fallback) : ''
   }
 
   const holdSecs = () => (hold ? Math.max(0, Math.floor((Date.now() - hold.start) / 1000)) : 0)
   function toggleHold(j) {
     if (hold && hold.idx === j) {
-      onUpdateSet(j, { reps: String(holdSecs()) })
+      // Stopped within the first second: nothing was held, so nothing is
+      // written (a 0 would be outside the limits).
+      const secs = holdSecs()
+      if (secs >= 1) onUpdateSet(j, { reps: String(secs) })
       setHold(null)
     } else {
       setHold({ idx: j, start: Date.now() })
@@ -476,8 +482,10 @@ export default function SessionEntryCard({
       if (v !== '') patch[key] = v
     }
     const m = { ...s, ...patch }
-    // A number outside its limits can't be ticked, and is left as typed.
-    if (setProblem(entry, m)) {
+    // A number typed outside its limits can't be ticked, and is left as typed.
+    // Only what the person typed is checked: suggestions from last time are
+    // never offered when they are outside the limits (see placeholderFor).
+    if (setProblem(entry, s)) {
       toast(t('sessionCard.rangeToast'), 'error')
       return
     }

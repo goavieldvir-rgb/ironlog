@@ -38,17 +38,22 @@ export function isNetworkError(err) {
   return !err.code && /^(TypeError|FetchError|AbortError)\b/.test(msg)
 }
 
-// True when the server looked at the workout and refused it, so sending it
-// again will not help: a 4xx answer (not a sign-in that needs renewing, a
-// timeout or "too many requests"), a failed database rule, or numbers outside
-// the allowed range. Those stop being retried on their own and are shown to
-// the person instead; everything else (network, 5xx) keeps retrying.
+// True when the server looked at the workout and refused it for what is in it,
+// so sending it again will not help: a Postgres answer (4xx with a five
+// character SQLSTATE code) of class 22 (value out of range, bad format) or 23
+// (a database rule failed), or the app's own "nothing to save" error. Anything
+// else keeps retrying: network trouble, 5xx, sign-in or permission answers
+// (401, 403, 42501 can clear once login or two-step renews), 404/408/409/429,
+// PostgREST schema-cache codes, and any answer with no code at all (a hotel
+// or café sign-in page answering in place of the server).
+// Numbers outside the set limits are never checked for a queued workout (see
+// logQueuedSession in db.js), so SET_RANGE only counts if it ever arrives.
 export function isPermanentRejection(err) {
   if (!err || isNetworkError(err)) return false
-  if (err.code === 'SET_RANGE') return true
+  if (err.code === 'SET_RANGE' || err.code === 'EMPTY_SESSION' || err.message === 'EMPTY_SESSION') return true
   const status = Number(err.status)
-  if (status >= 400 && status < 500) return ![401, 408, 429].includes(status)
-  return /^(22|23)/.test(String(err.code || '')) || err.code === '42501'
+  if (!(status >= 400 && status < 500)) return false
+  return /^2[23][0-9A-Z]{3}$/.test(String(err.code || ''))
 }
 
 // Puts a finished workout in the queue. Returns false when storage isn't

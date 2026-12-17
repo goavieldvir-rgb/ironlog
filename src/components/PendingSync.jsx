@@ -3,7 +3,7 @@ import { CloudOff, CloudUpload } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { logSession } from '../lib/db.js'
+import { logQueuedSession } from '../lib/db.js'
 import { useOutbox, retryRejected, discardQueued, listRejected } from '../lib/outbox.js'
 import { fmtDate } from '../lib/dates.js'
 
@@ -16,7 +16,7 @@ export default function PendingSync({ online }) {
   const { t, lang } = useLanguage()
   const { toast, confirm } = useFeedback()
   const onSynced = (n) => toast(n === 1 ? t('sync.doneOne') : t('sync.doneMany', { n }))
-  const { count, rejected, syncing, syncNow } = useOutbox(user?.uid, logSession, onSynced)
+  const { count, rejected, syncing, syncNow } = useOutbox(user?.uid, logQueuedSession, onSynced)
 
   if (!count && online && !rejected.length) return null
   const bar = 'sticky top-0 z-30 bg-surface text-chalkdim text-xs px-4 py-2 border-b border-line'
@@ -49,13 +49,13 @@ export default function PendingSync({ online }) {
       <div className={`${bar} flex flex-col items-center gap-1`} style={pad} role="alert">
         <span className="flex items-center gap-2 text-center">
           <CloudOff size={14} strokeWidth={2.25} className="shrink-0 text-irontext" aria-hidden="true" />
-          <span>{t('sync.rejected', { name, date })}{rejected.length > 1 ? ` ${t('sync.rejectedMore', { n: rejected.length - 1 })}` : ''}</span>
+          <span>{t(item.rejected?.code === 'SET_RANGE' ? 'sync.rejectedRange' : item.rejected?.code === 'EMPTY_SESSION' || item.rejected?.message === 'EMPTY_SESSION' ? 'sync.rejectedEmpty' : 'sync.rejected', { name, date })}{rejected.length > 1 ? ` ${t('sync.rejectedMore', { n: rejected.length - 1 })}` : ''}</span>
         </span>
         <span className="flex items-center gap-3">
-          <button type="button" onClick={tryAgain} disabled={syncing} className="text-accent font-semibold min-h-[28px] px-1">
+          <button type="button" onClick={tryAgain} disabled={syncing} className="text-accent font-semibold min-h-[44px] px-2">
             {syncing ? t('sync.syncing') : t('sync.tryAgain')}
           </button>
-          <button type="button" onClick={remove} className="text-irontext font-semibold min-h-[28px] px-1">
+          <button type="button" onClick={remove} className="text-irontext font-semibold min-h-[44px] px-2">
             {t('sync.deleteWorkout')}
           </button>
         </span>

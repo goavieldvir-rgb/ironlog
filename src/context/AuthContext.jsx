@@ -4,7 +4,7 @@ import { supabase, isPasswordRecovery, clearPasswordRecovery, signupRedirect } f
 import { removeDeviceReminder } from '../lib/push.js'
 import { dropExpiredDrafts } from '../lib/draft.js'
 import { flushOutbox } from '../lib/outbox.js'
-import { logSession, clearCollectionCache } from '../lib/db.js'
+import { logQueuedSession, clearCollectionCache } from '../lib/db.js'
 import { assurance } from '../lib/mfa.js'
 import { forgetPage } from '../lib/lastPage.js'
 
@@ -192,7 +192,7 @@ export function AuthProvider({ children }) {
       // whatever can't be sent stays on this phone for the next sign-in.
       if (user) {
         await Promise.race([
-          Promise.all([removeDeviceReminder(user.id), flushOutbox(user.id, logSession).catch(() => {})]),
+          Promise.all([removeDeviceReminder(user.id), flushOutbox(user.id, logQueuedSession).catch(() => {})]),
           new Promise((r) => setTimeout(r, 3000)),
         ])
       }

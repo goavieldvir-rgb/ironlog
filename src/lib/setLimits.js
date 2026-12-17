@@ -41,11 +41,13 @@ export function setProblem(entry, set) {
 }
 
 // Where the first out-of-range set of a workout is, or null. Used before a
-// save, so nothing outside the limits is stored.
-export function findOutOfRange(entries) {
+// save, so nothing outside the limits is stored. `only(entry, set)` narrows
+// it to the sets that matter (the ones that will be saved).
+export function findOutOfRange(entries, only) {
   for (let i = 0; i < (entries || []).length; i++) {
     const sets = entries[i].sets || []
     for (let j = 0; j < sets.length; j++) {
+      if (only && !only(entries[i], sets[j])) continue
       const key = setProblem(entries[i], sets[j])
       if (key) return { entryIndex: i, setIndex: j, key }
     }

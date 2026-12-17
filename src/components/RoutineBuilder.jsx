@@ -275,11 +275,14 @@ export default function RoutineBuilder() {
     setItems(copy)
   }
 
-  // Target sets 1 to 20 (strength and mobility); minutes and effort at least 1 (cardio).
+  // Target sets 1 to 20 (strength and mobility); minutes at least 1 and effort
+  // 1 up to the scale's top (10 RPE, 5 heart-rate zone) for cardio. A saved
+  // item with no value is shown, and checked, as the builder's default.
+  const effortMax = (it) => (it.intensityType === 'hr_zone' ? 5 : 10)
   const itemInvalid = (it) =>
     isCardio
-      ? !((it.targetDuration ?? 20) >= 1 && (it.targetIntensity ?? 5) >= 1)
-      : !(it.targetSets !== '' && Number.isInteger(Number(it.targetSets)) && Number(it.targetSets) >= 1 && Number(it.targetSets) <= 20)
+      ? !((it.targetDuration ?? 20) >= 1 && (it.targetIntensity ?? 5) >= 1 && (it.targetIntensity ?? 5) <= effortMax(it))
+      : !((it.targetSets ?? 3) !== '' && Number.isInteger(Number(it.targetSets ?? 3)) && Number(it.targetSets ?? 3) >= 1 && Number(it.targetSets ?? 3) <= 20)
   const hasInvalid = items.some(itemInvalid)
 
   async function handleSave() {
@@ -449,6 +452,7 @@ export default function RoutineBuilder() {
                     type="number"
                     inputMode="numeric"
                     min={1}
+                    max={effortMax(it)}
                     value={it.targetIntensity ?? 5}
                     onChange={(e) => updateItem(i, { targetIntensity: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
@@ -462,7 +466,7 @@ export default function RoutineBuilder() {
                     type="number"
                     inputMode="numeric"
                     min={1}
-                    value={it.targetSets ?? ''}
+                    value={it.targetSets ?? 3}
                     max={20}
                     onChange={(e) => updateItem(i, { targetSets: e.target.value === '' ? '' : Number(e.target.value) })}
                     className="w-14 text-center num"
@@ -534,7 +538,7 @@ export default function RoutineBuilder() {
               </div>
               {itemInvalid(it) && (
                 <p className="text-sm text-irontext" role="alert">
-                  {t(isCardio ? 'routines.cardioInvalid' : 'routines.setsInvalid')}
+                  {t(isCardio ? 'routines.cardioInvalid' : 'routines.setsInvalid', { max: effortMax(it) })}
                 </p>
               )}
               {/* Optional coach extras: a cue shown on the workout screen, and a
