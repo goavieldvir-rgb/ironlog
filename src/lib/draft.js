@@ -11,6 +11,8 @@
 // Per-browser by design: this survives a reload of the same tab, it isn't
 // meant to sync across devices.
 
+import { dropExpiredRoutineDrafts } from './routineDraft.js'
+
 const PREFIX = 'ironlog:draft:'
 export const FREESTYLE_KEY = 'freestyle'
 
@@ -168,4 +170,5 @@ export function dropExpiredDrafts() {
   } catch {
     // private mode: nothing was stored
   }
+  dropExpiredRoutineDrafts()
 }

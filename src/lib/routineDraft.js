@@ -39,6 +39,27 @@ export function loadRoutineDraft(owner, routineKey) {
   }
 }
 
+// Drops builder drafts nobody came back to (of every account on this phone),
+// run with the workout drafts' sweep at sign-out.
+export function dropExpiredRoutineDrafts() {
+  try {
+    const keys = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (!key || !key.startsWith(PREFIX)) continue
+      try {
+        const savedAt = JSON.parse(localStorage.getItem(key))?.savedAt
+        if (savedAt && Date.now() - savedAt >= EXPIRE_MS) keys.push(key)
+      } catch {
+        // unreadable: leave it alone
+      }
+    }
+    keys.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    // private mode: nothing was stored
+  }
+}
+
 export function clearRoutineDraft(owner, routineKey) {
   if (!owner) return
   try {
