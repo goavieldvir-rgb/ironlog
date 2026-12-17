@@ -23,6 +23,7 @@ import DeleteAccountInfo from './components/DeleteAccountInfo.jsx'
 import Reports from './components/Reports.jsx'
 import { TwoStepChallenge, TwoStepRequired } from './components/TwoStep.jsx'
 import { ScreenLoader } from './components/Loading.jsx'
+import { LoadError } from './components/ui.jsx'
 import { skipSting } from './lib/splash.js'
 import ConnectionWait from './components/ConnectionWait.jsx'
 import { pageToResume, markResumed, rememberPage, forgetPage } from './lib/lastPage.js'
@@ -87,8 +88,8 @@ function showLanding(pathname, linkProblem) {
 }
 
 export default function App() {
-  const { user, loading, unreachable, recovery, needsCode, hasTwoStep } = useAuth()
-  const { isAdmin, profile, loadingProfile, removed } = useAdmin()
+  const { user, loading, unreachable, recovery, needsCode, hasTwoStep, logout } = useAuth()
+  const { isAdmin, isOwner, profile, loadingProfile, profileFailed, retryProfile, removed, leftActing, clearLeftActing } = useAdmin()
   const { t } = useLanguage()
   const location = useLocation()
   const [linkProblem, setLinkProblem] = useState(null)
@@ -149,6 +150,24 @@ export default function App() {
 
   if (loadingProfile && !profile) return <ScreenLoader />
 
+  // The profile read failed: without it a coach, an owner or a removed
+  // account would be shown the plain trainee app. Ask to try again.
+  if (!profile && profileFailed)
+    return (
+      <div className="min-h-dvh flex flex-col items-center justify-center gap-3 p-4">
+        <div className="w-full max-w-sm flex flex-col gap-3">
+          <LoadError onRetry={retryProfile} />
+          <button type="button" onClick={logout} className="min-h-[44px] text-[14px] text-chalkdim underline underline-offset-4">
+            {t('nav.logout')}
+          </button>
+        </div>
+      </div>
+    )
+
+  // A reload drops "acting as a trainee"; take the coach back to that
+  // person's page rather than leave the trainee's page on their own data.
+  if (leftActing) return <BackFromActing note={leftActing} coachUid={user.uid} isAdmin={isAdmin} done={clearLeftActing} />
+
   // Removed from the app: only downloading their data and deleting the
   // account are left. The database blocks everything else too.
   if (removed)
@@ -184,9 +203,9 @@ export default function App() {
         {/* Coaches only: a trainee, or a coach the owner froze, goes Home. */}
         <Route path="/people" element={isAdmin ? <People /> : <Navigate to="/" replace />} />
         <Route path="/people/programs" element={isAdmin ? <Programs /> : <Navigate to="/" replace />} />
-        <Route path="/people/:id" element={<PersonDetail />} />
-        <Route path="/coach-settings" element={<CoachSettings />} />
-        <Route path="/errors" element={<ErrorLogs />} />
+        <Route path="/people/:id" element={isAdmin ? <PersonDetail /> : <Navigate to="/" replace />} />
+        <Route path="/coach-settings" element={isAdmin ? <CoachSettings /> : <Navigate to="/" replace />} />
+        <Route path="/errors" element={isOwner ? <ErrorLogs /> : <Navigate to="/" replace />} />
         <Route path="/nutrition" element={<Nutrition />} />
         <Route path="/stats" element={<Stats />} />
         <Route path="/weight" element={<BodyWeight />} />
@@ -214,6 +233,13 @@ export default function App() {
       <LastPage uid={user.uid}>{content}</LastPage>
     </ConsentGate>
   )
+}
+
+function BackFromActing({ note, coachUid, isAdmin, done }) {
+  useEffect(() => {
+    done()
+  }, [])
+  return <Navigate to={isAdmin && note.coach === coachUid && note.uid ? `/people/${note.uid}` : '/'} replace />
 }
 
 // Reopens the page the person was on when the phone closed the app behind
