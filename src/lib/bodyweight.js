@@ -20,6 +20,19 @@ export function convertWeight(w, from, to) {
 
 const round1 = (n) => Math.round(n * 10) / 10
 
+// A weigh-in outside this range is a typo, not a weight: 20 to 400 kg, which is
+// 44.1 to 881.8 lb (rounded inward to a tenth). One range for every place a
+// weight can be entered (Body weight page, the home card, inside a workout).
+export function weighInRange(unit) {
+  return unit === 'lb' ? [44.1, 881.8] : [20, 400]
+}
+
+export function weighInOk(value, unit) {
+  const n = Number(value)
+  const [min, max] = weighInRange(unit)
+  return Number.isFinite(n) && n >= min && n <= max
+}
+
 // The weigh-in that applies to a workout on `date` (YYYY-MM-DD): the latest
 // one on or before that day, else the earliest one after it (a workout
 // logged for a day before the first weigh-in). null when nothing is logged.

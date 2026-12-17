@@ -18,7 +18,7 @@ import { entryPrKind } from '../lib/records.js'
 import { cardioSummary } from '../lib/cardio.js'
 import CardioTotals from './CardioTotals.jsx'
 import { entryName } from '../lib/names.js'
-import { usesBodyWeight } from '../lib/bodyweight.js'
+import { usesBodyWeight, weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { LIMITS, rangeFor, outOfRange, setProblem } from '../lib/setLimits.js'
 
 const hasVal = (v) => v !== '' && v != null
@@ -198,6 +198,13 @@ export default function SessionEntryCard({
     e.preventDefault()
     const v = Number(bwDraft)
     if (!(v > 0) || bwSaving) return
+    const bwUnit = entry.unit === 'lb' ? 'lb' : 'kg'
+    // Same range as the Body weight page and the home card; keep what was typed.
+    if (!weighInOk(v, bwUnit)) {
+      const [min, max] = weighInRange(bwUnit)
+      toast(t('bodyWeight.badWeight', { min, max, unit: bwUnit }), 'error')
+      return
+    }
     setBwSaving(true)
     try {
       await onLogBodyWeight(v, entry.unit === 'lb' ? 'lb' : 'kg')

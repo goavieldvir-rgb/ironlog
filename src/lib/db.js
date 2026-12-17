@@ -653,8 +653,10 @@ export async function updateBodyWeightEntry(uid, id, patch) {
   if (patch.date !== undefined) row.date = patch.date
   if (patch.weight !== undefined) row.weight = Number(patch.weight)
   if (patch.unit !== undefined) row.unit = patch.unit
-  const { error } = await supabase.from('body_weight_logs').update(row).eq('id', id).eq('user_id', uid)
+  const { data, error } = await supabase.from('body_weight_logs').update(row).eq('id', id).eq('user_id', uid).select('id')
   if (error) throw error
+  // false when the entry is gone (deleted here or elsewhere): nothing was saved.
+  return !!data?.length
 }
 
 export async function deleteBodyWeightEntry(uid, id) {

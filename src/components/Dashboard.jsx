@@ -8,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import { fmtDate, toLocalISODate, weekStartOf } from '../lib/dates.js'
 import { useFeedback } from '../context/FeedbackContext.jsx'
 import { useCollection, hasUnreadFeedback, addBodyWeightEntry } from '../lib/db.js'
+import { weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { isFreestyleSession, entryName, exerciseMap } from '../lib/names.js'
 import { listDrafts, clearDraft, DRAFTS_CHANGED } from '../lib/draft.js'
 import { Button, Card, LoadError } from './ui.jsx'
@@ -604,21 +605,20 @@ function OnboardingChecklist({ steps, t }) {
 // One number, one tap: today's weight without leaving the home screen.
 // Only shown while today has no entry. The unit follows the last entry;
 // a first-time user picks kg or lb here instead of being stuck with kg.
-const WEIGHT_RANGE = { kg: [20, 400], lb: [44, 880] }
 function WeightQuickCard({ last, t, onSave, onHide }) {
   const [value, setValue] = useState('')
   const [saving, setSaving] = useState(false)
   const [pickedUnit, setPickedUnit] = useState('kg')
   const [rangeError, setRangeError] = useState(false)
   const unit = last?.unit || pickedUnit
-  const [min, max] = WEIGHT_RANGE[unit] || WEIGHT_RANGE.kg
+  const [min, max] = weighInRange(unit)
   const num = Number(value.replace(',', '.'))
   const valid = value.trim() !== '' && Number.isFinite(num) && num > 0
   async function submit(e) {
     e.preventDefault()
     if (!valid || saving) return
     // A slip like 800 would poison every later "last weight" and chart.
-    if (num < min || num > max) {
+    if (!weighInOk(num, unit)) {
       setRangeError(true)
       return
     }

@@ -9,7 +9,6 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts'
-import { supabase } from '../supabase.js'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
@@ -17,8 +16,10 @@ import { useFeedback } from '../context/FeedbackContext.jsx'
 import {
   useCollection,
   addBodyWeightEntry,
+  updateBodyWeightEntry,
   deleteBodyWeightEntry,
 } from '../lib/db.js'
+import { weighInOk, weighInRange } from '../lib/bodyweight.js'
 import { Button, Card, EmptyState, LoadError, Field } from './ui.jsx'
 import { InfoTip } from './InfoTip.jsx'
 import MeasurementTracker from './MeasurementTracker.jsx'
@@ -67,9 +68,6 @@ const LIST_LIMIT = 20
 const DAY_MS = 86400000
 const dayNum = (iso) => Math.round(new Date(iso + 'T00:00:00').getTime() / DAY_MS)
 const round1 = (n) => Math.round(n * 10) / 10
-// A weigh-in outside this range (in kg) is a typo, not a weight.
-const MIN_KG = 20
-const MAX_KG = 400
 // Oldest first; two entries on one day are told apart by when they were saved.
 const byDayThenSaved = (a, b) =>
   a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created_at || '') < (b.created_at || '') ? -1 : (a.created_at || '') > (b.created_at || '') ? 1 : 0
@@ -163,9 +161,9 @@ export default function BodyWeight() {
     e.preventDefault()
     if (!form.weight) return
     const w = Number(form.weight)
-    const kg = toKg(w, form.unit)
-    if (!Number.isFinite(w) || kg < MIN_KG - 1e-9 || kg > MAX_KG + 1e-9) {
-      setFormError(t('bodyWeight.badWeight', { min: round1(fromKg(MIN_KG, form.unit)), max: round1(fromKg(MAX_KG, form.unit)), unit: form.unit }))
+    if (!weighInOk(w, form.unit)) {
+      const [min, max] = weighInRange(form.unit)
+      setFormError(t('bodyWeight.badWeight', { min, max, unit: form.unit }))
       return
     }
     if (form.date > todayISO()) {
@@ -176,14 +174,8 @@ export default function BodyWeight() {
     setSaving(true)
     try {
       if (editingId) {
-        const { data, error } = await supabase
-          .from('body_weight_logs')
-          .update({ date: form.date, weight: w, unit: form.unit })
-          .eq('id', editingId)
-          .eq('user_id', effectiveUid)
-          .select('id')
-        if (error) throw error
-        if (!data?.length) {
+        const updated = await updateBodyWeightEntry(effectiveUid, editingId, { date: form.date, weight: w, unit: form.unit })
+        if (!updated) {
           // The entry is gone (deleted here or elsewhere): nothing was saved.
           // Keep what was typed, but as a new entry.
           setEditingId(null)
