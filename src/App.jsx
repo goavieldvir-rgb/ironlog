@@ -54,6 +54,25 @@ const Account = lazyRetry(() => import('./components/Account.jsx'))
 const Messages = lazyRetry(() => import('./components/Messages.jsx'))
 const Landing = lazyRetry(() => import('./components/Landing.jsx'))
 
+// The screens people need at the gym, where signal is weak: fetched quietly
+// once the app is idle, so the service worker has them and "Start workout"
+// works with no connection. A failure here is harmless (they load on tap).
+if (typeof window !== 'undefined') {
+  const warm = () => {
+    if (navigator.onLine === false) return
+    ;[
+      () => import('./components/WorkoutSession.jsx'),
+      () => import('./components/RoutineList.jsx'),
+      () => import('./components/History.jsx'),
+      () => import('./components/SessionDetail.jsx'),
+      () => import('./components/EditSession.jsx'),
+    ].forEach((load) => load().catch(() => {}))
+  }
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 3000))
+  window.addEventListener('load', () => idle(warm, { timeout: 8000 }), { once: true })
+  if (document.readyState === 'complete') idle(warm, { timeout: 8000 })
+}
+
 // Someone who has signed in on this browser before goes straight to the
 // sign-in form; the page for coaches is for first-time visitors.
 const RETURNING_KEY = 'ironlog:returning'
