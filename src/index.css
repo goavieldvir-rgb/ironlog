@@ -100,6 +100,15 @@
        env(preferred-text-scale); anywhere that doesn't know it, this is 1.
        On iPhone src/lib/textScale.js sets --ts on <html> itself. */
     --ts: clamp(1, env(preferred-text-scale, 1), 1.2);
+    /* Room a number box in a set row asks for (see SessionEntryCard). It is
+       0 at the normal size, so nothing there changes, and ramps up with the
+       text size to what 6 digits (--n6; --n6c, --n3c for the cardio boxes,
+       whose text stays 17px) or 2 digits (--n2) take, with their padding. */
+    --ramp: calc((var(--ts, 1) - 1) * 1000px);
+    --n6: clamp(0px, var(--ramp), calc(var(--ts, 1) * 56px + 7px));
+    --n2: clamp(0px, var(--ramp), calc(var(--ts, 1) * 21px + 7px));
+    --n6c: clamp(0px, var(--ramp), 63px);
+    --n3c: clamp(0px, var(--ramp), 36px);
   }
   :root[data-theme='light'] {
     --accent-text: 201 34 0;
