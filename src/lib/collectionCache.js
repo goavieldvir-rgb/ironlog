@@ -31,7 +31,7 @@ function storeRows(key, rows) {
 
 const NO_CREATED_AT = new Set(['weekly_schedule'])
 
-export function fetchRows(key, uid, table, orderField, direction) {
+export function fetchRows(key, uid, table, orderField, direction, columns = '*') {
   let pending = inFlight.get(key)
   if (!pending) {
     // Read whole, in pages (the server stops at 1,000 rows a request). Rows
@@ -41,7 +41,7 @@ export function fetchRows(key, uid, table, orderField, direction) {
     const ascending = direction === 'asc'
     const byAdded = !NO_CREATED_AT.has(table) && orderField !== 'created_at'
     pending = readAll(() => {
-      const q = supabase.from(table).select('*').eq('user_id', uid).order(orderField, { ascending })
+      const q = supabase.from(table).select(columns).eq('user_id', uid).order(orderField, { ascending })
       return byAdded ? q.order('created_at', { ascending }) : q
     })
       .catch((error) => ({ data: null, error }))

@@ -12,8 +12,11 @@ export { forgetCollection, clearCollectionCache }
 // query was loaded earlier, those rows show at once (loading stays false)
 // while it re-checks. A screen that builds its own state once from the rows,
 // and so must never start from older ones, passes { fresh: true }.
-export function useCollection(uid, table, orderField = 'created_at', direction = 'desc', { fresh = false } = {}) {
-  const cacheKey = `${uid}|${table}|${orderField}|${direction}`
+// { columns } reads only those columns (kept under its own cache entry, so a
+// screen that wants whole rows never gets the slimmer ones).
+export function useCollection(uid, table, orderField = 'created_at', direction = 'desc', { fresh = false, columns = '*' } = {}) {
+  const suffix = columns === '*' ? '' : `|${columns}`
+  const cacheKey = `${uid}|${table}|${orderField}|${direction}${suffix}`
   const hit = () => (fresh ? null : collectionCache.get(cacheKey))
   const [data, setData] = useState(() => hit()?.rows || [])
   const [loading, setLoading] = useState(() => !hit())
@@ -28,7 +31,7 @@ export function useCollection(uid, table, orderField = 'created_at', direction =
   useEffect(() => {
     if (!uid) return
     let cancelled = false
-    const key = `${uid}|${table}|${orderField}|${direction}`
+    const key = `${uid}|${table}|${orderField}|${direction}${suffix}`
     const cached = fresh ? null : collectionCache.get(key)
     // A switch to another account (or query): the old rows go at once; the
     // new one's remembered rows take their place, or nothing.
@@ -47,7 +50,7 @@ export function useCollection(uid, table, orderField = 'created_at', direction =
       setLoading(true)
     }
 
-    fetchRows(key, uid, table, orderField, direction).then(({ data, error }) => {
+    fetchRows(key, uid, table, orderField, direction, columns).then(({ data, error }) => {
       if (cancelled) return
       if (error) {
         console.error(error)
@@ -64,11 +67,40 @@ export function useCollection(uid, table, orderField = 'created_at', direction =
     return () => {
       cancelled = true
     }
-  }, [uid, table, orderField, direction, reload])
+  }, [uid, table, orderField, direction, columns, reload])
 
   // 4th element is the last load error (null when fine); data is kept on a
   // failed refresh so a bad connection doesn't look like lost data.
   return [data, loading, () => setReload((r) => r + 1), error]
+}
+
+// Every column of a workout except the sets (`entries`, by far the biggest
+// part). For screens that only need dates, names, durations and coach
+// feedback, like Home.
+export const SESSION_LIGHT_COLUMNS =
+  'id, user_id, routine_id, routine_name, category, date, notes, created_at, trainer_comment, started_at, duration_minutes, reviewed_at, trainer_comment_at, trainer_comment_seen_at, gym_id'
+
+// One workout by id, read fresh (the edit screen starts its form from it).
+// Returns [session, loading, refresh, error]; session is null when there is
+// no such workout.
+export function useSession(uid, id) {
+  const [state, setState] = useState({ key: '', session: null, error: null })
+  const [reload, setReload] = useState(0)
+  const key = `${uid}|${id}`
+  useEffect(() => {
+    if (!uid || !id) return
+    let cancelled = false
+    supabase.from('sessions').select('*').eq('id', id).eq('user_id', uid).maybeSingle().then(({ data, error }) => {
+      if (cancelled) return
+      if (error) console.error(error)
+      setState((prev) => ({ key, session: error ? (prev.key === key ? prev.session : null) : data || null, error: error || null }))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [uid, id, key, reload])
+  const mine = state.key === key
+  return [mine ? state.session : null, !mine, () => setReload((r) => r + 1), mine ? state.error : null]
 }
 
 // Reads the shared global_exercises table — no user_id filter, since it's
