@@ -179,7 +179,7 @@ export default function SessionDetail() {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-[30px] leading-9 min-w-0">{sessionTitle(session, t)}</h1>
+          <h1 className="text-[1.875rem] leading-9 min-w-0">{sessionTitle(session, t)}</h1>
           <div className="shrink-0 flex items-center gap-2">
             <Link
               to={`/history/${session.id}/share`}
@@ -197,7 +197,7 @@ export default function SessionDetail() {
             </Link>
           </div>
         </div>
-        <p className="text-chalkdim text-[13px] tabular-nums">{meta.join(' · ')}</p>
+        <p className="text-chalkdim text-[0.8125rem] tabular-nums">{meta.join(' · ')}</p>
         <div className="mt-1 flex items-center gap-2 flex-wrap">
           <CategoryTag category={session.category} />
           {/* Only while the routine still exists. Quieter than Share / Edit. */}
@@ -214,7 +214,7 @@ export default function SessionDetail() {
 
       <TrainerComment session={session} effectiveUid={effectiveUid} isAdmin={isAdmin && (isOwner || !!actingAs)} isNew={unseen} onSaved={refresh} t={t} />
 
-      {session.notes && <p className="text-chalkdim text-[15px] px-1">{session.notes}</p>}
+      {session.notes && <p className="text-chalkdim text-[0.9375rem] px-1">{session.notes}</p>}
 
       {previous.length > 0 && (
         <ComparePanel
@@ -247,7 +247,7 @@ export default function SessionDetail() {
               <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
                 {/* One tap to how this exercise has gone over time. */}
                 {entry.exerciseId ? (
-                  <h2 className="text-[17px] leading-6">
+                  <h2 className="text-[1.0625rem] leading-6">
                     <Link
                       to={`/stats?exercise=${encodeURIComponent(entry.exerciseId)}`}
                       aria-label={t('sessionDetail.exerciseProgress', { name: entryName(entry, exById, lang) })}
@@ -258,7 +258,7 @@ export default function SessionDetail() {
                     </Link>
                   </h2>
                 ) : (
-                  <h2 className="text-[17px] leading-6">{entryName(entry, exById, lang)}</h2>
+                  <h2 className="text-[1.0625rem] leading-6">{entryName(entry, exById, lang)}</h2>
                 )}
                 {entry.category === 'cardio' && <Badge tone="cardio">{t('sessionCard.cardioBadge')}</Badge>}
                 {entry.category !== 'cardio' && entry.timed ? <Badge tone="brass">{t('exercises.timedBadge')}</Badge> : entry.category !== 'cardio' && entry.bodyweight && <Badge tone="brass">{t('sessionCard.bodyweightBadge')}</Badge>}
@@ -274,7 +274,7 @@ export default function SessionDetail() {
               />
             </div>
             {target && (
-              <p className="flex items-center gap-1.5 flex-wrap px-4 pb-2 -mt-1 text-[13px] text-chalkdim tabular-nums">
+              <p className="flex items-center gap-1.5 flex-wrap px-4 pb-2 -mt-1 text-[0.8125rem] text-chalkdim tabular-nums">
                 <Target size={13} className="shrink-0" aria-hidden="true" />
                 <span>
                   {t('workout.targetLine')}{' '}
@@ -293,10 +293,10 @@ export default function SessionDetail() {
               {(entry.sets || []).map((s, j) => (
                 <div
                   key={j}
-                  className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-overlay/[0.06] text-[15px] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
+                  className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-overlay/[0.06] text-[0.9375rem] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
                 >
                   {/* Warm-ups read "W" and sit muted; working sets count from 1. */}
-                  <span className="w-6 shrink-0 text-chalkdim text-[13px]">{isWarmup(s) ? t('sessionCard.warmupShort') : ++n}</span>
+                  <span className="w-6 shrink-0 text-chalkdim text-[0.8125rem]">{isWarmup(s) ? t('sessionCard.warmupShort') : ++n}</span>
                   <span className="flex-1 min-w-0">{formatSet(entry, s, t)}</span>
                   {prs[j] && (
                     <span className="shrink-0 rounded-full bg-accentsoft text-accent text-xs font-semibold px-2 py-0.5">
@@ -403,10 +403,10 @@ function TrainerComment({ session, effectiveUid, isAdmin, isNew, onSaved, t }) {
         <div className="min-w-0">
           <span className="eyebrow inline-flex items-center gap-1.5 flex-wrap">
             {t('sessionDetail.trainerFeedback')}
-            {isNew && <span className="text-[11px] normal-case tracking-normal rounded-full px-2 py-0.5 font-semibold bg-accent/15 text-accent">{t('sessionDetail.newFeedback')}</span>}
+            {isNew && <span className="text-[0.6875rem] normal-case tracking-normal rounded-full px-2 py-0.5 font-semibold bg-accent/15 text-accent">{t('sessionDetail.newFeedback')}</span>}
             <InfoTip text={t('sessionDetail.feedbackVisibilityTip')} />
           </span>
-          <p className="text-[15px] mt-0.5">
+          <p className="text-[0.9375rem] mt-0.5">
             {session.trainer_comment || <span className="text-chalkdim">{t('sessionDetail.noFeedbackYet')}</span>}
           </p>
         </div>
@@ -463,7 +463,7 @@ function PreviousRows({ entry, compared, lang, t }) {
         {compared.map((o) => {
           const e = matchingEntry(entry, o)
           return (
-            <li key={o.id} className="flex items-center gap-3 min-h-[32px] text-[13px] tabular-nums">
+            <li key={o.id} className="flex items-center gap-3 min-h-[32px] text-[0.8125rem] tabular-nums">
               <span className="w-14 shrink-0 text-chalkdim">{shortDate(lang, o.date)}</span>
               <bdi dir="ltr" className="flex-1 min-w-0 truncate text-start" style={{ textAlign: 'start' }}>
                 {e ? compactSets(e, t) : <span className="text-chalkdim">{t('sessionDetail.notDoneThen')}</span>}
@@ -525,7 +525,7 @@ function ComparePanel({ session, previous, compared, count, setCount, exById, la
         <h2 className="text-base text-chalk">{t('sessionDetail.compareTitle')}</h2>
         <span className="text-xs text-chalkdim">{t('sessionDetail.compareCount')(previous.length)}</span>
       </div>
-      <div role="tablist" className="flex gap-1.5 overflow-x-auto scrollbar-thin -mx-1 px-1 -my-1 py-1">
+      <div role="tablist" className="flex flex-wrap gap-1.5 -mx-1 px-1 -my-1 py-1">
         {options.map(([n, label]) => (
           <button
             key={n}

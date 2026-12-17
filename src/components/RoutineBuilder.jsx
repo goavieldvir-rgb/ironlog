@@ -421,7 +421,7 @@ export default function RoutineBuilder() {
                         value={it.restSeconds}
                         onChange={(v) => updateItem(i, { restSeconds: v })}
                         emptyLabel={exRest != null ? t('rest.exerciseDefault', { time: formatRest(exRest) }) : t('rest.timerDefault')}
-                        className="text-sm num ms-1 max-w-[9.5rem]"
+                        className="text-[1rem] num ms-1 max-w-[9.5rem]"
                       />
                     )
                   })()}
@@ -468,7 +468,7 @@ export default function RoutineBuilder() {
                   onChange={(e) => updateItem(i, { coachNote: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                   maxLength={140}
-                  className="w-full text-sm resize-none overflow-hidden"
+                  className="w-full text-base resize-none overflow-hidden"
                   placeholder={t('routines.coachNotePlaceholder')}
                   aria-label={t('routines.coachNoteLabel')}
                 />

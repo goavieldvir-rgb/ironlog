@@ -104,6 +104,7 @@ function ClipPickerModal({ value, auto, onPick, onClose, required = false }) {
           <Search size={16} className="absolute top-1/2 -translate-y-1/2 start-3 text-chalkdim pointer-events-none" aria-hidden="true" />
           <input
             type="search"
+            enterKeyHint="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('clips.search')}
@@ -193,7 +194,7 @@ export function ClipChooser({ value, onChange, name, nameHe, label, error }) {
                   <span className="block w-full aspect-square rounded-[9px] overflow-hidden bg-white">
                     <img src={c.still} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </span>
-                  <span className="text-[11px] leading-[14px] text-chalk line-clamp-2"><bdi>{clipLabel(c.slug)}</bdi></span>
+                  <span className="text-[0.6875rem] leading-[0.875rem] text-chalk line-clamp-2"><bdi>{clipLabel(c.slug)}</bdi></span>
                 </button>
               )
             })}

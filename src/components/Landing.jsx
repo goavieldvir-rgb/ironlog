@@ -55,10 +55,10 @@ export default function Landing() {
         <section className="mx-auto max-w-[1160px] px-5 sm:px-8 pt-12 sm:pt-20 lg:pt-24 grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-10 items-center">
           <div className="flex flex-col gap-6 lg:pb-16">
             <Eyebrow>{c.eyebrow}</Eyebrow>
-            <h1 className="text-[42px] leading-[1.02] sm:text-[60px] lg:text-[70px] font-semibold tracking-[-0.035em] text-balance">
+            <h1 className="text-[2.625rem] leading-[1.02] sm:text-[3.75rem] lg:text-[4.375rem] font-semibold tracking-[-0.035em] text-balance">
               {c.title}
             </h1>
-            <p className="text-chalkdim text-[17px] sm:text-[19px] leading-[1.55] max-w-[36rem]">{c.lede}</p>
+            <p className="text-chalkdim text-[1.0625rem] sm:text-[1.1875rem] leading-[1.55] max-w-[36rem]">{c.lede}</p>
             <div ref={heroCta} className="flex flex-col gap-3 pt-2">
               <Cta href={mailto} label={c.cta} />
               <p className="text-chalkdim text-sm">{c.ctaNote}</p>
@@ -97,10 +97,10 @@ export default function Landing() {
                 key={i}
                 className={`flex sm:flex-col items-baseline sm:items-start gap-5 sm:gap-3 py-6 sm:py-9 sm:px-8 first:sm:ps-0 ${i ? 'border-t sm:border-t-0 sm:border-s border-line' : ''}`}
               >
-                <dt className="num text-[44px] sm:text-[64px] leading-none font-semibold tracking-[-0.04em] text-chalk min-w-[5.5ch] sm:min-w-0">
+                <dt className="num text-[2.75rem] sm:text-[4rem] leading-none font-semibold tracking-[-0.04em] text-chalk min-w-[5.5ch] sm:min-w-0">
                   {n}
                 </dt>
-                <dd className="text-chalkdim text-[15px] leading-snug max-w-[22ch]">{label}</dd>
+                <dd className="text-chalkdim text-[0.9375rem] leading-snug max-w-[22ch]">{label}</dd>
               </div>
             ))}
           </dl>
@@ -112,8 +112,8 @@ export default function Landing() {
           <ul className="mt-8 sm:mt-10">
             {c.replace.map(([before, after], i) => (
               <li key={i} className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-1.5 sm:gap-10 py-5 sm:py-6 border-t border-line last:border-b">
-                <span className="text-chalkdim text-[17px] sm:text-[20px] line-through decoration-accent/80 decoration-2">{before}</span>
-                <span className="text-chalk text-[17px] sm:text-[20px] leading-snug">{after}</span>
+                <span className="text-chalkdim text-[1.0625rem] sm:text-[1.25rem] line-through decoration-accent/80 decoration-2">{before}</span>
+                <span className="text-chalk text-[1.0625rem] sm:text-[1.25rem] leading-snug">{after}</span>
               </li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ export default function Landing() {
           <div className="rounded-[28px] bg-surface px-5 pt-10 sm:px-12 sm:pt-14 overflow-hidden grid lg:grid-cols-2 gap-10 items-end">
             <div className="flex flex-col gap-4 lg:pb-14 self-center">
               <SectionTitle>{c.bilingualTitle}</SectionTitle>
-              <p className="text-chalkdim text-[17px] leading-[1.6] max-w-[32rem]">{c.bilingualBody}</p>
+              <p className="text-chalkdim text-[1.0625rem] leading-[1.6] max-w-[32rem]">{c.bilingualBody}</p>
             </div>
             <div className="h-[340px] sm:h-[460px] overflow-hidden flex justify-center gap-3 sm:gap-5" dir="ltr">
               <Phone src={shot('workout-en-phone')} alt={landing.en.shotAlt.workout} lang="en" className="w-[46%] max-w-[250px]" />
@@ -146,11 +146,11 @@ export default function Landing() {
           <ol className="mt-8 sm:mt-10 grid sm:grid-cols-3 gap-px bg-line rounded-[20px] overflow-hidden">
             {c.steps.map(([title, body], i) => (
               <li key={i} className="bg-ink sm:bg-surface p-6 sm:p-8 flex flex-col gap-3">
-                <span className="num text-accent text-[15px] font-semibold" dir="ltr">
+                <span className="num text-accent text-[0.9375rem] font-semibold" dir="ltr">
                   0{i + 1}
                 </span>
-                <h3 className="text-[20px] font-semibold tracking-[-0.01em]">{title}</h3>
-                <p className="text-chalkdim text-[15px] leading-relaxed">{body}</p>
+                <h3 className="text-[1.25rem] font-semibold tracking-[-0.01em]">{title}</h3>
+                <p className="text-chalkdim text-[0.9375rem] leading-relaxed">{body}</p>
               </li>
             ))}
           </ol>
@@ -160,8 +160,8 @@ export default function Landing() {
         <section className="mx-auto max-w-[1160px] px-5 sm:px-8 pt-24 sm:pt-40 pb-16">
           <div className="border-t border-line pt-12 sm:pt-16 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 lg:gap-16 items-end">
             <div className="flex flex-col gap-5">
-              <h2 className="text-[38px] sm:text-[56px] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{c.finalTitle}</h2>
-              <p className="text-chalkdim text-[17px] leading-[1.6] max-w-[34rem]">{c.finalBody}</p>
+              <h2 className="text-[2.375rem] sm:text-[3.5rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">{c.finalTitle}</h2>
+              <p className="text-chalkdim text-[1.0625rem] leading-[1.6] max-w-[34rem]">{c.finalBody}</p>
             </div>
             <div ref={finalCta} className="flex flex-col gap-4">
               <Cta href={mailto} label={c.cta} />
@@ -236,12 +236,12 @@ function Feature({ f, n, flip, lang, alts }) {
             <span className="num text-accent" dir="ltr">0{n}</span>
             <span>{f.label}</span>
           </Eyebrow>
-          <h2 className="text-[32px] sm:text-[44px] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">{f.title}</h2>
-          <p className="text-chalkdim text-[17px] leading-[1.6] max-w-[34rem]">{f.body}</p>
+          <h2 className="text-[2rem] sm:text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance">{f.title}</h2>
+          <p className="text-chalkdim text-[1.0625rem] leading-[1.6] max-w-[34rem]">{f.body}</p>
         </div>
         <ul className="flex flex-col">
           {f.points.map((p, i) => (
-            <li key={i} className="flex gap-3.5 py-3.5 border-t border-line last:border-b text-[15px] sm:text-base leading-snug">
+            <li key={i} className="flex gap-3.5 py-3.5 border-t border-line last:border-b text-[0.9375rem] sm:text-base leading-snug">
               <span className="mt-[0.6em] h-[2px] w-3 shrink-0 bg-accent" aria-hidden="true" />
               <span>{p}</span>
             </li>
@@ -296,18 +296,18 @@ function Screen({ src, alt, className = '' }) {
 }
 
 function Eyebrow({ children }) {
-  return <p className="flex items-center gap-2.5 text-[13px] sm:text-sm font-medium text-chalkdim">{children}</p>
+  return <p className="flex items-center gap-2.5 text-[0.8125rem] sm:text-sm font-medium text-chalkdim">{children}</p>
 }
 
 function SectionTitle({ children }) {
-  return <h2 className="text-[30px] sm:text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{children}</h2>
+  return <h2 className="text-[1.875rem] sm:text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{children}</h2>
 }
 
 function Cta({ href, label, compact = false, ...rest }) {
   return (
     <a
       href={href}
-      className={`press group inline-flex items-center justify-between gap-4 rounded-[14px] bg-accent text-onaccent font-semibold hover:bg-accent/90 transition-colors ${compact ? 'w-full min-h-[52px] px-5 text-[16px]' : 'w-full sm:w-fit min-h-[58px] px-6 text-[17px]'}`}
+      className={`press group inline-flex items-center justify-between gap-4 rounded-[14px] bg-accent text-onaccent font-semibold hover:bg-accent/90 transition-colors ${compact ? 'w-full min-h-[52px] px-5 text-[1rem]' : 'w-full sm:w-fit min-h-[58px] px-6 text-[1.0625rem]'}`}
       {...rest}
     >
       <span>{label}</span>
@@ -331,7 +331,7 @@ function EmailLine({ copyLabel, copiedLabel }) {
   }
   return (
     <div className="flex items-center justify-between gap-3 rounded-[14px] bg-surface ps-4 pe-1.5 min-h-[52px]">
-      <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center flex-1 min-w-0 min-h-[44px] text-[15px] text-chalk" dir="ltr">
+      <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center flex-1 min-w-0 min-h-[44px] text-[0.9375rem] text-chalk" dir="ltr">
         <span className="truncate">{CONTACT_EMAIL}</span>
       </a>
       <button

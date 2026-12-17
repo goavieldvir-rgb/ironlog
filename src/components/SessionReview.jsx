@@ -84,8 +84,8 @@ export default function SessionReview({
         <SheetGrabber drag={drag} />
         <div className="flex items-start gap-3 px-5 pt-1 sm:pt-5 pb-3" {...drag.handleProps}>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[22px] leading-7 break-words">{title}</h2>
-            <p className="text-chalkdim text-[13px] mt-0.5 num">{meta.join(' · ')}</p>
+            <h2 className="text-[1.375rem] leading-7 break-words">{title}</h2>
+            <p className="text-chalkdim text-[0.8125rem] mt-0.5 num">{meta.join(' · ')}</p>
           </div>
           <button
             type="button"
@@ -104,14 +104,14 @@ export default function SessionReview({
               <MessageSquareText size={15} className="text-chalkdim shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <div className="eyebrow">{t('sessionDetail.trainerFeedback')}</div>
-                <p className="text-[15px] mt-0.5 whitespace-pre-wrap break-words">{session.trainer_comment}</p>
+                <p className="text-[0.9375rem] mt-0.5 whitespace-pre-wrap break-words">{session.trainer_comment}</p>
               </div>
             </div>
           )}
           {full?.notes && (
             <div className="px-1">
               <div className="eyebrow">{t('person2.theirNote')}</div>
-              <p className="text-chalkdim text-[15px] mt-0.5 whitespace-pre-wrap break-words" dir="auto">
+              <p className="text-chalkdim text-[0.9375rem] mt-0.5 whitespace-pre-wrap break-words" dir="auto">
                 {full.notes}
               </p>
             </div>
@@ -128,7 +128,7 @@ export default function SessionReview({
             return (
               <section key={i} className="bg-surface rounded-[18px] overflow-hidden shrink-0">
                 <div className="flex items-center gap-2 flex-wrap px-4 pt-3 pb-2">
-                  <h3 className="text-[16px] leading-6 min-w-0 break-words">{entryName(entry, exById, lang)}</h3>
+                  <h3 className="text-[1rem] leading-6 min-w-0 break-words">{entryName(entry, exById, lang)}</h3>
                   {entry.category === 'cardio' && <Badge tone="cardio">{t('sessionCard.cardioBadge')}</Badge>}
                   {entry.category !== 'cardio' && entry.timed ? (
                     <Badge tone="brass">{t('exercises.timedBadge')}</Badge>
@@ -143,9 +143,9 @@ export default function SessionReview({
                     return (
                       <div
                         key={j}
-                        className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-overlay/[0.06] text-[15px] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
+                        className={`flex items-center gap-3 min-h-[44px] px-4 border-t border-overlay/[0.06] text-[0.9375rem] tabular-nums ${isWarmup(s) ? 'text-chalkdim' : ''}`}
                       >
-                        <span className="w-6 shrink-0 text-chalkdim text-[13px]">{isWarmup(s) ? t('sessionCard.warmupShort') : ++n}</span>
+                        <span className="w-6 shrink-0 text-chalkdim text-[0.8125rem]">{isWarmup(s) ? t('sessionCard.warmupShort') : ++n}</span>
                         <span className="flex-1 min-w-0">{plain ? <bdi dir="ltr">{text}</bdi> : text}</span>
                         {prs[j] && (
                           <span className="shrink-0 rounded-full bg-accentsoft text-accent text-xs font-semibold px-2 py-0.5">
@@ -185,7 +185,7 @@ export default function SessionReview({
               </Button>
             )}
           </div>
-          <button type="button" onClick={() => onOpenAccount(session)} className="press self-center min-h-[44px] px-3 text-[13px] text-chalkdim underline underline-offset-2">
+          <button type="button" onClick={() => onOpenAccount(session)} className="press self-center min-h-[44px] px-3 text-[0.8125rem] text-chalkdim underline underline-offset-2">
             {t('person2.openInAccount')}
           </button>
         </div>

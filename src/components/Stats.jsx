@@ -344,7 +344,7 @@ export default function Stats() {
 
   return (
     <div className="flex flex-col gap-6 pb-[120px]">
-      <h1 className="text-[30px] leading-9">{t('stats.title')}</h1>
+      <h1 className="text-[1.875rem] leading-9">{t('stats.title')}</h1>
 
       {loading && !hasData && <StatsSkeleton />}
 
@@ -360,8 +360,8 @@ export default function Stats() {
       {hasData && (
         <>
           <div className="flex flex-col gap-1.5">
-            <p className="text-[26px] leading-8 font-semibold tracking-[-0.015em] tabular-nums">{headline}</p>
-            <p className="text-[15px] leading-[21px] text-chalkdim tabular-nums">{supportParts.join(' · ')}</p>
+            <p className="text-[1.625rem] leading-8 font-semibold tracking-[-0.015em] tabular-nums">{headline}</p>
+            <p className="text-[0.9375rem] leading-[1.3125rem] text-chalkdim tabular-nums">{supportParts.join(' · ')}</p>
           </div>
 
           <WeeklyChart
@@ -419,7 +419,7 @@ export default function Stats() {
           )}
 
           <section className="bg-surface rounded-[22px] p-[18px] flex flex-col gap-3">
-            <h2 className="text-[15px] leading-5 flex items-center gap-1.5 flex-wrap">
+            <h2 className="text-[0.9375rem] leading-5 flex items-center gap-1.5 flex-wrap">
               {t('stats.progressByExercise')}
               <InfoTip text={t('stats.progressTip')} />
             </h2>
@@ -540,7 +540,7 @@ export default function Stats() {
           </section>
 
           <section className="flex flex-col gap-2.5">
-            <h2 className="text-[17px] leading-[22px] flex items-center gap-1.5 flex-wrap">
+            <h2 className="text-[1.0625rem] leading-[1.375rem] flex items-center gap-1.5 flex-wrap">
               {t('stats.personalRecords')}
               <InfoTip text={t('stats.recordsTip')} />
             </h2>
@@ -551,8 +551,8 @@ export default function Stats() {
                 {records.map((r, i) => (
                   <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[58px] py-2.5 border-b border-overlay/[0.07] last:border-b-0">
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <p className="text-[15px] leading-5 font-medium truncate">{recordLabels[i]}</p>
-                      <p className="text-chalkdim text-[13px] leading-[18px]">{shortDate(lang, r.date)}</p>
+                      <p className="text-[0.9375rem] leading-5 font-medium truncate">{recordLabels[i]}</p>
+                      <p className="text-chalkdim text-[0.8125rem] leading-[1.125rem]">{shortDate(lang, r.date)}</p>
                     </div>
                     <p className="num text-base font-semibold text-end shrink-0">
                       {r.category === 'cardio'
@@ -566,7 +566,7 @@ export default function Stats() {
                             : `${r.weight}${r.unit} × ${r.reps}`}
                     </p>
                     {r.category === 'cardio' && (r.farthest != null || r.bestPace != null) && (
-                      <p className="num text-chalkdim text-[13px] basis-full">
+                      <p className="num text-chalkdim text-[0.8125rem] basis-full">
                         {r.farthest != null && (
                           <>
                             {t('stats.farthest')} <bdi dir="ltr">{formatDistance(r.farthest)}{r.unit === 'mi' ? 'mi' : 'km'}</bdi>
@@ -628,8 +628,8 @@ function WeeklyChart({ title, caption, data, dataKey, yWidth, allowDecimals = tr
   return (
     <section className="bg-surface rounded-[22px] pt-[18px] px-[18px] pb-3.5 flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] leading-5">{title}</h2>
-        <span className="text-[13px] text-chalkdim tabular-nums shrink-0">{caption}</span>
+        <h2 className="text-[0.9375rem] leading-5">{title}</h2>
+        <span className="text-[0.8125rem] text-chalkdim tabular-nums shrink-0">{caption}</span>
       </div>
       <div dir="ltr">
         <ResponsiveContainer width="100%" height={150}>

@@ -290,7 +290,7 @@ export default function Layout() {
           <div ref={sheetRef} {...dialogProps} className="md:hidden fixed inset-0 z-40 bg-ink flex flex-col outline-none" aria-label={t('nav.more')}>
             <div style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
               <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-                <h1 className="text-[30px] leading-9">{t('nav.more')}</h1>
+                <h1 className="text-[1.875rem] leading-9">{t('nav.more')}</h1>
                 <button className="press w-11 h-11 rounded-full bg-surface flex items-center justify-center" aria-label={t('common.close')} onClick={() => setOpen(false)}>
                   <X size={20} />
                 </button>
@@ -304,7 +304,7 @@ export default function Layout() {
                   end={l.end}
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
                       isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                     }`
                   }
@@ -318,7 +318,7 @@ export default function Layout() {
                   to="/messages"
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                    `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
                       isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                     }`
                   }
@@ -331,7 +331,7 @@ export default function Layout() {
                 to="/notifications"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
@@ -342,7 +342,7 @@ export default function Layout() {
                 to="/account"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
@@ -353,7 +353,7 @@ export default function Layout() {
                 to="/help"
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] whitespace-nowrap ${
+                  `flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] whitespace-nowrap ${
                     isActive ? 'bg-surface2 text-chalk' : 'text-chalkdim'
                   }`
                 }
@@ -363,7 +363,7 @@ export default function Layout() {
               <button
                 onClick={toggleLang}
                 aria-pressed={lang === 'he'}
-                className="flex items-center justify-between gap-2 px-3 min-h-[52px] rounded-[14px] text-[15px] text-chalkdim whitespace-nowrap"
+                className="flex items-center justify-between gap-2 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] text-chalkdim whitespace-nowrap"
               >
                 <span>{t('layout.language')}</span>
                 <span className="flex rounded-md bg-surface2 p-0.5 text-xs num">
@@ -371,7 +371,7 @@ export default function Layout() {
                   <span lang="he" className={`px-2 py-1 rounded ${lang === 'he' ? 'bg-ink text-chalk' : 'text-chalkdim'}`}>עב</span>
                 </span>
               </button>
-              <button onClick={logout} className="flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[15px] text-irontext whitespace-nowrap">
+              <button onClick={logout} className="flex items-center gap-3 px-3 min-h-[52px] rounded-[14px] text-[0.9375rem] text-irontext whitespace-nowrap">
                 <LogOut size={16} /> {t('nav.logout')}
               </button>
             </nav>
@@ -394,11 +394,11 @@ export default function Layout() {
               half-legible behind the blur. The bar (z-25) and this fade
               (z-20) sit below every dialog backdrop (z-30 and up), so an
               open dialog covers them. Toasts (z-50) stay above. */}
-          <div aria-hidden="true" className="md:hidden fixed inset-x-0 bottom-0 z-20 h-32 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/90" />
+          <div aria-hidden="true" className="tabbar-fade md:hidden fixed inset-x-0 bottom-0 z-20 h-32 pointer-events-none bg-gradient-to-b from-ink/0 to-ink/90" />
           <nav
             data-tour="tabs"
             aria-label={t('nav.tabs')}
-            className="md:hidden fixed inset-x-4 z-[25] h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-bar/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgb(0_0_0/calc(0.5*var(--shadow-k)))]"
+            className="tabbar md:hidden fixed inset-x-4 z-[25] h-16 p-1.5 rounded-[24px] grid grid-cols-5 gap-1 bg-bar/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14),0_12px_32px_rgb(0_0_0/calc(0.5*var(--shadow-k)))]"
             style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
           >
             {tabs.map((tab) => (
@@ -408,7 +408,7 @@ export default function Layout() {
                 end={tab.end}
                 data-tour={TOUR_KEYS[tab.to]}
                 className={({ isActive }) =>
-                  `press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium transition-colors duration-150 ${
+                  `press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium transition-colors duration-150 ${
                     isActive ? 'bg-overlay/[0.08] text-chalk' : 'text-muted'
                   }`
                 }
@@ -417,7 +417,7 @@ export default function Layout() {
                   <tab.icon size={22} strokeWidth={1.75} aria-hidden="true" />
                   {tab.to === unreadTo && <CountBadge n={unreadMessages} label={t('messages.unreadLabel')} corner />}
                 </span>
-                <span className="truncate max-w-full px-1">{t(tab.labelKey)}</span>
+                <span className="truncate max-w-full px-0.5">{t(tab.labelKey)}</span>
               </NavLink>
             ))}
             <button
@@ -426,7 +426,7 @@ export default function Layout() {
               data-tour="tab-more"
               aria-expanded={open}
               aria-haspopup="dialog"
-              className="press flex flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-medium text-muted"
+              className="press flex flex-col items-center justify-center gap-0.5 tabbar-item rounded-[18px] text-xs font-medium text-muted"
             >
               <span className="relative">
                 <Ellipsis size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -449,7 +449,7 @@ function CountBadge({ n, label, corner = false }) {
     <span
       role="img"
       aria-label={label(n)}
-      className={`num inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-onaccent text-[11px] font-bold leading-none ${
+      className={`num inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-onaccent text-[0.6875rem] font-bold leading-none ${
         corner ? 'absolute -top-1.5 -end-2.5 ring-2 ring-bar' : ''
       }`}
     >

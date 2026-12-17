@@ -517,8 +517,8 @@ function Diary() {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           {actingAs && <div className="eyebrow mb-1"><bdi>{actingAs.name || actingAs.email}</bdi></div>}
-          <h1 className="text-[30px] leading-9 font-semibold truncate">{dayLabel}</h1>
-          <p className="text-chalkdim text-[15px] flex items-center flex-wrap gap-x-2">
+          <h1 className="text-[1.875rem] leading-9 font-semibold truncate">{dayLabel}</h1>
+          <p className="text-chalkdim text-[0.9375rem] flex items-center flex-wrap gap-x-2">
             <label className="hit relative inline-flex items-center gap-1 min-h-[32px] whitespace-nowrap cursor-pointer hover:text-chalk">
               <bdi>{dateLine}</bdi>
               <CalendarDays size={15} aria-hidden="true" />
@@ -655,7 +655,7 @@ function Diary() {
                 <div className="flex items-center justify-between gap-2">
                   {/* Only the name here: the meal's totals sit on one line under
                       its foods, so the numbers aren't shown twice. */}
-                  <h2 id={`meal-${m}`} className="text-[17px] font-semibold min-w-0 flex-1 truncate">
+                  <h2 id={`meal-${m}`} className="text-[1.0625rem] font-semibold min-w-0 flex-1 truncate">
                     {mealLabel(t, m)}
                   </h2>
                   <div className="flex items-center gap-1 shrink-0">
@@ -696,18 +696,18 @@ function Diary() {
                       <SwipeRow key={r.id} hint={r === rows[0] && m === mealsFor(logs).find((x) => logs.some((l) => l.meal === x))} deleteLabel={t('nutrition.removeItem', { name: logName(r, lang) })} onDelete={() => onDeleteLog(r)}>
                         <button type="button" onClick={() => push({ type: 'edit', row: r })} className="w-full flex items-center justify-between gap-3 px-4 min-h-[60px] py-2 text-start hover:bg-surface2 press-row">
                           <div className="min-w-0 flex-1">
-                            <span dir="auto" className="block truncate text-[15px] leading-5 font-medium text-start">{logName(r, lang)}</span>
+                            <span dir="auto" className="block truncate text-[0.9375rem] leading-5 font-medium text-start">{logName(r, lang)}</span>
                             {r.grams != null && (
-                              <span className="block text-chalkdim text-[13px] leading-[18px] truncate">
+                              <span className="block text-chalkdim text-[0.8125rem] leading-[1.125rem] truncate">
                                 <AmountText row={r} />
                               </span>
                             )}
                           </div>
                           <div className="text-end shrink-0">
-                            <div className="whitespace-nowrap text-[15px] font-semibold">
+                            <div className="whitespace-nowrap text-[0.9375rem] font-semibold">
                               <N mono>{fmt(r.protein, 1)}</N> <span>{g}</span>
                             </div>
-                            <div className="text-chalkdim text-[13px] whitespace-nowrap">
+                            <div className="text-chalkdim text-[0.8125rem] whitespace-nowrap">
                               <N mono>{fmt(r.kcal, 0)}</N> {k}
                             </div>
                           </div>
@@ -715,7 +715,7 @@ function Diary() {
                       </SwipeRow>
                     ))}
                     {rows.length > 1 && (
-                      <li className="flex items-center justify-between gap-3 px-4 min-h-[44px] py-2 text-[13px] text-chalkdim">
+                      <li className="flex items-center justify-between gap-3 px-4 min-h-[44px] py-2 text-[0.8125rem] text-chalkdim">
                         <span>{t('nutrition.total')}</span>
                         <span className="whitespace-nowrap">
                           <N mono className="text-chalk font-medium">{fmt(mt.protein, 0)}</N> {g} {t('nutrition.proteinWord')} · <N mono>{fmt(mt.kcal, 0)}</N> {k}
@@ -902,16 +902,16 @@ function RepeatMeal({ rows, day, meal, onClick }) {
     >
       <Repeat size={18} className="text-chalkdim shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <span className="block text-[15px] leading-5 font-medium">
+        <span className="block text-[0.9375rem] leading-5 font-medium">
           {day === 'today' ? t('nutrition.repeatMealToday') : day === 'yesterday' ? t('nutrition.repeatMealYesterday') : t('nutrition.repeatMealDay', { day })}
         </span>
-        <span dir="auto" className="block text-chalkdim text-[13px] leading-[18px] truncate text-start">
+        <span dir="auto" className="block text-chalkdim text-[0.8125rem] leading-[1.125rem] truncate text-start">
           {rows.map((r) => logName(r, lang)).join(', ')}
         </span>
       </div>
-      <div className="text-end shrink-0 text-[13px] text-chalkdim whitespace-nowrap">
+      <div className="text-end shrink-0 text-[0.8125rem] text-chalkdim whitespace-nowrap">
         <div>
-          <N mono className="text-chalk font-semibold text-[15px]">{fmt(tot.protein, 1)}</N> {t('nutrition.g')}
+          <N mono className="text-chalk font-semibold text-[0.9375rem]">{fmt(tot.protein, 1)}</N> {t('nutrition.g')}
         </div>
         <div>
           <N mono>{fmt(tot.kcal, 0)}</N> {t('nutrition.kcalUnit')}
@@ -953,8 +953,8 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
       <div className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-3">
           <div className="flex items-baseline flex-wrap gap-x-2 min-w-0">
-            <N mono className="text-[44px] leading-[48px] font-semibold tracking-[-0.03em]">{fmt(p, 0)}</N>
-            <span className="text-chalkdim text-[15px] whitespace-nowrap">
+            <N mono className="text-[2.75rem] leading-[3rem] font-semibold tracking-[-0.03em]">{fmt(p, 0)}</N>
+            <span className="text-chalkdim text-[0.9375rem] whitespace-nowrap">
               {targets?.protein != null ? (
                 <>
                   {t('nutrition.of')} <N mono>{fmt(targets.protein, 1)}</N> {g} {t('nutrition.proteinWord')}
@@ -1027,19 +1027,22 @@ function Summary({ totals, targets, canEdit, onEdit, onShare }) {
           [t('nutrition.fat'), totals.fat, targets?.fat],
         ].map(([label, v, target]) => (
           <div key={label} className="min-w-0">
-            <span className="text-chalkdim whitespace-nowrap">
+            <span className="text-chalkdim">
               {label}{' '}
-              <N mono className="text-chalk font-medium">{fmt(v, 0)}</N>
-              {target != null && (
-                <>
-                  {' / '}
-                  <N mono>{fmt(target, 1)}</N>
-                </>
-              )}{' '}
-              {g}
+              {/* The figures and their unit wrap as one piece, never "190 / g". */}
+              <span className="whitespace-nowrap">
+                <N mono className="text-chalk font-medium">{fmt(v, 0)}</N>
+                {target != null && (
+                  <>
+                    {' / '}
+                    <N mono>{fmt(target, 1)}</N>
+                  </>
+                )}{' '}
+                {g}
+              </span>
             </span>
             {target != null && (
-              <div className="text-chalkdim text-xs whitespace-nowrap mt-0.5">
+              <div className="text-chalkdim text-xs mt-0.5">
                 <N mono>{fmt(Math.abs(target - v), 0)}</N> {g} {target - v >= 0 ? t('nutrition.left') : t('nutrition.overTarget')}
               </div>
             )}

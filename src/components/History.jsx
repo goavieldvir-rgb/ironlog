@@ -57,10 +57,12 @@ function sessionMeta(s, t, lang, gym) {
   }
   const parts = []
   if (gym) parts.push(gym)
-  if (sets > 0) parts.push(`${sets} ${t(sets === 1 ? 'history.setLabelOne' : 'history.setsLabel')}`)
-  if (s.duration_minutes) parts.push(t('workout.durationShort', { min: s.duration_minutes }))
-  if (volume > 0) parts.push(`${Math.round(volume).toLocaleString(dateLocale(lang))} ${unit}`)
-  if (km > 0) parts.push(`${formatDistance(km)} ${kmLabel}`)
+  // A number and its unit stay together (non-breaking space); the line breaks between the pieces instead.
+  const NB = '\u00A0'
+  if (sets > 0) parts.push(`${sets}${NB}${t(sets === 1 ? 'history.setLabelOne' : 'history.setsLabel')}`)
+  if (s.duration_minutes) parts.push(t('workout.durationShort', { min: s.duration_minutes }).replace(/(\d) /, `$1${NB}`))
+  if (volume > 0) parts.push(`${Math.round(volume).toLocaleString(dateLocale(lang))}${NB}${unit}`)
+  if (km > 0) parts.push(`${formatDistance(km)}${NB}${kmLabel}`)
   // Each piece is isolated left-to-right so a Hebrew unit can't reorder its number.
   return parts.map((p) => `\u2066${p}\u2069`).join(' · ')
 }
@@ -155,7 +157,7 @@ export default function History() {
   return (
     <div className="flex flex-col gap-4 pb-[120px]">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[30px] leading-9">{t('history.title')}</h1>
+        <h1 className="text-[1.875rem] leading-9">{t('history.title')}</h1>
         <button
           type="button"
           onClick={() => setShowDateFilter((v) => !v)}
@@ -175,11 +177,12 @@ export default function History() {
           <Search size={20} strokeWidth={1.75} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-chalkdim/70 pointer-events-none" />
           <input
             type="search"
+            enterKeyHint="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('history.searchPlaceholder')}
             aria-label={t('history.searchPlaceholder')}
-            className="w-full h-11 ps-11 pe-3.5 bg-surface rounded-[12px] border-0 text-[15px]"
+            className="w-full h-11 ps-11 pe-3.5 bg-surface rounded-[12px] border-0 text-[1rem]"
           />
         </div>
         <InfoTip text={t('history.searchTip')} />
@@ -262,8 +265,8 @@ export default function History() {
       {groups.map((g) => (
         <section key={g.key} className="flex flex-col gap-2 mt-1">
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-[15px] leading-5">{g.name}</h2>
-            <span className="text-[13px] text-chalkdim">
+            <h2 className="text-[0.9375rem] leading-5">{g.name}</h2>
+            <span className="text-[0.8125rem] text-chalkdim">
               {g.rows.length === 1 ? t('history.sessionCountOne') : t('history.sessionCountMany', { n: g.rows.length })}
             </span>
           </div>
@@ -279,16 +282,16 @@ export default function History() {
                 >
                   <Link to={`/history/${s.id}`} className="flex-1 min-w-0 flex items-center gap-3.5 self-stretch ps-4 py-2 text-chalk">
                     <div className="w-[34px] shrink-0 flex flex-col items-center">
-                      <span className="text-[12px] leading-[14px] text-chalkdim">{dow}</span>
-                      <span className="text-[19px] leading-6 font-semibold tabular-nums">{day}</span>
+                      <span className="text-[0.75rem] leading-[0.875rem] text-chalkdim">{dow}</span>
+                      <span className="text-[1.1875rem] leading-6 font-semibold tabular-nums">{day}</span>
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <span className="text-[15px] leading-5 font-medium truncate">
+                      <span className="text-[0.9375rem] leading-5 font-medium truncate">
                         {!actingAs && hasUnreadFeedback(s) && <FeedbackDot label={t('history.newFeedback')} />}
                         {sessionTitle(s, t)}
                       </span>
-                      {names(s) && <span className="text-[13px] leading-[18px] text-chalkdim truncate">{names(s)}</span>}
-                    <span className="text-[13px] leading-[18px] text-chalkdim truncate tabular-nums">{sessionMeta(s, t, lang, gymsOn ? gymLabel(sessionGymId(s, gyms), gyms, mainName, t) : null)}</span>
+                      {names(s) && <span className="text-[0.8125rem] leading-[1.125rem] text-chalkdim truncate">{names(s)}</span>}
+                    <span className="text-[0.8125rem] leading-[1.125rem] text-chalkdim break-words tabular-nums">{sessionMeta(s, t, lang, gymsOn ? gymLabel(sessionGymId(s, gyms), gyms, mainName, t) : null)}</span>
                     </div>
                   </Link>
                   {/* Straight to the share cards, for a workout saved without sharing. */}

@@ -138,7 +138,7 @@ export default function Water({ uid, date, today, onPickDate, onToast, focus, on
   return (
     <section ref={sectionRef} className="flex flex-col gap-2.5" aria-labelledby="water-h">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="water-h" className="text-[17px] font-semibold">{t('water.title')}</h2>
+        <h2 id="water-h" className="text-[1.0625rem] font-semibold">{t('water.title')}</h2>
         <span className="flex items-center gap-1">
           <span className="text-chalkdim text-sm whitespace-nowrap">
             {goal != null ? (

@@ -98,7 +98,7 @@ function ReorderLayer({ items, hint, bind }) {
   const rowY = settling ? over * PITCH : placed.rowY
   return createPortal(
     <div className="reorder-overlay fixed inset-0 z-[60] bg-ink/95 backdrop-blur-sm touch-none select-none" data-reorder-overlay>
-      <p className="absolute z-20 top-0 inset-x-0 px-6 pt-[calc(env(safe-area-inset-top)+22px)] pb-3 bg-ink text-center text-[13px] leading-[18px] text-chalkdim">{hint}</p>
+      <p className="absolute z-20 top-0 inset-x-0 px-6 pt-[calc(env(safe-area-inset-top)+22px)] pb-3 bg-ink text-center text-[0.8125rem] leading-[1.125rem] text-chalkdim">{hint}</p>
       <div className="absolute inset-0 mx-auto max-w-md">
         {items.map((it, i) => {
           const held = i === drag.from
@@ -122,7 +122,7 @@ function ReorderLayer({ items, hint, bind }) {
                 style={held ? undefined : { animationDelay: `${Math.min(Math.abs(i - drag.from), 6) * 22}ms` }}
               >
                 <GripVertical size={18} className={`shrink-0 ${held ? 'text-accent' : 'text-chalkdim'}`} aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-[16px] font-semibold">{it.name}</span>
+                <span className="min-w-0 flex-1 truncate text-[1rem] font-semibold">{it.name}</span>
                 {it.linked && <Link2 size={14} className="shrink-0 text-chalkdim" aria-hidden="true" />}
               </div>
             </div>

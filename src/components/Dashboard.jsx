@@ -283,7 +283,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4 pb-[120px]">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[30px] leading-9">
+        <h1 className="text-[1.875rem] leading-9">
           {actingAs
             ? `${effectiveName}${t('dashboard.trainingLog')}`
             : `${t(greetingKey(now.getHours()))}${firstName ? `, ${firstName}` : ''}`}
@@ -339,8 +339,8 @@ export default function Dashboard() {
               {t('dashboard.inProgress')}
               <InfoTip text={t('dashboard.inProgressTip')} />
             </div>
-            <p className="text-[20px] font-semibold leading-tight">{isFreestyleSession(draft) ? t('workout.freestyleSession') : draft.routineName}</p>
-            <p className="text-chalkdim text-[13px] mt-1">
+            <p className="text-[1.25rem] font-semibold leading-tight">{isFreestyleSession(draft) ? t('workout.freestyleSession') : draft.routineName}</p>
+            <p className="text-chalkdim text-[0.8125rem] mt-1">
               {timeAgo(draft.savedAt, t)} · {t('dashboard.exerciseLoggedSoFar')(draft.entries?.length || 0)}
             </p>
           </div>
@@ -349,14 +349,14 @@ export default function Dashboard() {
                 nested version is invalid HTML and could need two taps. */}
             <Link
               to={`/workout/${draft.routineId || 'freestyle'}`}
-              className="press flex-1 inline-flex items-center justify-center gap-2 rounded-[14px] min-h-[48px] text-[15px] font-semibold bg-accent text-onaccent hover:bg-accent/90 transition-colors"
+              className="press flex-1 inline-flex items-center justify-center gap-2 rounded-[14px] min-h-[48px] text-[0.9375rem] font-semibold bg-accent text-onaccent hover:bg-accent/90 transition-colors"
             >
               <Play size={15} fill="currentColor" /> {t('dashboard.resume')}
             </Link>
             <button
               type="button"
               onClick={() => discardDraft(draft.routineKey)}
-              className="press text-chalkdim text-[14px] hover:text-irontext px-4 min-h-12 rounded-[14px]"
+              className="press text-chalkdim text-[0.875rem] hover:text-irontext px-4 min-h-12 rounded-[14px]"
             >
               {t('dashboard.discard')}
             </button>
@@ -370,7 +370,7 @@ export default function Dashboard() {
           className="press-row flex items-center gap-3 rounded-[18px] bg-accent/10 border border-accent/25 px-4 min-h-[60px] py-3 text-chalk"
         >
           <MessageSquareText size={18} className="text-accent shrink-0" />
-          <span className="flex-1 min-w-0 text-[15px] leading-5">
+          <span className="flex-1 min-w-0 text-[0.9375rem] leading-5">
             {unreadFeedback.length === 1
               ? t('dashboard.feedbackBanner')
               : t('dashboard.feedbackBannerMany', { n: unreadFeedback.length })}
@@ -386,8 +386,8 @@ export default function Dashboard() {
       {/* Keeps the 44px row the week editor's pencil sits in, even with no streaks yet. */}
       {!(showWeekStreak || showFoodStreak) && (sessionsLoading && !sessionsError ? <HomeStreaksSkeleton /> : <div className="h-11" aria-hidden="true" />)}
       {(showWeekStreak || showFoodStreak) && (
-        <div data-tour="streaks" className="flex items-center gap-2">
-          <span className="flex items-center gap-1 text-[13px] font-medium text-chalkdim pe-1 shrink-0">
+        <div data-tour="streaks" className="flex flex-wrap items-center gap-x-2 pe-11">
+          <span className="flex items-center gap-1 text-[0.8125rem] font-medium text-chalkdim pe-1 shrink-0">
             <Flame size={15} aria-hidden="true" className="text-accent" />
             {t('dashboard.streaksLabel')}
           </span>
@@ -396,28 +396,28 @@ export default function Dashboard() {
             (weekStreak > 0 ? (
               <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakWorkouts')} data-testid="streak-workouts" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
                 <StreakIcon Icon={Dumbbell} kept={weekKept} play={celebrate.week} onDone={() => celebrate.done('week')} />
-                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[17px] font-semibold" />
-                <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
+                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[1.0625rem] font-semibold" />
+                <span className="text-[0.8125rem] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
               </button>
             ) : (
               <Link to="/stats" aria-label={t('dashboard.streakWorkouts')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
                 <StreakIcon Icon={Dumbbell} kept={weekKept} play={celebrate.week} onDone={() => celebrate.done('week')} />
-                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[17px] font-semibold" />
-                <span className="text-[13px] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
+                <StreakNum value={weekStreak} play={celebrate.week} className="num text-[1.0625rem] font-semibold" />
+                <span className="text-[0.8125rem] text-chalkdim">{t('dashboard.streakWeeksUnit')(weekStreak)}</span>
               </Link>
             ))}
           {showFoodStreak &&
             (foodStreak.count > 0 ? (
               <button type="button" onClick={() => setShareStreaks(true)} aria-label={t('dashboard.streakFood')} data-testid="streak-food" className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
                 <StreakIcon Icon={Apple} kept={foodStreak.loggedToday} play={celebrate.food} onDone={() => celebrate.done('food')} />
-                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[17px] font-semibold" />
-                <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
+                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[1.0625rem] font-semibold" />
+                <span className="text-[0.8125rem] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
               </button>
             ) : (
               <Link to="/nutrition" aria-label={t('dashboard.streakFood')} className="press-row flex items-center gap-1.5 h-11 min-w-0 pe-2">
                 <StreakIcon Icon={Apple} kept={foodStreak.loggedToday} play={celebrate.food} onDone={() => celebrate.done('food')} />
-                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[17px] font-semibold" />
-                <span className="text-[13px] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
+                <StreakNum value={foodStreak.count} play={celebrate.food} className="num text-[1.0625rem] font-semibold" />
+                <span className="text-[0.8125rem] text-chalkdim">{t('dashboard.streakDaysUnit')(foodStreak.count)}</span>
               </Link>
             ))}
         </div>
@@ -463,17 +463,17 @@ export default function Dashboard() {
       {showRest && (
         <section className="bg-surface rounded-[22px] p-5 flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">
+            <h2 className="text-2xl leading-[1.875rem] tracking-[-0.015em]">
               {allDoneToday ? (loggedToday ? t('dashboard.doneToday') : t('dashboard.restDay')) : t('dashboard.plannedRestDay')}
             </h2>
-            <p className="text-[14px] leading-5 text-chalkdim">
+            <p className="text-[0.875rem] leading-5 text-chalkdim">
               {allDoneToday ? plannedToday.map((r) => r.name).join(' + ') : t('dashboard.nothingPlannedToday')}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setPanelReq({ day: todayDow, n: Date.now(), other: true })}
-            className="press h-[54px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+            className="press h-[54px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] transition-colors text-[1rem] font-semibold flex items-center justify-center gap-2"
           >
             <Play size={16} fill="currentColor" aria-hidden="true" />
             {allDoneToday ? t('dashboard.startSomethingElse') : t('dashboard.startAnyway')}
@@ -523,7 +523,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
       <div className={`flex flex-col gap-1 ${items.length > 0 ? 'cursor-pointer' : ''}`} onClick={items.length > 0 ? () => setOpen((v) => !v) : undefined}>
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <div className="flex items-center justify-between gap-3 min-w-0">
-          <h2 className="text-2xl leading-[30px] tracking-[-0.015em]">{routine.name}</h2>
+          <h2 className="text-2xl leading-[1.875rem] tracking-[-0.015em]">{routine.name}</h2>
           {items.length > 0 && (
             <button type="button" aria-expanded={open} aria-label={t('dashboard.exercisesCount')(items.length)}
               onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }}
@@ -532,14 +532,14 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
             </button>
           )}
         </div>
-        <p className="text-[14px] leading-5 text-chalkdim">{parts.join(' · ')}</p>
+        <p className="text-[0.875rem] leading-5 text-chalkdim">{parts.join(' · ')}</p>
       </div>
       {open && items.length > 0 && (
         <div className="flex flex-col -mt-2">
           {items.map((it, i) => (
             <div key={i} className={`flex items-center justify-between gap-3 border-t border-overlay/[0.07] ${items.length > 5 ? 'py-2.5' : 'py-3'}`}>
-              <span className="text-[15px] leading-5 truncate">{entryName(it, exById, lang)}</span>
-              <bdi dir="ltr" className="num text-[14px] text-chalkdim whitespace-nowrap">
+              <span className="text-[0.9375rem] leading-5 truncate">{entryName(it, exById, lang)}</span>
+              <bdi dir="ltr" className="num text-[0.875rem] text-chalkdim whitespace-nowrap">
                 {it.targetSets || it.targetDuration ? itemTarget(routine, it, t) : ''}
               </bdi>
             </div>
@@ -548,7 +548,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
       )}
       <Link
         to={`/workout/${routine.id}`}
-        className="press h-[54px] rounded-[14px] bg-accent text-onaccent hover:bg-accent/90 transition-colors text-[16px] font-semibold flex items-center justify-center gap-2"
+        className="press h-[54px] rounded-[14px] bg-accent text-onaccent hover:bg-accent/90 transition-colors text-[1rem] font-semibold flex items-center justify-center gap-2"
       >
         <Play size={16} fill="currentColor" />
         {t('dashboard.startWorkout')}
@@ -558,7 +558,7 @@ function TodayHero({ routine, others, eyebrow = null, othersLabel = null, sessio
         <Link
           key={r.id}
           to={`/workout/${r.id}`}
-          className="press flex items-center justify-between gap-3 rounded-[14px] px-4 min-h-[48px] bg-surface2 text-chalk hover:bg-surface2/70 text-[15px] font-medium transition-colors"
+          className="press flex items-center justify-between gap-3 rounded-[14px] px-4 min-h-[48px] bg-surface2 text-chalk hover:bg-surface2/70 text-[0.9375rem] font-medium transition-colors"
         >
           <span className="truncate">{t('dashboard.startRoutine', { name: r.name })}</span>
           <Play size={14} fill="currentColor" className="shrink-0" />
@@ -573,7 +573,7 @@ function OnboardingChecklist({ steps, t }) {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-[17px]">{t('dashboard.getSetUp')}</h2>
+        <h2 className="text-[1.0625rem]">{t('dashboard.getSetUp')}</h2>
         <span className="eyebrow">
           {doneCount}/{steps.length}
         </span>
@@ -626,7 +626,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
   return (
     <Card className="!p-4" data-tour="weight">
       <form onSubmit={submit} className="flex flex-col gap-2">
-        <label htmlFor="quick-weight" className="text-[15px] font-medium">
+        <label htmlFor="quick-weight" className="text-[0.9375rem] font-medium">
           {t('dashboard.logWeightTitle')}
         </label>
         <div className="flex items-center gap-2">
@@ -652,7 +652,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
           </Button>
         </div>
         {rangeError && (
-          <p role="alert" className="text-[13px] text-irontext">
+          <p role="alert" className="text-[0.8125rem] text-irontext">
             {t('dashboard.logWeightRange', { min, max, unit })}
           </p>
         )}
@@ -670,7 +670,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
                     setPickedUnit(u)
                     setRangeError(false)
                   }}
-                  className={`press min-h-[44px] min-w-[52px] rounded-[8px] text-[13px] ${
+                  className={`press min-h-[44px] min-w-[52px] rounded-[8px] text-[0.8125rem] ${
                     pickedUnit === u ? 'bg-chalk text-ink font-semibold' : 'text-chalkdim hover:text-chalk'
                   }`}
                 >
@@ -679,7 +679,7 @@ function WeightQuickCard({ last, t, onSave, onHide }) {
               ))}
             </div>
           )}
-          <button type="button" onClick={onHide} className="press text-chalkdim text-[13px] hover:text-chalk min-h-[44px] px-2">
+          <button type="button" onClick={onHide} className="press text-chalkdim text-[0.8125rem] hover:text-chalk min-h-[44px] px-2">
             {t('dashboard.logWeightHide')}
           </button>
         </div>
@@ -703,11 +703,11 @@ function MessageBanner({ to, title, preview, count, t }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
-          <span className="text-[15px] font-semibold leading-5 min-w-0 break-words">{title}</span>
-          <span className="num shrink-0 mt-px text-[11px] leading-[18px] font-bold rounded-full bg-accent text-onaccent px-1.5 min-w-[18px] text-center">{count > 99 ? '99+' : count}</span>
+          <span className="text-[0.9375rem] font-semibold leading-5 min-w-0 break-words">{title}</span>
+          <span className="num shrink-0 mt-px text-[0.6875rem] leading-[1.125rem] font-bold rounded-full bg-accent text-onaccent px-1.5 min-w-[18px] text-center">{count > 99 ? '99+' : count}</span>
         </span>
-        {preview && <span className="text-[14px] leading-5 text-chalkdim mt-1 line-clamp-2 break-words">{preview}</span>}
-        <span className="block text-[13px] text-accent font-medium mt-1.5">{t('messages.openReply')}</span>
+        {preview && <span className="text-[0.875rem] leading-5 text-chalkdim mt-1 line-clamp-2 break-words">{preview}</span>}
+        <span className="block text-[0.8125rem] text-accent font-medium mt-1.5">{t('messages.openReply')}</span>
       </span>
       <ForwardChevron size={16} className="text-chalkdim shrink-0 self-center" />
     </Link>

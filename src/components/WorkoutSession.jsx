@@ -149,7 +149,7 @@ function AddExerciseSheet({ options, recentIds, onPick, onBrowse, onClose, t }) 
       key={o.id}
       type="button"
       onClick={() => onPick(o.id)}
-      className="press-row w-full text-start px-3 min-h-[48px] text-[15px] text-chalk hover:bg-surface2 rounded-md flex items-center"
+      className="press-row w-full text-start px-3 min-h-[48px] text-[0.9375rem] text-chalk hover:bg-surface2 rounded-md flex items-center"
     >
       <span className="truncate">{o.label}</span>
     </button>
@@ -183,13 +183,13 @@ function AddExerciseSheet({ options, recentIds, onPick, onBrowse, onClose, t }) 
         <div className="flex-1 overflow-y-auto -mx-2 px-2 min-h-[160px]">
           {recent.length > 0 && (
             <section aria-label={t('workout.addSheetRecent')}>
-              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wide text-chalkdim" aria-hidden="true">{t('workout.addSheetRecent')}</p>
+              <p className="px-3 pt-1 pb-1 text-[0.6875rem] uppercase tracking-wide text-chalkdim" aria-hidden="true">{t('workout.addSheetRecent')}</p>
               {recent.map(row)}
             </section>
           )}
           {rest.length > 0 && (
             <section aria-label={t('workout.addSheetAll')}>
-              {recent.length > 0 && <p className="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-chalkdim" aria-hidden="true">{t('workout.addSheetAll')}</p>}
+              {recent.length > 0 && <p className="px-3 pt-3 pb-1 text-[0.6875rem] uppercase tracking-wide text-chalkdim" aria-hidden="true">{t('workout.addSheetAll')}</p>}
               {rest.map(row)}
             </section>
           )}
@@ -1068,8 +1068,8 @@ export default function WorkoutSession() {
             <X size={22} strokeWidth={1.75} />
           </Link>
           <div className="flex flex-col items-center min-w-0">
-            <h1 className="text-[15px] leading-5 font-semibold truncate max-w-full">{title}</h1>
-            <p className="text-[13px] leading-[18px] text-chalkdim num flex items-center gap-1 max-w-full">
+            <h1 className="text-[0.9375rem] leading-5 font-semibold truncate max-w-full">{title}</h1>
+            <p className="text-[0.8125rem] leading-[1.125rem] text-chalkdim num flex flex-wrap items-center justify-center gap-x-1 max-w-full">
               {elapsedMin != null && elapsedMin <= 300 && (
                 <>
                   <span className="truncate">{t('workout.elapsed', { min: elapsedMin })}</span>
@@ -1100,14 +1100,14 @@ export default function WorkoutSession() {
             onClick={handleFinish}
             data-tour="ws-finish"
             disabled={saving || saved || entries.length === 0 || (gymsOn && gymChoice === undefined)}
-            className="press justify-self-end h-11 px-3 text-[15px] font-semibold text-accent disabled:opacity-40 disabled:pointer-events-none"
+            className="press justify-self-end h-11 px-3 text-[0.9375rem] font-semibold text-accent disabled:opacity-40 disabled:pointer-events-none"
           >
             {saved ? t('workout.saved') : saving ? t('workout.saving') : t('workout.finish')}
           </button>
         </header>
 
         {staleSince && (
-          <div className="rounded-xl bg-surface2 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" role="status">
+          <div className="rounded-xl bg-surface2 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem]" role="status">
             <p className="text-chalk flex-1 min-w-[200px]">
               {t('workout.staleDraft', { date: fmtDate(lang, new Date(staleSince), { day: 'numeric', month: 'short' }) })}
             </p>
@@ -1131,7 +1131,7 @@ export default function WorkoutSession() {
         )}
 
         {gymsOn && gymChoice !== undefined && (
-          <label className="relative self-center inline-flex items-center gap-1.5 h-9 ps-3 pe-2.5 rounded-full bg-surface2 text-[13px] font-medium text-chalk focus-within:ring-2 focus-within:ring-accent">
+          <label className="relative self-center inline-flex items-center gap-1.5 h-9 ps-3 pe-2.5 rounded-full bg-surface2 text-[0.8125rem] font-medium text-chalk focus-within:ring-2 focus-within:ring-accent">
             <MapPin size={14} className="text-accent" aria-hidden="true" />
             <span className="sr-only">{t('gyms.pickerLabel')}</span>
             <span className="truncate max-w-[60vw]">{gymLabel(gymId, gyms, mainName, t)}</span>

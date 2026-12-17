@@ -27,7 +27,7 @@ import { AmountText, N, SheetHeader, mealLabel, useDirtyForm } from './parts.jsx
 // macros, and the day against the targets. Same page for coach and trainee.
 
 const Macros = ({ tot, g, k, t }) => (
-  <span className="text-chalkdim text-[13px] whitespace-nowrap">
+  <span className="text-chalkdim text-[0.8125rem] whitespace-nowrap">
     <N mono className="text-chalk font-semibold">{fmt(tot.kcal, 0)}</N> {k} · <N mono>{fmt(tot.protein, 0)}</N> {t('nutrition.proteinLetter')} ·{' '}
     <N mono>{fmt(tot.carbs, 0)}</N> {t('nutrition.carbsLetter')} · <N mono>{fmt(tot.fat, 0)}</N> {t('nutrition.fatLetter')}
   </span>
@@ -66,7 +66,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
           const opts = ordered.filter((o) => o.meal === m)
           return (
             <section key={m} className="flex flex-col gap-2" aria-label={mealLabel(t, m)}>
-              <h3 className="text-[15px] font-semibold">{mealLabel(t, m)}</h3>
+              <h3 className="text-[0.9375rem] font-semibold">{mealLabel(t, m)}</h3>
               {opts.map((o, n) => {
                 const items = (Array.isArray(o.items) ? o.items : []).filter(Boolean)
                 const tot = sumLogs(items)
@@ -74,7 +74,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                 return (
                   <div key={o.id} className="bg-surface rounded-[18px] px-4 py-3 flex flex-col gap-1.5 border border-overlay/[0.06]">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span dir="auto" className="text-[14px] font-medium truncate text-start">
+                      <span dir="auto" className="text-[0.875rem] font-medium truncate text-start">
                         {opts.length > 1 ? t('nutrition.planOption', { n: n + 1 }) : ''}
                         {opts.length > 1 && o.name ? ' · ' : ''}
                         {o.name && (opts.length > 1 || o.name !== mealLabel(t, m)) ? o.name : ''}
@@ -94,7 +94,7 @@ export function MealPlanView({ coachMeals, targets, coach, onImport, onManage, o
                     <Macros tot={tot} g={g} k={k} t={t} />
                     <ul className="flex flex-col divide-y divide-overlay/[0.06]">
                       {items.map((it, i) => (
-                        <li key={i} className="py-1.5 text-[13px] leading-[18px]">
+                        <li key={i} className="py-1.5 text-[0.8125rem] leading-[1.125rem]">
                           <span dir="auto" className="block text-start">
                             {logName(it, lang)}
                             {it.grams != null && <span className="text-chalkdim"> · <AmountText row={it} /></span>}
@@ -222,7 +222,7 @@ function ChoiceRow({ c, first, uid, onChange, onRemove }) {
       <div className="flex items-center gap-2">
         {!first && <span className="text-chalkdim text-xs shrink-0">{t('nutrition.planOr')}</span>}
         <div className="min-w-0 flex-1">
-          <span dir="auto" className={`block truncate text-[14px] text-start ${c.food ? '' : 'text-brass'}`}>
+          <span dir="auto" className={`block truncate text-[0.875rem] text-start ${c.food ? '' : 'text-brass'}`}>
             {c.food ? foodName(c.food, lang) : t('nutrition.importNoFood', { name: c.orig })}
           </span>
           {c.food && (
@@ -262,12 +262,13 @@ function ChoiceRow({ c, first, uid, onChange, onRemove }) {
             dir="auto"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            enterKeyHint="search"
             placeholder={t('nutrition.importSearch')}
             aria-label={t('nutrition.importSearch')}
-            className="w-full min-h-[40px] rounded-lg bg-surface px-3 text-[14px]"
+            className="w-full min-h-[40px] rounded-lg bg-surface px-3 text-[1rem]"
           />
           {(results || []).map((f) => (
-            <button key={f.id} type="button" onClick={() => pick(f)} className="min-h-[44px] px-2 text-start text-[14px] rounded-lg hover:bg-surface truncate" dir="auto">
+            <button key={f.id} type="button" onClick={() => pick(f)} className="min-h-[44px] px-2 text-start text-[0.875rem] rounded-lg hover:bg-surface truncate" dir="auto">
               {foodName(f, lang)} <span className="text-chalkdim text-xs"><N mono>{fmt(f.kcal, 0)}</N> {t('nutrition.kcalUnit')}<bdi>/100{t('nutrition.g')}</bdi></span>
             </button>
           ))}
@@ -367,7 +368,7 @@ export function ImportPlanView({ uid, authUid, existing, onBack, onClose, onSave
               onChange={(e) => setText(e.target.value)}
               placeholder={t('nutrition.importPlaceholder')}
               aria-label={t('nutrition.importTitle')}
-              className="w-full rounded-[14px] bg-surface2 p-3 text-[14px] leading-5"
+              className="w-full rounded-[14px] bg-surface2 p-3 text-[1rem] leading-5"
             />
             {empty && <p className="text-sm" role="alert">{t('nutrition.importNothing')}</p>}
             <Button className="w-full min-h-[44px]" disabled={busy || !text.trim()} onClick={review}>
@@ -386,13 +387,13 @@ export function ImportPlanView({ uid, authUid, existing, onBack, onClose, onSave
                       value={m.meal}
                       aria-label={t('nutrition.importSlot')}
                       onChange={(e) => setMeals((ms) => ms.map((x) => (x.key === m.key ? { ...x, meal: e.target.value, name: x.name === mealLabel(t, x.meal) ? '' : x.name } : x)))}
-                      className="min-h-[40px] max-w-[40%] truncate rounded-lg bg-surface px-2 text-[14px]"
+                      className="min-h-[40px] max-w-[40%] truncate rounded-lg bg-surface px-2 text-[1rem]"
                     >
                       {ALL_MEALS.map((k) => (
                         <option key={k} value={k}>{mealLabel(t, k)}</option>
                       ))}
                     </select>
-                    <span dir="auto" className="flex-1 min-w-0 truncate text-[13px] text-chalkdim text-start">{m.name === mealLabel(t, m.meal) ? '' : m.name}</span>
+                    <span dir="auto" className="flex-1 min-w-0 truncate text-[0.8125rem] text-chalkdim text-start">{m.name === mealLabel(t, m.meal) ? '' : m.name}</span>
                     <span className="text-chalkdim text-xs whitespace-nowrap">
                       <N mono>{fmt(tot.kcal, 0)}</N> {t('nutrition.kcalUnit')} · <N mono>{fmt(tot.protein, 0)}</N> {t('nutrition.g')}
                     </span>

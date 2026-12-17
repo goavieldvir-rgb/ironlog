@@ -236,7 +236,7 @@ export default function WeeklySchedule({ effectiveUid, routines, routinesLoading
             >
               <span className="text-xs leading-4 text-chalkdim">{t(`dashboard.dayShort${dow}`).charAt(0)}</span>
               <span
-                className={`w-9 h-9 rounded-full flex items-center justify-center text-[15px] tabular-nums ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-[0.9375rem] tabular-nums ${
                   isToday ? 'bg-chalk text-ink font-semibold' : logged ? 'bg-surface2 text-chalk font-medium' : 'text-chalkdim font-medium'
                 }`}
               >
@@ -464,11 +464,11 @@ function CoachWeek({ t, today, weekDates, planLoading, hasRoutines, readOnly, ro
               >
                 <span className={`w-10 shrink-0 text-xs ${isToday ? 'text-chalk font-semibold' : 'text-chalkdim'}`}>
                   {t(`dashboard.dayShort${dow}`)}
-                  <span className="block num text-[11px] text-chalkdim/70 font-normal">{Number(weekDates[dow].slice(8))}</span>
+                  <span className="block num text-[0.6875rem] text-chalkdim/70 font-normal">{Number(weekDates[dow].slice(8))}</span>
                 </span>
                 <span className={`flex-1 min-w-0 text-sm break-words ${list.length > 0 ? 'text-chalk' : 'text-chalkdim'}`}>{plan}</span>
                 {logged && (
-                  <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-chalkdim" title={t('dashboard.alreadyLogged')}>
+                  <span className="shrink-0 inline-flex items-center gap-1 text-[0.6875rem] text-chalkdim" title={t('dashboard.alreadyLogged')}>
                     <Check size={13} className="text-good" />
                     <span className="sr-only">{t('dashboard.alreadyLogged')}</span>
                   </span>

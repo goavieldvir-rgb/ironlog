@@ -101,14 +101,15 @@ export default function ExerciseSelect({ value, onChange, options, placeholder, 
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t('common.searchExercises')}
-              className="!border-0 !bg-transparent !px-0 !py-0 text-sm w-full"
+              enterKeyHint="search"
+            className="!border-0 !bg-transparent !px-0 !py-0 text-base w-full"
             />
           </div>
           <div id={listId} role="listbox" aria-label={placeholder} className="max-h-56 overflow-y-auto">
             {filtered.length === 0 && <p className="text-chalkdim text-sm px-3 py-3">{t('common.noMatches')}</p>}
             {sections.map((sec, si) => (
               <div key={si} role={sec.label ? 'group' : undefined} aria-label={sec.label || undefined}>
-                {sec.label && <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wide text-chalkdim" aria-hidden="true">{sec.label}</p>}
+                {sec.label && <p className="px-3 pt-2 pb-1 text-[0.6875rem] uppercase tracking-wide text-chalkdim" aria-hidden="true">{sec.label}</p>}
                 {sec.items.map((o) => (
                   <button
                     key={o.id}

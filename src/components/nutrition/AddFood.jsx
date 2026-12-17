@@ -607,8 +607,8 @@ export default function AddFood({ meal, setMeal, uid, authUid, date, today, onCl
                     return (
                       <li key={p.key} className="flex items-center gap-3 py-2.5">
                         <div className="min-w-0 flex-1">
-                          <div className="font-medium text-[15px] truncate"><bdi>{title}</bdi></div>
-                          <div dir="auto" className="text-chalkdim text-[13px] truncate text-start">{p.items.map((r) => logName(r, lang)).join(', ')}</div>
+                          <div className="font-medium text-[0.9375rem] truncate"><bdi>{title}</bdi></div>
+                          <div dir="auto" className="text-chalkdim text-[0.8125rem] truncate text-start">{p.items.map((r) => logName(r, lang)).join(', ')}</div>
                           <Stats protein={tot.protein} kcal={tot.kcal} />
                         </div>
                         {addBtn(p.key, t('nutrition.addPastLabel', { title, meal: mealLabel(t, meal) }), () => logPast(p))}

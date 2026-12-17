@@ -471,9 +471,13 @@ export default function PersonDetail() {
         <Link to="/people" className="hit eyebrow inline-flex items-center gap-1 min-h-[44px] -mb-1">
           <BackChevron size={14} /> {t('roster.title')}
         </Link>
-        <div className="flex items-center gap-3">
-          {derived.adh != null ? <AdherenceRing pct={derived.adh} /> : <Initials name={name} />}
-          <h1 className="text-[26px] leading-8 min-w-0 flex-1 break-words line-clamp-2">{name}</h1>
+        {/* The buttons drop to their own line when the name has a word too long to sit beside them, so a name never breaks inside a word. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex min-w-min flex-1 items-center gap-3">
+            {derived.adh != null ? <AdherenceRing pct={derived.adh} /> : <Initials name={name} />}
+            <h1 className="text-[1.625rem] leading-8 min-w-0 flex-1 break-words">{name}</h1>
+          </div>
+          <div className="flex shrink-0 items-center gap-3 ms-auto">
           {canMessage && (
             <button
               type="button"
@@ -484,7 +488,7 @@ export default function PersonDetail() {
             >
               <MessageSquare size={20} className="rtl:-scale-x-100" />
               {unread > 0 && (
-                <span className="absolute -top-1 -end-1 min-w-[20px] h-5 px-1 rounded-full bg-chalk text-ink num text-[11px] font-bold inline-flex items-center justify-center">{unread}</span>
+                <span className="absolute -top-1 -end-1 min-w-[20px] h-5 px-1 rounded-full bg-chalk text-ink num text-[0.6875rem] font-bold inline-flex items-center justify-center">{unread}</span>
               )}
             </button>
           )}
@@ -494,10 +498,11 @@ export default function PersonDetail() {
             trigger={<MoreHorizontal size={20} />}
             triggerClassName="press inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-full bg-surface2 text-chalk"
           />
+          </div>
         </div>
         {p.removed_at && <p className="text-irontext text-sm mt-1">{t('people.removedNotice')}</p>}
         {(goalText || checkinPart) ? (
-          <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[13.5px] leading-5 mt-1 py-1 break-words">
+          <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[0.84375rem] leading-5 mt-1 py-1 break-words">
             {goalText && (
               <>
                 {t('person2.goalPrefix')}: <bdi>{goalText}</bdi>
@@ -508,24 +513,26 @@ export default function PersonDetail() {
           </button>
         ) : (
           isPerson && (
-            <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[13.5px] mt-1 py-1 underline underline-offset-2">
+            <button type="button" onClick={() => setTab('settings')} className="press-row hit block w-full text-start text-chalkdim text-[0.84375rem] mt-1 py-1 underline underline-offset-2">
               {t('person2.setGoal')}
             </button>
           )
         )}
       </div>
 
-      <div className="card px-2 py-3 grid grid-cols-4" data-shot="stats">
+      <div className="stats-wrap">
+      <div className="stats-grid card px-2 py-3 grid grid-cols-4" data-shot="stats">
         {stats.map((s) => (
           <div key={s.label} className="min-w-0 px-2 border-s border-line first:border-s-0">
-            <div className="num text-[17px] leading-6 text-chalk font-semibold break-words">{s.value}</div>
-            <div className="text-[11px] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
-            {s.sub && <div className="text-[11px] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
+            <div className="num text-[1.0625rem] leading-6 text-chalk font-semibold break-words">{s.value}</div>
+            <div className="text-[0.6875rem] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
+            {s.sub && <div className="text-[0.6875rem] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
           </div>
         ))}
       </div>
+      </div>
 
-      <div className="flex gap-0.5 rounded-[16px] bg-surface p-1" role="tablist" aria-label={t('person2.tabsAria')}>
+      <div className="flex gap-0.5 rounded-[16px] bg-surface p-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={t('person2.tabsAria')}>
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -533,7 +540,7 @@ export default function PersonDetail() {
             role="tab"
             aria-selected={cur === key}
             onClick={() => setTab(key)}
-            className={`press hit flex-auto min-w-0 rounded-[12px] px-1.5 min-h-10 text-[13px] min-[400px]:text-sm font-medium whitespace-nowrap ${cur === key ? 'bg-chalk text-ink' : 'text-chalkdim'}`}
+            className={`press hit flex-[1_0_auto] rounded-[12px] px-1.5 min-h-10 text-[0.8125rem] min-[400px]:text-sm font-medium whitespace-nowrap ${cur === key ? 'bg-chalk text-ink' : 'text-chalkdim'}`}
           >
             {label}
           </button>
@@ -571,7 +578,7 @@ export default function PersonDetail() {
                   return (
                     <li key={s.id} className="flex items-center gap-3 py-3 border-t border-line first:border-t-0">
                       <div className="min-w-0 flex-1">
-                        <div className="text-[15px] font-medium break-words">{sessionTitle(s, t)}</div>
+                        <div className="text-[0.9375rem] font-medium break-words">{sessionTitle(s, t)}</div>
                         <div className="text-xs text-chalkdim num mt-0.5">{meta.join(' · ')}</div>
                       </div>
                       <PillButton primary={i === 0} onClick={() => setReviewId(s.id)} aria-label={`${t('person2.review')}: ${sessionTitle(s, t)}`}>
@@ -583,7 +590,7 @@ export default function PersonDetail() {
                 {derived.checkinWaiting && (
                   <li className="flex items-center gap-3 py-3 border-t border-line first:border-t-0">
                     <div className="min-w-0 flex-1">
-                      <div className="text-[15px] font-medium">{t('person2.checkinTitle')}</div>
+                      <div className="text-[0.9375rem] font-medium">{t('person2.checkinTitle')}</div>
                       <div className="text-xs text-chalkdim mt-0.5">
                         {t('person2.checkinSent')(
                           fmtDate(lang, new Date(derived.checkinWaiting.sentDay + 'T00:00:00'), { weekday: 'long' }),
@@ -610,7 +617,7 @@ export default function PersonDetail() {
           <Card className="flex flex-col gap-3" data-shot="week">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base text-chalk">{t('person.thisWeek')}</h2>
-              <span className="text-[13px] text-chalkdim num">{derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek}</span>
+              <span className="text-[0.8125rem] text-chalkdim num">{derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek}</span>
             </div>
             <ul className="grid grid-cols-7 gap-1.5" aria-label={t('person2.weekAria')(derived.weekDays.filter((d) => d.trained).length, derived.planned)}>
               {derived.weekDays.map((d) => (
@@ -622,7 +629,7 @@ export default function PersonDetail() {
                       d.trained ? 'bg-chalk' : d.today ? 'border border-accent' : d.planned ? 'border border-dashed border-chalkdim/60' : 'bg-surface2'
                     } ${d.trained && d.today ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''}`}
                   />
-                  <span className={`text-[11px] ${d.today ? 'text-accent font-semibold' : 'text-chalkdim'}`}>{d.label}</span>
+                  <span className={`text-[0.6875rem] ${d.today ? 'text-accent font-semibold' : 'text-chalkdim'}`}>{d.label}</span>
                 </li>
               ))}
             </ul>
@@ -887,12 +894,12 @@ function AdherenceRing({ pct }) {
   const r = 20
   const c = 2 * Math.PI * r
   return (
-    <span className="relative w-12 h-12 shrink-0" dir="ltr" aria-hidden="true">
+    <span className="relative w-[48px] h-[48px] shrink-0" dir="ltr" aria-hidden="true">
       <svg width="48" height="48" className="-rotate-90">
         <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
         {pct > 0 && <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * Math.min(pct, 100)) / 100} ${c}`} className={pct < 60 ? 'stroke-accent' : 'stroke-good'} />}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center num text-[13px] font-semibold">{pct}</span>
+      <span className="absolute inset-0 flex items-center justify-center num text-[length:13px] font-semibold">{pct}</span>
     </span>
   )
 }
@@ -1040,8 +1047,8 @@ function MiniStat({ label, value, sub }) {
   return (
     <div className="rounded-[14px] bg-surface2 px-2 py-2.5">
       <div className="num text-lg text-chalk leading-tight">{value}</div>
-      <div className="text-[11px] text-chalkdim leading-tight mt-0.5">{label}</div>
-      {sub && <div className="text-[11px] text-chalkdim num leading-tight">{sub}</div>}
+      <div className="text-[0.6875rem] text-chalkdim leading-tight mt-0.5">{label}</div>
+      {sub && <div className="text-[0.6875rem] text-chalkdim num leading-tight">{sub}</div>}
     </div>
   )
 }
@@ -1269,8 +1276,8 @@ function NotesCard({ traineeId, notes, t, lang, confirm, onChange, onError }) {
             <li key={n.id} className="py-2.5 flex gap-2 items-start first:pt-1">
               {n.pinned ? <Pin size={15} className="text-accent shrink-0 mt-1" /> : null}
               <div className="flex-1 min-w-0">
-                <p className="text-[15px] whitespace-pre-wrap break-words" dir="auto">{n.body}</p>
-                <p className="text-[11px] text-chalkdim mt-1 num">{fmtDate(lang, new Date(n.created_at), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                <p className="text-[0.9375rem] whitespace-pre-wrap break-words" dir="auto">{n.body}</p>
+                <p className="text-[0.6875rem] text-chalkdim mt-1 num">{fmtDate(lang, new Date(n.created_at), { month: 'short', day: 'numeric', year: 'numeric' })}</p>
               </div>
               {/* The two icons sit 31px apart, so each button takes half of that (44 tall) instead of overlapping the other. */}
               <div className="flex shrink-0 -my-2.5">

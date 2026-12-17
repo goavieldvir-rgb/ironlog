@@ -62,8 +62,8 @@ export default function TraineeActions({
     }
   }
 
-  const tile = 'press flex flex-col items-center justify-center gap-1.5 rounded-[14px] min-h-[68px] px-1 py-2 text-[13px] font-medium text-center leading-tight bg-surface2 text-chalk'
-  const row = 'press w-full flex items-center gap-3 min-h-[52px] py-2 text-start text-[15px] text-chalk border-t border-line first:border-t-0'
+  const tile = 'press flex flex-col items-center justify-center gap-1.5 rounded-[14px] min-h-[68px] px-1 py-2 text-[0.8125rem] font-medium text-center leading-tight bg-surface2 text-chalk'
+  const row = 'press w-full flex items-center gap-3 min-h-[52px] py-2 text-start text-[0.9375rem] text-chalk border-t border-line first:border-t-0'
 
   return createPortal(
     <div

@@ -141,7 +141,7 @@ export default function SwipeRow({ onDelete, deleteLabel, hint = false, children
         // Hidden while the row is shut (after it has slid back), so no red
         // shows through the list's rounded corners.
         style={{ width: REVEAL, opacity: shut ? 0 : 1, transition: shut ? 'opacity 0s linear 180ms' : 'none' }}
-        className="absolute inset-y-0 end-0 flex flex-col items-center justify-center gap-0.5 bg-red-600 text-white text-[12px] font-semibold"
+        className="absolute inset-y-0 end-0 flex flex-col items-center justify-center gap-0.5 bg-red-600 text-white text-[0.75rem] font-semibold"
       >
         <Trash2 size={18} aria-hidden="true" />
         {t('nutrition.swipeDelete')}

@@ -73,7 +73,7 @@ export default function Reports() {
               {t('reports.by', { name: who(r.reporter_name) })}
             </div>
             <p className="text-sm">{t('reports.sentBy', { name: who(r.sender_name) })}</p>
-            <blockquote className="rounded-[14px] bg-surface2 px-3.5 py-2 text-[15px] leading-5 whitespace-pre-wrap break-words">
+            <blockquote className="rounded-[14px] bg-surface2 px-3.5 py-2 text-[0.9375rem] leading-5 whitespace-pre-wrap break-words">
               <bdi dir="auto">{r.message_body}</bdi>
             </blockquote>
             {r.reviewed_at ? (

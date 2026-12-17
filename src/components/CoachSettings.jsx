@@ -508,7 +508,7 @@ function ToolRow({ to, icon: Icon, title, hint }) {
     <Link to={to} className="press-row flex items-center gap-3 p-4">
       <span className="w-9 h-9 rounded-[10px] bg-surface2 flex items-center justify-center shrink-0"><Icon size={17} className="text-chalkdim" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium">{title}</span>
+        <span className="block text-[0.9375rem] font-medium">{title}</span>
         <span className="block text-xs text-chalkdim mt-0.5">{hint}</span>
       </span>
       <ForwardChevron size={16} className="text-chalkdim shrink-0" />
@@ -529,7 +529,7 @@ function HexField({ value, onValid, label }) {
       maxLength={7}
       spellCheck={false}
       autoCapitalize="characters"
-      className="w-28 num text-sm"
+      className="w-28 num text-base"
       value={text}
       onChange={(e) => {
         let v = e.target.value.trim().toUpperCase()

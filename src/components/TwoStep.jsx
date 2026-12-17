@@ -71,11 +71,11 @@ function RecoveryCodesSheet({ codes, onDone }) {
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 24px)', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}
     >
       <div className="w-full max-w-sm mx-auto flex flex-col gap-4">
-        <h1 id="rec-title" className="text-[26px] leading-8 flex items-center gap-2"><ShieldCheck size={24} /> {t('twoStep.recSaveTitle')}</h1>
+        <h1 id="rec-title" className="text-[1.625rem] leading-8 flex items-center gap-2"><ShieldCheck size={24} /> {t('twoStep.recSaveTitle')}</h1>
         <p role="alert" className="text-irontext text-sm font-semibold">{t('twoStep.recSaveWarn')}</p>
         <ul dir="ltr" className="grid grid-cols-2 gap-2 list-none p-0 m-0">
           {codes.map((c) => (
-            <li key={c} className="num font-mono text-[15px] bg-surface2 rounded-md px-2 py-2 text-center select-all">{c}</li>
+            <li key={c} className="num font-mono text-[0.9375rem] bg-surface2 rounded-md px-2 py-2 text-center select-all">{c}</li>
           ))}
         </ul>
         <div className="flex gap-2">
@@ -142,8 +142,8 @@ function Gate({ title, children }) {
       </div>
       <main className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center gap-6 py-10">
         <header className="flex flex-col gap-2">
-          <h1 className="text-[30px] leading-9">{title}</h1>
-          {user?.email && <p className="text-chalkdim text-[15px]"><bdi>{user.email}</bdi></p>}
+          <h1 className="text-[1.875rem] leading-9">{title}</h1>
+          {user?.email && <p className="text-chalkdim text-[0.9375rem]"><bdi>{user.email}</bdi></p>}
         </header>
         {children}
       </main>

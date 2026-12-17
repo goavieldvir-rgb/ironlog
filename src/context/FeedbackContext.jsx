@@ -103,7 +103,7 @@ export function FeedbackProvider({ children }) {
         {toasts.filter((x) => x.tone !== 'error' && !x.action).map((x) => (
           <div
             key={x.id}
-            className="flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none"
+            className="flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[0.9375rem] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none"
           >
             <span className={`grid place-items-center w-7 h-7 rounded-full shrink-0 ${x.tone === 'info' ? 'bg-chalkdim/15 text-chalkdim' : 'bg-good/15 text-good'}`}>
               {x.tone === 'info' ? <Info size={16} strokeWidth={2.5} /> : <Check size={16} strokeWidth={2.75} />}
@@ -136,7 +136,7 @@ export function FeedbackProvider({ children }) {
         {toasts.filter((x) => x.tone !== 'error' && x.action).map((x) => (
           <div
             key={x.id}
-            className="flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[15px] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none"
+            className="flex items-center gap-2.5 rounded-full bg-raised text-chalk ps-2.5 pe-4 py-2.5 text-[0.9375rem] font-semibold max-w-sm shadow-float animate-toast motion-reduce:animate-none"
           >
             <span className={`grid place-items-center w-7 h-7 rounded-full shrink-0 ${x.tone === 'info' ? 'bg-chalkdim/15 text-chalkdim' : 'bg-good/15 text-good'}`}>
               {x.tone === 'info' ? <Info size={16} strokeWidth={2.5} /> : <Check size={16} strokeWidth={2.75} />}
@@ -164,7 +164,7 @@ export function FeedbackProvider({ children }) {
         role="alert"
       >
         {toasts.filter((x) => x.tone === 'error').map((x) => (
-          <div key={x.id} className="pointer-events-auto flex items-center gap-2.5 rounded-[20px] bg-raised ps-3 pe-3.5 py-3 text-[15px] max-w-sm w-full shadow-float text-chalk animate-sheet motion-reduce:animate-none">
+          <div key={x.id} className="pointer-events-auto flex items-center gap-2.5 rounded-[20px] bg-raised ps-3 pe-3.5 py-3 text-[0.9375rem] max-w-sm w-full shadow-float text-chalk animate-sheet motion-reduce:animate-none">
             <AlertTriangle size={18} className="text-irontext shrink-0" />
             <span className="flex-1">{x.message}</span>
             <button onClick={() => setToasts((prev) => prev.filter((y) => y.id !== x.id))} className="text-chalkdim hover:text-chalk" aria-label={t('common.close')}>

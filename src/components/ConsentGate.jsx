@@ -257,10 +257,10 @@ export default function ConsentGate({ uid, children }) {
         {isMinor && (
           <Card className="flex flex-col gap-3">
             <Field label={doc.guardianName}>
-              <input value={guardianName} onChange={(e) => setGuardianName(e.target.value)} className="w-full" />
+              <input value={guardianName} onChange={(e) => setGuardianName(e.target.value)} enterKeyHint="next" className="w-full" />
             </Field>
             <Field label={doc.guardianContact}>
-              <input value={guardianContact} onChange={(e) => setGuardianContact(e.target.value)} dir="ltr" className="w-full" />
+              <input value={guardianContact} onChange={(e) => setGuardianContact(e.target.value)} dir="ltr" enterKeyHint="done" className="w-full" />
             </Field>
             <p className="text-chalkdim text-xs">{t('consent.guardianNote')}</p>
           </Card>

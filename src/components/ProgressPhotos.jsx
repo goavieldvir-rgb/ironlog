@@ -261,7 +261,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="w-6 h-6 rounded-full border-2 border-chalk/30 border-t-chalk animate-spin" />
                 </span>
-                <div className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-ink/70 text-[11px] leading-tight text-chalk">{t('photos.uploading')}</div>
+                <div className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-ink/70 text-[0.6875rem] leading-tight text-chalk">{t('photos.uploading')}</div>
               </li>
             ))}
             {shown.map((p, i) => {
@@ -270,7 +270,7 @@ export default function ProgressPhotos({ uid, mode = 'own' }) {
                 <li key={p.id} className="relative aspect-[3/4] rounded-[10px] bg-surface2 overflow-hidden">
                   <button type="button" onClick={() => setViewing(i)} aria-label={`${label}. ${t('photos.tapToEnlarge')}`} className="block w-full h-full">
                     <PhotoThumb photo={p} alt="" />
-                    <div className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-ink/70 text-[11px] leading-tight text-start">
+                    <div className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-ink/70 text-[0.6875rem] leading-tight text-start">
                       <div className="text-chalk">{t(`photos.angle.${p.angle}`)}</div>
                       <div className="text-chalkdim num">{shortDate(lang, p.taken_on)}</div>
                     </div>

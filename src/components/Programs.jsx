@@ -150,7 +150,7 @@ export default function Programs() {
       )}
 
       {programs.length > 0 && (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {programs.map((p) => (
             <ProgramCard
               key={p.id}
@@ -426,7 +426,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
               {routines.length > 8 && (
                 <label className="relative block">
                   <Search size={15} className="absolute top-1/2 -translate-y-1/2 start-3 text-chalkdim pointer-events-none" />
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('programs.searchRoutines')} aria-label={t('programs.searchRoutines')} className="w-full ps-9" />
+                  <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('programs.searchRoutines')} aria-label={t('programs.searchRoutines')} className="w-full ps-9" />
                 </label>
               )}
               <ul className="flex flex-col gap-1 max-h-60 overflow-y-auto -mx-1 px-1">
@@ -437,7 +437,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                       <label className={`press-row flex items-center gap-3 px-3 min-h-[48px] rounded-[12px] cursor-pointer ${on ? 'bg-surface2' : 'hover:bg-surface2/60'}`}>
                         <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="w-5 h-5 shrink-0" />
                         <span className="flex-1 min-w-0 truncate text-sm">{r.name}</span>
-                        <span className="text-[11px] text-chalkdim num shrink-0">{t('programs.exerciseCount')((r.exercises || []).length)}</span>
+                        <span className="text-[0.6875rem] text-chalkdim num shrink-0">{t('programs.exerciseCount')((r.exercises || []).length)}</span>
                         <CategoryTag category={r.category} />
                       </label>
                     </li>
@@ -482,7 +482,7 @@ function ProgramEditor({ program, routines, coachId, t, onClose, onSaved }) {
                         onChange={(e) => place(day, e.target.value)}
                         aria-label={t('programs.addTo')(dayName)}
                         style={{ width: 'auto' }}
-                        className="text-sm min-h-11 py-1 rounded-full text-chalkdim"
+                        className="text-base min-h-11 py-1 rounded-full text-chalkdim"
                       >
                         <option value="">{t('programs.addShort')}</option>
                         {options.map((r) => (
@@ -623,7 +623,7 @@ function AssignSheet({ program, routines, trainees, onProgramIds, t, onClose }) 
             {trainees.length > 6 && (
               <label className="relative block">
                 <Search size={15} className="absolute top-1/2 -translate-y-1/2 start-3 text-chalkdim pointer-events-none" />
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('people.searchPlaceholder')} aria-label={t('people.searchPlaceholder')} className="w-full ps-9" />
+                <input type="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('people.searchPlaceholder')} aria-label={t('people.searchPlaceholder')} className="w-full ps-9" />
               </label>
             )}
             <div className="flex items-center justify-between gap-2">
@@ -643,7 +643,7 @@ function AssignSheet({ program, routines, trainees, onProgramIds, t, onClose }) 
                       <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} disabled={running || st === 'done'} className="w-5 h-5 shrink-0" />
                       <span className="flex-1 min-w-0">
                         <span className="block truncate text-sm">{p.full_name || p.email}</span>
-                        <span className="block text-[11px] text-chalkdim">
+                        <span className="block text-[0.6875rem] text-chalkdim">
                           {p.planned_per_week > 0 ? t('programs.hasPlan')(p.planned_per_week) : t('programs.noPlan')}
                         </span>
                       </span>

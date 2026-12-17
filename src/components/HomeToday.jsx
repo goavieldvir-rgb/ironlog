@@ -71,8 +71,8 @@ export default function HomeToday({ uid, weight }) {
       {totals && (
         <Link to="/nutrition" className="press-row p-5 flex flex-col gap-2.5 hover:bg-surface2 transition-colors" aria-label={t('nutrition.protein')}>
           <div className="flex items-baseline flex-wrap gap-x-2">
-            <N mono className="text-[34px] leading-9 font-semibold">{fmt(totals.protein, 0)}</N>
-            <span className="text-chalkdim text-[14px]">
+            <N mono className="text-[2.125rem] leading-9 font-semibold">{fmt(totals.protein, 0)}</N>
+            <span className="text-chalkdim text-[0.875rem]">
               {targets?.protein != null ? (
                 <>{t('nutrition.of')} <N mono>{fmt(targets.protein, 1)}</N> {g} {t('nutrition.proteinWord')}</>
               ) : (
@@ -82,11 +82,11 @@ export default function HomeToday({ uid, weight }) {
           </div>
           {targets?.protein > 0 && <Track value={totals.protein} max={targets.protein} tone="protein" />}
           {pLeft != null && pLeft <= 0 && (
-            <p className="inline-flex items-center gap-1 text-chalk text-[14px]">
+            <p className="inline-flex items-center gap-1 text-chalk text-[0.875rem]">
               <Check size={16} aria-hidden="true" /> {t('nutrition.targetReached')}
             </p>
           )}
-          <div className="flex justify-between gap-3 text-[14px] mt-1">
+          <div className="flex justify-between gap-3 text-[0.875rem] mt-1">
             <span className="whitespace-nowrap">
               <N mono className="font-semibold">{fmt(totals.kcal, 0)}</N>{' '}
               <span className="text-chalkdim">
@@ -107,9 +107,9 @@ export default function HomeToday({ uid, weight }) {
         </Link>
       )}
       {!totals && !failed && <HomeFoodSkeleton />}
-      {failed && !totals && <p className="px-5 pt-5 text-[14px] text-chalkdim">{t('nutrition.loadFailed')}</p>}
+      {failed && !totals && <p className="px-5 pt-5 text-[0.875rem] text-chalkdim">{t('nutrition.loadFailed')}</p>}
       <div className="px-5 pb-5 pt-1">
-        <Link to="/nutrition" className="press h-[44px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] text-[15px] font-semibold flex items-center justify-center gap-2">
+        <Link to="/nutrition" className="press h-[44px] rounded-[14px] bg-overlay/[0.09] text-chalk hover:bg-overlay/[0.14] text-[0.9375rem] font-semibold flex items-center justify-center gap-2">
           <Plus size={18} aria-hidden="true" />
           {t('nutrition.addFood')}
         </Link>
@@ -119,8 +119,8 @@ export default function HomeToday({ uid, weight }) {
           {hasWater && (
             <Link to="/nutrition" state={{ focus: 'water' }} className="press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors">
               <Droplet size={18} className="text-accent shrink-0" aria-hidden="true" />
-              <N mono className="text-[20px] font-semibold">{litres(data.waterMl)}</N>
-              <span className="text-[13px] text-chalkdim">
+              <N mono className="text-[1.25rem] font-semibold">{litres(data.waterMl)}</N>
+              <span className="text-[0.8125rem] text-chalkdim">
                 {data.goalMl ? <>{t('nutrition.of')} <N mono>{litres(data.goalMl)}</N> </> : null}
                 {t('water.litres')}
               </span>
@@ -130,8 +130,8 @@ export default function HomeToday({ uid, weight }) {
           {hasWeight && (
             <Link to="/weight" className={`press-row px-3 py-2 min-h-11 flex items-center justify-center gap-2 hover:bg-surface2 transition-colors ${hasWater ? 'border-s border-overlay/[0.07]' : ''}`}>
               <Scale size={18} className="text-chalkdim/70 shrink-0" aria-hidden="true" />
-              <N mono className="text-[20px] font-semibold">{weight.weight}</N>
-              <span className="text-[13px] text-chalkdim">{weight.unit === 'kg' ? t('dashboard.unitKg') : weight.unit}</span>
+              <N mono className="text-[1.25rem] font-semibold">{weight.weight}</N>
+              <span className="text-[0.8125rem] text-chalkdim">{weight.unit === 'kg' ? t('dashboard.unitKg') : weight.unit}</span>
             </Link>
           )}
         </div>
