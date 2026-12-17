@@ -5,7 +5,7 @@ import { BackChevron } from './DirectionalIcon.jsx'
 import { useAdmin } from '../context/AdminContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { useCollection, updateSession, cleanEntries, isCompletedSet } from '../lib/db.js'
+import { useCollection, updateSession, cleanEntries } from '../lib/db.js'
 import { Button, Card, CategoryTag, Field, LoadError } from './ui.jsx'
 import SessionEntryCard from './SessionEntryCard.jsx'
 import { exerciseMap, entryName } from '../lib/names.js'
@@ -101,7 +101,7 @@ export default function EditSession() {
       // A number outside the limits is something the person can fix: say
       // which exercise and set, and bring it into view, instead of a
       // "check your connection" message.
-      const bad = err?.code === 'SET_RANGE' ? findOutOfRange(entries, isCompletedSet) : null
+      const bad = err?.code === 'SET_RANGE' ? findOutOfRange(entries) : null
       if (bad) {
         const sets = entries[bad.entryIndex].sets
         const n = isWarmup(sets[bad.setIndex]) ? t('sessionCard.warmupShort') : workingSets(sets.slice(0, bad.setIndex)).length + 1

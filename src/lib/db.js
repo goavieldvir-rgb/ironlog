@@ -352,12 +352,13 @@ export function isCompletedSet(entry, s) {
   return repsOk && weightOk
 }
 
-// Throws before anything is saved when a set that would be stored holds a
-// number outside its limits (see setLimits.js), so nothing absurd is stored and
-// nothing typed is changed behind the person's back. Sets that are dropped
-// anyway (not completed) are not looked at: nobody needs to fix those.
+// Throws before anything is saved when a set holds a number outside its limits
+// (see setLimits.js), so nothing absurd is stored and nothing typed is dropped
+// or changed behind the person's back. Every number checked is one the person
+// can see (it carries a range hint under its set) and fix, and the screens say
+// which exercise and set. Not used for a workout sent from the offline queue.
 export function assertSetsInRange(entries) {
-  if (findOutOfRange(entries, isCompletedSet)) {
+  if (findOutOfRange(entries)) {
     const err = new Error('SET_RANGE')
     err.code = 'SET_RANGE'
     throw err
