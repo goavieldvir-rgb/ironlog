@@ -233,6 +233,8 @@ const cmpFor = (kind) => {
 
 // A drop worth a coach's eye: lighter weight, or clearly less (not one rep, a
 // few seconds or a minute, which is ordinary day-to-day wobble).
+const TARGET_SANE_SHARE = 0.4
+
 const clearlyBelow = (kind, a, b) => {
   if (kind === 'cardio') return a.minutes <= b.minutes * 0.85
   if (kind === 'timed') return a.secs <= b.secs * 0.85
@@ -322,7 +324,9 @@ export function exerciseProgress({ fullSessions, exercises, today, lang = 'en' }
     const latest = pts[n - 1]
     const best = pts.reduce((b, p) => (cmp(p, b) > 0 ? p : b), pts[0])
     let status = 'steady'
-    if (n >= 3 && clearlyBelow(kind, latest, pts[n - 2]) && clearlyBelow(kind, latest, pts[n - 3])) status = 'down'
+    // Two workouts in a row clearly below the one before them: a single light
+    // day (a deload, a bad night) is not a drop.
+    if (n >= 3 && clearlyBelow(kind, latest, pts[n - 3]) && clearlyBelow(kind, pts[n - 2], pts[n - 3])) status = 'down'
     else if (n >= STUCK_SESSIONS) {
       const ref = pts[Math.max(0, n - STUCK_SESSIONS - 1)]
       const group = pts.slice(Math.max(0, n - STUCK_SESSIONS - 1) + 1)
@@ -476,7 +480,9 @@ export function weightTrend({ weights, goal, today }) {
   }
 
   const target = Number(goal?.target_weight)
-  if (target > 0) {
+  // The target has no unit of its own. One that is far from the current
+  // weight was most likely typed in the other unit, so say nothing about it.
+  if (target > 0 && Math.abs(target - out.now) <= out.now * TARGET_SANE_SHARE) {
     out.target = target
     const gap = target - out.now
     out.reached = Math.abs(gap) <= reachedLimit(unit)
@@ -615,7 +621,7 @@ export function foodDays({ food, targets, today }) {
   return days
 }
 
-export function foodInsights({ food, targets, today }) {
+export function foodInsights({ food, targets, profile = null, today }) {
   const out = []
   const totals = dayTotals(food)
   const anyFood = [...totals.values()].some((d) => d.kcal > 0)
@@ -626,7 +632,11 @@ export function foodInsights({ food, targets, today }) {
   const kcalT = Number(targets?.kcal) > 0 ? Number(targets.kcal) : null
   const protT = Number(targets?.protein) > 0 ? Number(targets.protein) : null
 
-  out.push(make('food.logged', n < FOOD_LOW_DAYS ? 'attention' : n >= FOOD_GOOD_DAYS ? 'good' : 'info', { n }, n < FOOD_LOW_DAYS ? msg('food') : undefined))
+  // Days before they joined can't count against them.
+  const joined = profile?.created_at ? dayOfStamp(profile.created_at) : null
+  const of = Math.max(n, Math.min(7, joined ? daysBetween(joined, today) : 7))
+  const low = of === 7 && n < FOOD_LOW_DAYS
+  out.push(make('food.logged', low ? 'attention' : n >= Math.min(of, FOOD_GOOD_DAYS) ? 'good' : 'info', { n, of }, low ? msg('food') : undefined))
 
   if (kcalT && n >= FOOD_MIN_DAYS) {
     const avg = Math.round(mean(logged.map((d) => d.kcal)))
@@ -706,7 +716,7 @@ export function checkinInsights({ checkins, today, lang = 'en' }) {
     if (isFinite(p) && Math.abs(v - p) >= CHECKIN_MOVE) moved.push({ q, from: p, to: v })
     else if (v === 1 || v === 5) extremes.push({ q, v })
   }
-  for (const m of moved.slice(0, 3)) out.push(make('checkin.moved', 'attention', { q: clip(qText(m.q, lang), 60), from: m.from, to: m.to }))
+  for (const m of moved.slice(0, 3)) out.push(make('checkin.moved', 'info', { q: clip(qText(m.q, lang), 60), from: m.from, to: m.to }))
   for (const e of extremes.slice(0, 2)) out.push(make('checkin.extreme', 'info', { q: clip(qText(e.q, lang), 60), v: e.v }))
 
   for (const q of questions) {

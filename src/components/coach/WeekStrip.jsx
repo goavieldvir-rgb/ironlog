@@ -68,7 +68,7 @@ export default function WeekStrip({ days, summary, onOpen }) {
                 {d.state === 'missed' && <X size={18} strokeWidth={2.5} />}
                 {d.state === 'planned' && <span className="w-1.5 h-1.5 rounded-full bg-chalkdim" />}
               </span>
-              <span className="block w-full truncate text-center text-[11px] leading-4 text-chalkdim">{cap}</span>
+              <span className="block w-full text-center text-[11px] leading-[14px] text-chalkdim break-words line-clamp-2">{cap}</span>
             </>
           )
           return (

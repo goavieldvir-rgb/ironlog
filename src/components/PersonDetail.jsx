@@ -127,7 +127,8 @@ export default function PersonDetail() {
   // showing, or there are workouts waiting whose record counts the list shows.
   const needsFull =
     !!reviewId ||
-    !['body', 'nutrition', 'checkins', 'settings', 'messages'].includes(tab) ||
+    // A coach's or admin's own page shows no lift read, so skip the big fetch.
+    (!['body', 'nutrition', 'checkins', 'settings', 'messages'].includes(tab) && !!data && data.profile?.id === id && !(data.profile.is_admin || data.profile.is_coach)) ||
     (data?.profile?.id === id && data.sessions.some((s) => needsReview(s, today)))
   const review = useReviewData(id, isAdmin && needsFull)
   useEffect(() => {
@@ -156,7 +157,7 @@ export default function PersonDetail() {
         today,
       }
       const bodyArgs = { weights: data.weights, measurements: data.measurements, measurementTypes: data.measurementSetup.types, goal: data.goal, today }
-      const foodArgs = { food: data.food, targets: data.targets, today }
+      const foodArgs = { food: data.food, targets: data.targets, profile: data.profile, today }
       const cross = crossInsights({ ...bodyArgs, ...foodArgs, sessions: data.sessions, schedule: data.schedule, profile: data.profile })
       const days = weekDays({ sessions: data.sessions, schedule: data.schedule, routines: data.routines, today })
       return {
@@ -274,6 +275,19 @@ export default function PersonDetail() {
     }
     return out
   }, [derived, reviewSessions])
+
+  // Working sets and records per recent workout, once the full sessions are in.
+  const recentMeta = useMemo(() => {
+    const out = {}
+    if (!data || !reviewSessions) return out
+    for (const s of data.sessions.slice(0, 8)) {
+      const full = reviewSessions.find((x) => x.id === s.id)
+      if (!full) continue
+      const sets = (full.entries || []).reduce((n, e) => n + workingSets(e.sets).length, 0)
+      out[s.id] = { sets, records: sessionRecordCount(full, reviewSessions) }
+    }
+    return out
+  }, [data, reviewSessions])
 
   // ?draft= only belongs on the messages view. When that view is not shown
   // (messaging is off for this trainee, or the tab is something else) drop it.
@@ -499,16 +513,6 @@ export default function PersonDetail() {
   const isPerson = !(p.is_admin || p.is_coach)
   const consent = data.consent
   const recent = data.sessions.slice(0, 8)
-  // Working sets and records per recent workout, once the full sessions are in.
-  const recentMeta = {}
-  if (reviewSessions) {
-    for (const s of recent) {
-      const full = reviewSessions.find((x) => x.id === s.id)
-      if (!full) continue
-      const sets = (full.entries || []).reduce((n, e) => n + workingSets(e.sets).length, 0)
-      recentMeta[s.id] = { sets, records: sessionRecordCount(full, reviewSessions) }
-    }
-  }
   const reviewRow = reviewId ? data.sessions.find((s) => s.id === reviewId) : null
   const waitingCount = derived.toReview.length + (derived.checkinWaiting ? 1 : 0)
   const sortedNotes = [...data.notes].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))

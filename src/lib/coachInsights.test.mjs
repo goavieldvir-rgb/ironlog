@@ -154,12 +154,14 @@ test('exerciseProgress: up, stuck, down, steady, and what it skips', () => {
     bench(-40, 60, 8), bench(-30, 60, 10), bench(-20, 62.5, 5), bench(-10, 62.5, 6),
     // Squat stuck: five workouts at 100x5
     full(day(-42), [entry('Squat', [set(100, 5)])]), full(day(-35), [entry('Squat', [set(100, 5)])]), full(day(-28), [entry('Squat', [set(100, 5)])]), full(day(-21), [entry('Squat', [set(100, 5)])]), full(day(-14), [entry('Squat', [set(100, 5)])]),
-    // Row dropped below both previous
-    full(day(-30), [entry('Row', [set(50, 8)])]), full(day(-20), [entry('Row', [set(55, 8)])]), full(day(-10), [entry('Row', [set(45, 8)])]),
+    // Row: two workouts in a row clearly below the one before them
+    full(day(-30), [entry('Row', [set(55, 8)])]), full(day(-20), [entry('Row', [set(45, 8)])]), full(day(-10), [entry('Row', [set(45, 8)])]),
+    // Press: one light day (a deload) is not a drop
+    full(day(-31), [entry('Dips', [set(40, 8)])]), full(day(-21), [entry('Dips', [set(40, 9)])]), full(day(-11), [entry('Dips', [set(25, 8)])]),
     // One session only: skipped
     full(day(-5), [entry('Curl', [set(15, 10)])]),
     // Outside the 8 weeks: ignored
-    full(day(-70), [entry('Press', [set(40, 8)])]), full(day(-60), [entry('Press', [set(42, 8)])]),
+    full(day(-70), [entry('Dips', [set(40, 8)])]), full(day(-60), [entry('Press', [set(42, 8)])]),
   ]
   const out = exerciseProgress({ fullSessions: sessions, exercises: [], today: TODAY })
   const by = Object.fromEntries(out.map((x) => [x.name, x]))
@@ -167,10 +169,11 @@ test('exerciseProgress: up, stuck, down, steady, and what it skips', () => {
   assert.deepEqual([by.Bench.first.weight, by.Bench.first.reps, by.Bench.latest.weight, by.Bench.latest.reps], [60, 8, 62.5, 6])
   assert.equal(by.Squat.status, 'stuck')
   assert.equal(by.Row.status, 'down')
+  assert.equal(by.Dips.status, 'steady')
   assert.equal(by.Curl, undefined)
   assert.equal(by.Press, undefined)
   // Attention first: down, then stuck, then up.
-  assert.deepEqual(out.map((x) => x.status), ['down', 'stuck', 'up'])
+  assert.deepEqual(out.map((x) => x.status), ['down', 'stuck', 'up', 'steady'])
   assert.equal(by.Bench.sessions, 4)
   assert.equal(by.Bench.lastSessionId, sessions[3].id)
   assert.equal(by.Bench.points.length, 4)
@@ -493,7 +496,7 @@ test('checkinInsights', () => {
   const list = [ck('2026-12-13', { stress: 2, sleep: 5, mood: 3, steps: 8000, notes: 'Knee hurt on  Tuesday' }), ck('2026-12-06', { stress: 4, sleep: 4, mood: 3, notes: '' })]
   const out = checkinInsights({ checkins: list, today: TODAY })
   const moved = find(out, 'checkin.moved')
-  assert.equal(moved.tone, 'attention')
+  assert.equal(moved.tone, 'info')
   assert.deepEqual([moved.params.from, moved.params.to], [4, 2])
   assert.equal(moved.params.q, 'How stressed were you this week')
   assert.equal(out.filter((x) => x.id === 'checkin.moved').length, 1) // sleep moved only 1

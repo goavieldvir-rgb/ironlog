@@ -36,6 +36,9 @@ export function formatParams(t, lang, params = {}, { types, isolate = true } = {
       out[k] = wrap(measurementLabel(v, types, t, lang), FSI)
     } else if (k === 'change') {
       out[k] = wrap(signed(v) + (params.unit === '%' ? '%' : ''), LRI)
+    } else if (k === 'pct') {
+      // The sign sits inside the isolate so it stays on the number's side in Hebrew.
+      out[k] = wrap(`${v}%`, LRI)
     } else if (typeof v === 'number') {
       out[k] = wrap(v >= 1000 ? v.toLocaleString(dateLocale(lang)) : String(v), LRI)
     } else {
