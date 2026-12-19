@@ -752,7 +752,7 @@ function Ring({ pct }) {
         <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
         {pct > 0 && <circle cx="22" cy="22" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} className={low ? 'stroke-accent' : 'stroke-good'} />}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center num text-xs font-semibold">{pct}</span>
+      <span className={`absolute inset-0 flex items-center justify-center num font-semibold ${pct >= 100 ? 'text-[10px]' : 'text-xs'}`}>{pct}%</span>
     </span>
   )
 }

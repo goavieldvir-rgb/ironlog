@@ -11,7 +11,7 @@ import { useCoachSettings } from '../lib/coachSettings.js'
 import { useScrollLock } from '../lib/scrollLock.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { useFeedback } from '../context/FeedbackContext.jsx'
-import { toLocalISODate, fmtDate, weekStartDate } from '../lib/dates.js'
+import { toLocalISODate, fmtDate } from '../lib/dates.js'
 import { TERMS_VERSION } from '../legal/terms.js'
 import { Card, Badge, Button, Field, LoadError } from './ui.jsx'
 import { PersonDetailSkeleton } from './Skeletons.jsx'
@@ -24,6 +24,29 @@ import { useReviewData } from '../lib/coachReview.js'
 import { applyCurrentTimed } from '../lib/timed.js'
 import { RoutineExercises } from './RoutineView.jsx'
 import WeeklySchedule from './WeeklySchedule.jsx'
+import CoachRead from './coach/CoachRead.jsx'
+import WeekStrip from './coach/WeekStrip.jsx'
+import ExerciseProgress from './coach/ExerciseProgress.jsx'
+import WeightSummary from './coach/WeightSummary.jsx'
+import FoodWeek from './coach/FoodWeek.jsx'
+import CheckinTrends from './coach/CheckinTrends.jsx'
+import { draftText } from './coach/insightText.js'
+import {
+  overviewInsights,
+  trainingInsights,
+  bodyInsights,
+  foodInsights,
+  foodDays as foodDaysOf,
+  checkinInsights,
+  crossInsights,
+  exerciseProgress,
+  weightTrend,
+  weekDays,
+  weekSummary,
+  rankInsights,
+  rollingAverage,
+} from '../lib/coachInsights.js'
+import { workingSets } from '../lib/warmup.js'
 import {
   BUILT_IN,
   customKey,
@@ -98,16 +121,62 @@ export default function PersonDetail() {
   const [coaches, setCoaches] = useState([])
   const [reviewId, setReviewId] = useState(null)
   const today = toLocalISODate()
-  // The full workouts (sets and all) for the review sheet and its record counts.
-  // They are only fetched when something needs them: a review sheet is open,
-  // or there are workouts waiting whose record counts the list shows.
-  const needsFull = !!reviewId || (data?.profile?.id === id && data.sessions.some((s) => needsReview(s, today)))
+  // The full workouts (sets and all) for the review sheet, the record counts
+  // and the coach's read of the lifts. They are only fetched when something
+  // needs them: a review sheet is open, the overview or training tab is
+  // showing, or there are workouts waiting whose record counts the list shows.
+  const needsFull =
+    !!reviewId ||
+    !['body', 'nutrition', 'checkins', 'settings', 'messages'].includes(tab) ||
+    (data?.profile?.id === id && data.sessions.some((s) => needsReview(s, today)))
   const review = useReviewData(id, isAdmin && needsFull)
   useEffect(() => {
     if (reload > 0) review.reload()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload])
   const reviewSessions = useMemo(() => (review.data ? applyCurrentTimed(review.data.sessions, review.data.exercises) : null), [review.data])
+
+  // The coach's plain-words read of everything loaded. Guarded: a surprise
+  // in the data must never take the page down, the cards just stay empty.
+  const coach = useMemo(() => {
+    if (!data) return null
+    try {
+      const exercises = review.data?.exercises?.length ? review.data.exercises : data.exercises || []
+      const base = {
+        sessions: data.sessions,
+        fullSessions: reviewSessions,
+        exercises,
+        schedule: data.schedule,
+        routines: data.routines,
+        goal: data.goal,
+        profile: data.profile,
+        prs: data.prs,
+        behindPct: coachSettings?.settings.behind_pct ?? 60,
+        lang,
+        today,
+      }
+      const bodyArgs = { weights: data.weights, measurements: data.measurements, measurementTypes: data.measurementSetup.types, goal: data.goal, today }
+      const foodArgs = { food: data.food, targets: data.targets, today }
+      const cross = crossInsights({ ...bodyArgs, ...foodArgs, sessions: data.sessions, schedule: data.schedule, profile: data.profile })
+      const days = weekDays({ sessions: data.sessions, schedule: data.schedule, routines: data.routines, today })
+      return {
+        progress: reviewSessions ? exerciseProgress({ fullSessions: reviewSessions, exercises, today, lang }) : null,
+        training: trainingInsights(base),
+        body: rankInsights([...bodyInsights(bodyArgs), ...cross]),
+        food: rankInsights([...foodInsights(foodArgs), ...cross]),
+        checkin: checkinInsights({ checkins: data.checkins, today, lang }),
+        overview: overviewInsights({ ...base, ...bodyArgs, ...foodArgs, checkins: data.checkins, nutritionEnabled: !!data.profile.nutrition_enabled }),
+        weight: weightTrend(bodyArgs),
+        foodDays: foodDaysOf(foodArgs),
+        weekDays: days,
+        week: weekSummary({ days, sessions: data.sessions, schedule: data.schedule, goal: data.goal, today }),
+      }
+    } catch (e) {
+      console.error(e)
+      return null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, reviewSessions, review.data, coachSettings, lang, today])
 
   // Another trainee's page reuses this component: drop the previous one's
   // data so their numbers never show under the new name.
@@ -153,37 +222,24 @@ export default function PersonDetail() {
       : null
     // The chart only draws the last six months in the latest unit, so judge
     // "enough points" on that series, not on everything ever logged.
-    const weightSeries = lastWeight
+    const weightRaw = lastWeight
       ? data.weights
           .filter((w) => w.date >= shiftDay(today, -182) && w.unit === lastWeight.unit)
           .map((w) => ({ ...w, weight: Number(w.weight), label: shortDate(lang, w.date) }))
       : []
+    // 7-day rolling average for the dotted line on the chart.
+    const rolling = rollingAverage(weightRaw)
+    const weightSeries = weightRaw.map((w, i) => ({ ...w, avg: rolling[i] }))
     const foodDays = {}
-    for (const f of data.food) {
+    // The food query reaches back 28 days for the coach's read; these three
+    // numbers stay the last seven.
+    for (const f of data.food.filter((x) => x.date >= shiftDay(today, -7) && x.date < today)) {
       foodDays[f.date] ??= { kcal: 0, protein: 0 }
       foodDays[f.date].kcal += Number(f.kcal) || 0
       foodDays[f.date].protein += Number(f.protein) || 0
     }
     const days = Object.values(foodDays)
     const avg = (k) => (days.length ? days.reduce((a, d) => a + d[k], 0) / days.length : null)
-    // This week in the app's week order (Sunday first): trained days and the
-    // days their weekly schedule has a routine on.
-    const trainedOn = new Set(data.sessions.map((s) => s.date))
-    const plannedDow = new Set(data.schedule.filter((s) => s.routine_id).map((s) => Number(s.day_of_week)))
-    const start = weekStartDate(new Date(today + 'T00:00:00'))
-    const weekDays = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-      const d = new Date(start)
-      d.setDate(d.getDate() + i)
-      const iso = toLocalISODate(d)
-      return {
-        iso,
-        label: fmtDate(lang, d, { weekday: 'narrow' }),
-        long: fmtDate(lang, d, { weekday: 'long' }),
-        trained: trainedOn.has(iso),
-        planned: plannedDow.has(d.getDay()),
-        today: iso === today,
-      }
-    })
     // The newest weekly check-in, if it came in during the last 7 days. The
     // app keeps no "seen" state for check-ins, so it stays until it ages out.
     const lastCheckin = data.checkins?.[0] || null
@@ -195,7 +251,6 @@ export default function PersonDetail() {
       planned,
       scheduled,
       weeks,
-      weekDays,
       checkinWaiting,
       thisWeek: counts.at(-1),
       adh: adherence(counts, planned, data.profile.created_at, today),
@@ -388,18 +443,40 @@ export default function PersonDetail() {
     navigate(`/people/${p.id}?tab=messages&draft=${encodeURIComponent(text)}`)
   }
 
+  // A line's button in a "What this says" card: message, switch tab, open a
+  // workout, or go to the field that fixes it.
+  function runAction(a) {
+    if (a.kind === 'message') {
+      const text = draftText(t, lang, a, { name: p.full_name || '', types: data.measurementSetup.types })
+      navigate(`/people/${p.id}?tab=messages&draft=${encodeURIComponent(text)}`, { state: { fromTab: true } })
+    } else if (a.kind === 'tab') {
+      setTab(a.tab)
+      if (a.anchor) setTimeout(() => document.querySelector(`[data-shot="${a.anchor}"]`)?.scrollIntoView({ block: 'start' }), 80)
+    } else if (a.kind === 'review') {
+      setReviewId(a.sessionId)
+    } else if (a.kind === 'settings') {
+      navigate(`/people/${p.id}?tab=settings&focus=${a.focus}`, { state: { fromTab: true } })
+    } else if (a.kind === 'account') {
+      openAccount(a.path)
+    }
+  }
+  const readProps = { canMessage: canMessage && !p.removed_at, types: data.measurementSetup.types, onAction: runAction }
+
   const stats = [
     {
       label: t('person.thisWeek'),
+      tab: 'training',
       value: derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek,
     },
-    { label: t('person2.onPlan'), value: derived.adh != null ? `${derived.adh}%` : '—' },
+    { label: t('person2.onPlan'), tab: 'training', value: derived.adh != null ? `${derived.adh}%` : '—' },
     {
       label: t('person.lastSession'),
+      tab: 'training',
       value: derived.lastSession ? t('person.daysAgoShort')(daysSince(derived.lastSession, today)) : '—',
     },
     {
       label: t('person.weight'),
+      tab: 'body',
       value: derived.lastWeight ? `${Number(derived.lastWeight.weight)}${derived.lastWeight.unit}` : '—',
       sub:
         derived.weightChange != null
@@ -422,6 +499,16 @@ export default function PersonDetail() {
   const isPerson = !(p.is_admin || p.is_coach)
   const consent = data.consent
   const recent = data.sessions.slice(0, 8)
+  // Working sets and records per recent workout, once the full sessions are in.
+  const recentMeta = {}
+  if (reviewSessions) {
+    for (const s of recent) {
+      const full = reviewSessions.find((x) => x.id === s.id)
+      if (!full) continue
+      const sets = (full.entries || []).reduce((n, e) => n + workingSets(e.sets).length, 0)
+      recentMeta[s.id] = { sets, records: sessionRecordCount(full, reviewSessions) }
+    }
+  }
   const reviewRow = reviewId ? data.sessions.find((s) => s.id === reviewId) : null
   const waitingCount = derived.toReview.length + (derived.checkinWaiting ? 1 : 0)
   const sortedNotes = [...data.notes].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
@@ -515,11 +602,17 @@ export default function PersonDetail() {
 
       <div className="card px-2 py-3 grid grid-cols-4" data-shot="stats">
         {stats.map((s) => (
-          <div key={s.label} className="min-w-0 px-2 border-s border-line first:border-s-0">
-            <div className="num text-[17px] leading-6 text-chalk font-semibold break-words">{s.value}</div>
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => setTab(s.tab)}
+            aria-label={t('coachUi.stats.aria')(s.label, s.value, t(s.tab === 'body' ? 'person2.tabBody' : 'person2.tabTraining'))}
+            className="press-row min-w-0 min-h-[44px] px-2 text-start border-s border-line first:border-s-0"
+          >
+            <div className="num text-[15px] min-[360px]:text-[17px] leading-6 text-chalk font-semibold">{s.value}</div>
             <div className="text-[11px] leading-4 text-chalkdim mt-0.5 break-words">{s.label}</div>
             {s.sub && <div className="text-[10px] leading-3 text-chalkdim num mt-0.5 break-words">{s.sub}</div>}
-          </div>
+          </button>
         ))}
       </div>
 
@@ -547,6 +640,8 @@ export default function PersonDetail() {
             </Section>
           </>
         )}
+
+        {on('overview') && isPerson && coach && <CoachRead title={t('coachUi.summaryTitle')} insights={coach.overview} loading={review.loading && !reviewSessions} {...readProps} />}
 
         {on('overview') && (
           <Card className="flex flex-col gap-1" data-shot="waiting">
@@ -604,28 +699,7 @@ export default function PersonDetail() {
           </Card>
         )}
 
-        {on('overview') && (
-          <Card className="flex flex-col gap-3" data-shot="week">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base text-chalk">{t('person.thisWeek')}</h2>
-              <span className="text-[13px] text-chalkdim num">{derived.planned ? `${derived.thisWeek}/${derived.planned}` : derived.thisWeek}</span>
-            </div>
-            <ul className="grid grid-cols-7 gap-1.5" aria-label={t('person2.weekAria')(derived.weekDays.filter((d) => d.trained).length, derived.planned)}>
-              {derived.weekDays.map((d) => (
-                <li key={d.iso} className="flex flex-col items-center gap-1.5 min-w-0">
-                  <span
-                    role="img"
-                    aria-label={`${d.long}${d.trained ? `, ${t('person2.dayTrained')}` : d.today ? `, ${t('person2.dayToday')}` : d.planned ? `, ${t('person2.dayPlanned')}` : ''}`}
-                    className={`block w-full h-8 rounded-[10px] ${
-                      d.trained ? 'bg-chalk' : d.today ? 'border border-accent' : d.planned ? 'border border-dashed border-chalkdim/60' : 'bg-surface2'
-                    } ${d.trained && d.today ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''}`}
-                  />
-                  <span className={`text-[11px] ${d.today ? 'text-accent font-semibold' : 'text-chalkdim'}`}>{d.label}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+        {on('overview') && coach && <WeekStrip days={coach.weekDays} summary={coach.week} onOpen={(sid) => setReviewId(sid)} />}
 
         {on('overview') && (
           <NotesCard
@@ -642,6 +716,9 @@ export default function PersonDetail() {
 
         {on('overview') && (
           <Section title={t('person.consistency')} hint={derived.planned ? t('person.planLine')(derived.planned, !!derived.scheduled) : t('person.noPlan')}>
+            {derived.weeks.every((w) => w.count === 0) ? (
+              <p className="text-sm text-chalkdim">{t('coachUi.noSessionsChart')}</p>
+            ) : (
             <div
               className="h-36 lg:h-56 -mx-1"
               role="img"
@@ -666,6 +743,7 @@ export default function PersonDetail() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            )}
           </Section>
         )}
 
@@ -685,8 +763,12 @@ export default function PersonDetail() {
 
         {/* Their weekly plan, editable here with the same editor they use,
             without switching into their account. */}
+        {on('training') && isPerson && coach && <CoachRead title={t('coachUi.readTitle')} insights={coach.training} loading={review.loading && !reviewSessions} {...readProps} />}
+
+        {on('training') && isPerson && <ExerciseProgress items={coach?.progress || null} loading={review.loading} error={review.error} onOpen={(sid) => setReviewId(sid)} />}
+
         {on('training') && isPerson && (
-          <Card className="flex flex-col gap-2">
+          <Card className="flex flex-col gap-2" data-shot="weekly-plan">
             <WeeklySchedule
               coach
               readOnly={!!p.removed_at}
@@ -713,40 +795,52 @@ export default function PersonDetail() {
 
         {on('training') && recent.length > 0 && (
           <Section title={t('person.recentSessions')}>
-            <SessionList sessions={recent} lang={lang} t={t} today={today} onOpen={(s) => setReviewId(s.id)} showReviewed />
+            <SessionList sessions={recent} lang={lang} t={t} today={today} onOpen={(s) => setReviewId(s.id)} showReviewed meta={recentMeta} />
           </Section>
         )}
 
-        {on('body') && data.weights.length > 1 && (
+        {on('body') && isPerson && coach && <CoachRead title={t('coachUi.readTitle')} insights={coach.body} {...readProps} />}
+
+        {on('body') && (
           <Section
             title={t('person.bodyWeight')}
-            hint={data.goal?.target_weight ? t('person.targetWeight')(Number(data.goal.target_weight), derived.lastWeight.unit) : null}
+            hint={data.goal?.target_weight && derived.lastWeight ? t('person.targetWeight')(Number(data.goal.target_weight), derived.lastWeight.unit) : null}
           >
-            {derived.weightSeries.length < 2 ? (
-              <p className="text-sm text-chalkdim">{t('person.weightFew')}</p>
-            ) : (
-              <div
-                className="h-36 lg:h-56 -mx-1"
-                role="img"
-                aria-label={t('person.weightAria')(derived.weightSeries[0].weight, derived.weightSeries.at(-1).weight, derived.lastWeight.unit, derived.weightSeries.length)}
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={derived.weightSeries}>
-                    <XAxis dataKey="label" stroke={CHALKDIM} fontSize={10} tickLine={false} axisLine={false} minTickGap={24} reversed={lang === 'he'} />
-                    <YAxis
-                      hide
-                      domain={[
-                        (min) => Math.floor(Math.min(min, Number(data.goal?.target_weight) || min) - 1),
-                        (max) => Math.ceil(Math.max(max, Number(data.goal?.target_weight) || max) + 1),
-                      ]}
-                    />
-                    <Tooltip contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }} labelStyle={{ color: CHALK }} formatter={(v) => [v, t('person.weight')]} />
-                    {data.goal?.target_weight && <ReferenceLine y={Number(data.goal.target_weight)} stroke={CHALKDIM} strokeDasharray="3 3" />}
-                    <Line type="monotone" dataKey="weight" stroke={ACCENT_FILL} strokeWidth={2} dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+            {coach && <WeightSummary trend={coach.weight} />}
+            {data.weights.length > 1 &&
+              (derived.weightSeries.length < 2 ? (
+                <p className="text-sm text-chalkdim">{t('person.weightFew')}</p>
+              ) : (
+                <>
+                  <div
+                    className="h-36 lg:h-56 -mx-1"
+                    role="img"
+                    aria-label={t('person.weightAria')(derived.weightSeries[0].weight, derived.weightSeries.at(-1).weight, derived.lastWeight.unit, derived.weightSeries.length)}
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={derived.weightSeries}>
+                        <XAxis dataKey="label" stroke={CHALKDIM} fontSize={10} tickLine={false} axisLine={false} minTickGap={24} reversed={lang === 'he'} />
+                        <YAxis
+                          hide
+                          domain={[
+                            (min) => Math.floor(Math.min(min, Number(data.goal?.target_weight) || min) - 1),
+                            (max) => Math.ceil(Math.max(max, Number(data.goal?.target_weight) || max) + 1),
+                          ]}
+                        />
+                        <Tooltip
+                          contentStyle={{ background: SURFACE, border: 0, borderRadius: 12, fontSize: 13 }}
+                          labelStyle={{ color: CHALK }}
+                          formatter={(v, name) => [v, name === 'avg' ? t('coachUi.weight.avgLine') : t('person.weight')]}
+                        />
+                        {data.goal?.target_weight && <ReferenceLine y={Number(data.goal.target_weight)} stroke={CHALKDIM} strokeDasharray="3 3" />}
+                        {derived.weightSeries.length >= 5 && <Line type="monotone" dataKey="avg" stroke={CHALKDIM} strokeWidth={1.5} strokeDasharray="1 4" strokeLinecap="round" dot={false} />}
+                        <Line type="monotone" dataKey="weight" stroke={ACCENT_FILL} strokeWidth={2} dot={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                  {derived.weightSeries.length >= 5 && <p className="text-xs text-chalkdim">{t('coachUi.weight.chartNote')}</p>}
+                </>
+              ))}
           </Section>
         )}
 
@@ -757,6 +851,10 @@ export default function PersonDetail() {
             <ProgressPhotos uid={p.id} mode="coach" />
           </Section>
         )}
+
+        {on('nutrition') && p.nutrition_enabled && isPerson && coach && <CoachRead title={t('coachUi.readTitle')} insights={coach.food} {...readProps} />}
+
+        {on('nutrition') && p.nutrition_enabled && coach && <FoodWeek days={coach.foodDays} targets={data.targets} />}
 
         {on('nutrition') && p.nutrition_enabled && (
           <Section title={t('person.nutrition')} hint={t('person.lastSevenDays')}>
@@ -776,6 +874,10 @@ export default function PersonDetail() {
             {data.coachMeals?.options > 0 && <p className="text-sm text-chalkdim mt-3">{t('person.coachMealsEaten')(data.coachMeals.eaten)}</p>}
           </Section>
         )}
+
+        {on('checkins') && isPerson && coach && <CoachRead title={t('coachUi.readTitle')} insights={coach.checkin} {...readProps} />}
+
+        {on('checkins') && data.checkins?.length > 0 && <CheckinTrends checkins={data.checkins} />}
 
         {on('checkins') &&
           (data.checkins?.length > 0 ? (
@@ -890,7 +992,7 @@ function AdherenceRing({ pct }) {
         <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" className="stroke-surface2" />
         {pct > 0 && <circle cx="24" cy="24" r={r} strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray={`${(c * Math.min(pct, 100)) / 100} ${c}`} className={pct < 60 ? 'stroke-accent' : 'stroke-good'} />}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center num text-[13px] font-semibold">{pct}</span>
+      <span className={`absolute inset-0 flex items-center justify-center num font-semibold ${pct >= 100 ? 'text-[11px]' : 'text-[13px]'}`}>{pct}%</span>
     </span>
   )
 }
@@ -1049,7 +1151,7 @@ function MiniStat({ label, value, sub }) {
   )
 }
 
-function SessionList({ sessions, lang, t, today, onOpen, showReviewed }) {
+function SessionList({ sessions, lang, t, today, onOpen, showReviewed, meta = {} }) {
   return (
     <ul className="flex flex-col -my-1">
       {sessions.map((s) => (
@@ -1060,6 +1162,8 @@ function SessionList({ sessions, lang, t, today, onOpen, showReviewed }) {
               <span className="block text-xs text-chalkdim num">
                 {fmtDate(lang, new Date(s.date + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' })}
                 {s.duration_minutes ? ` · ${t('person.minutes')(s.duration_minutes)}` : ''}
+                {meta[s.id]?.sets > 0 ? ` · ${t('coachUi.sets')(meta[s.id].sets)}` : ''}
+                {meta[s.id]?.records > 0 ? ` · ${t('person2.records')(meta[s.id].records)}` : ''}
               </span>
             </span>
             {showReviewed && (needsReview(s, today) ? <Badge>{t('person.new')}</Badge> : s.trainer_comment ? <Badge>{t('person.commented')}</Badge> : null)}
