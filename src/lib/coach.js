@@ -202,7 +202,9 @@ export async function fetchTraineeDetail(uid, today = toLocalISODate()) {
       .from('food_logs')
       .select('date, kcal, protein')
       .eq('user_id', uid)
-      .gte('date', shiftDay(today, -7))
+      // Four weeks for the coach's read (weekends, change over time); the
+      // page's 7-day numbers filter this down themselves.
+      .gte('date', shiftDay(today, -28))
       .lt('date', today)
       .then(check),
     supabase.from('nutrition_targets').select('kcal, protein').eq('user_id', uid).maybeSingle().then(check),
